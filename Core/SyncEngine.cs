@@ -1,0 +1,421 @@
+using System.Diagnostics;
+
+namespace FileSync.Core;
+
+public enum SyncActionKind
+{
+    CreateDirectory,
+    CopyLeftToRight,
+    CopyRightToLeft,
+    DeleteRight,
+    DeleteLeft
+}
+
+public sealed record SyncAction(SyncActionKind Kind, string RelativePath, string Note = "");
+
+public sealed class SyncReport
+{
+    public bool DryRun { get; init; }
+
+    public List<SyncAction> Actions { get; } = new();
+
+    public List<string> Errors { get; } = new();
+
+    public List<string> Warnings { get; } = new();
+
+    public int Copied { get; set; }
+
+    public int Deleted { get; set; }
+
+    public int DirectoriesCreated { get; set; }
+
+    public int Conflicts { get; set; }
+
+    public TimeSpan Duration { get; set; }
+
+    public string Summary =>
+        $"{(DryRun ? "试运行" : "同步完成")}：复制 {Copied} 个文件，删除 {Deleted} 个，新建目录 {DirectoriesCreated} 个，冲突 {Conflicts} 个，失败 {Errors.Count} 个，用时 {Duration.TotalSeconds:0.0} 秒";
+}
+
+public static class SyncEngine
+{
+    private static readonly TimeSpan MtimeTolerance = TimeSpan.FromSeconds(1);
+
+    public static async Task<SyncReport> RunAsync(
+        SyncConfig config,
+        bool dryRun = false,
+        Action<string>? log = null,
+        CancellationToken ct = default)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var report = new SyncReport { DryRun = dryRun };
+        Validate(config);
+
+        using var left = ProviderFactory.Create(config.Left);
+        using var right = ProviderFactory.Create(config.Right);
+
+        log?.Invoke($"左端：{left.Describe()}");
+        log?.Invoke($"右端：{right.Describe()}");
+        log?.Invoke($"方向：{SyncText.Direction(config.Direction)}");
+
+        await left.EnsureRootAsync(ct);
+        await right.EnsureRootAsync(ct);
+
+        var filter = new PathFilter(config.Excludes);
+        if (filter.Count > 0)
+        {
+            log?.Invoke($"过滤规则 {filter.Count} 条");
+        }
+
+        log?.Invoke("扫描左端…");
+        var leftEntries = await left.EnumerateAsync(filter, ct);
+        log?.Invoke($"左端：{CountFiles(leftEntries)} 个文件，{CountDirectories(leftEntries)} 个目录");
+
+        log?.Invoke("扫描右端…");
+        var rightEntries = await right.EnumerateAsync(filter, ct);
+        log?.Invoke($"右端：{CountFiles(rightEntries)} 个文件，{CountDirectories(rightEntries)} 个目录");
+
+        report.Warnings.AddRange(left.Warnings);
+        report.Warnings.AddRange(right.Warnings);
+
+        var plan = BuildPlan(config, leftEntries, rightEntries);
+        report.Conflicts = plan.Conflicts.Count;
+        log?.Invoke(
+            $"计划：复制 {plan.Copies.Count} 个文件，删除 {plan.Deletes.Count} 个，新建目录 {plan.CreateLeftDirs.Count + plan.CreateRightDirs.Count} 个");
+
+        async Task CreateDirectoriesAsync(IFileProvider provider, IEnumerable<string> directories, string side)
+        {
+            foreach (var relative in directories.OrderBy(Depth))
+            {
+                ct.ThrowIfCancellationRequested();
+                report.Actions.Add(new SyncAction(SyncActionKind.CreateDirectory, relative, side));
+                log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}新建目录 → {side}：{relative}");
+                try
+                {
+                    if (!dryRun)
+                    {
+                        await provider.CreateDirectoryAsync(relative, ct);
+                    }
+
+                    report.DirectoriesCreated++;
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    Fail(report, log, $"新建目录（{side}）{relative}", ex);
+                }
+            }
+        }
+
+        async Task DeleteDirectoriesAsync(IFileProvider provider, IEnumerable<string> directories, string side)
+        {
+            foreach (var relative in directories.OrderByDescending(Depth))
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    if (!dryRun)
+                    {
+                        await provider.DeleteDirectoryAsync(relative, ct);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    report.Warnings.Add($"删除目录（{side}）{relative} 失败：{ex.Message}（目录可能非空）");
+                }
+            }
+        }
+
+        await CreateDirectoriesAsync(left, plan.CreateLeftDirs, "左");
+        await CreateDirectoriesAsync(right, plan.CreateRightDirs, "右");
+
+        foreach (var (relative, leftToRight, mtime) in plan.Copies)
+        {
+            ct.ThrowIfCancellationRequested();
+            report.Actions.Add(new SyncAction(
+                leftToRight ? SyncActionKind.CopyLeftToRight : SyncActionKind.CopyRightToLeft,
+                relative));
+            log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}复制 {(leftToRight ? "左 → 右" : "右 → 左")}：{relative}");
+            try
+            {
+                if (!dryRun)
+                {
+                    var source = leftToRight ? left : right;
+                    var target = leftToRight ? right : left;
+                    await using var stream = await source.OpenReadAsync(relative, ct);
+                    await target.WriteAsync(relative, stream, mtime, ct);
+                }
+
+                report.Copied++;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Fail(report, log, $"复制 {relative}", ex);
+            }
+        }
+
+        foreach (var (relative, onRight) in plan.Deletes)
+        {
+            ct.ThrowIfCancellationRequested();
+            report.Actions.Add(new SyncAction(
+                onRight ? SyncActionKind.DeleteRight : SyncActionKind.DeleteLeft,
+                relative));
+            log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}删除 {(onRight ? "右" : "左")}：{relative}");
+            try
+            {
+                if (!dryRun)
+                {
+                    await (onRight ? right : left).DeleteFileAsync(relative, ct);
+                }
+
+                report.Deleted++;
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Fail(report, log, $"删除 {relative}", ex);
+            }
+        }
+
+        await DeleteDirectoriesAsync(left, plan.DeleteLeftDirs, "左");
+        await DeleteDirectoriesAsync(right, plan.DeleteRightDirs, "右");
+
+        foreach (var conflict in plan.Conflicts)
+        {
+            log?.Invoke($"冲突：{conflict}（两端修改时间相同但大小不同，已以左端为准）");
+        }
+
+        report.Duration = stopwatch.Elapsed;
+        return report;
+    }
+
+    private sealed class Plan
+    {
+        public List<string> CreateLeftDirs { get; } = new();
+
+        public List<string> CreateRightDirs { get; } = new();
+
+        public List<string> DeleteLeftDirs { get; } = new();
+
+        public List<string> DeleteRightDirs { get; } = new();
+
+        public List<(string Relative, bool LeftToRight, DateTime Mtime)> Copies { get; } = new();
+
+        public List<(string Relative, bool OnRight)> Deletes { get; } = new();
+
+        public List<string> Conflicts { get; } = new();
+    }
+
+    private static Plan BuildPlan(
+        SyncConfig config,
+        IReadOnlyList<FileEntry> leftEntries,
+        IReadOnlyList<FileEntry> rightEntries)
+    {
+        var plan = new Plan();
+
+        var leftDirs = leftEntries.Where(e => e.IsDirectory).Select(e => e.RelativePath)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var rightDirs = rightEntries.Where(e => e.IsDirectory).Select(e => e.RelativePath)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var leftFiles = leftEntries.Where(e => !e.IsDirectory)
+            .ToDictionary(e => e.RelativePath, StringComparer.OrdinalIgnoreCase);
+        var rightFiles = rightEntries.Where(e => !e.IsDirectory)
+            .ToDictionary(e => e.RelativePath, StringComparer.OrdinalIgnoreCase);
+
+        var allDirs = new HashSet<string>(leftDirs, StringComparer.OrdinalIgnoreCase);
+        allDirs.UnionWith(rightDirs);
+
+        foreach (var dir in allDirs.OrderBy(Depth))
+        {
+            var inLeft = leftDirs.Contains(dir);
+            var inRight = rightDirs.Contains(dir);
+
+            switch (config.Direction)
+            {
+                case SyncDirection.TwoWay:
+                    if (inLeft && !inRight)
+                    {
+                        plan.CreateRightDirs.Add(dir);
+                    }
+                    else if (!inLeft && inRight)
+                    {
+                        plan.CreateLeftDirs.Add(dir);
+                    }
+
+                    break;
+
+                case SyncDirection.MirrorLeftToRight:
+                    if (inLeft && !inRight)
+                    {
+                        plan.CreateRightDirs.Add(dir);
+                    }
+                    else if (!inLeft && inRight && config.MirrorDeleteExtraneous)
+                    {
+                        plan.DeleteRightDirs.Add(dir);
+                    }
+
+                    break;
+
+                case SyncDirection.MirrorRightToLeft:
+                    if (!inLeft && inRight)
+                    {
+                        plan.CreateLeftDirs.Add(dir);
+                    }
+                    else if (inLeft && !inRight && config.MirrorDeleteExtraneous)
+                    {
+                        plan.DeleteLeftDirs.Add(dir);
+                    }
+
+                    break;
+            }
+        }
+
+        var allFiles = new HashSet<string>(leftFiles.Keys, StringComparer.OrdinalIgnoreCase);
+        allFiles.UnionWith(rightFiles.Keys);
+
+        foreach (var file in allFiles)
+        {
+            var inLeft = leftFiles.TryGetValue(file, out var leftFile);
+            var inRight = rightFiles.TryGetValue(file, out var rightFile);
+
+            switch (config.Direction)
+            {
+                case SyncDirection.TwoWay:
+                    if (inLeft && !inRight)
+                    {
+                        plan.Copies.Add((file, true, leftFile!.LastWriteUtc));
+                    }
+                    else if (!inLeft && inRight)
+                    {
+                        plan.Copies.Add((file, false, rightFile!.LastWriteUtc));
+                    }
+                    else if (!Same(leftFile!, rightFile!))
+                    {
+                        if (leftFile!.LastWriteUtc > rightFile!.LastWriteUtc + MtimeTolerance)
+                        {
+                            plan.Copies.Add((file, true, leftFile.LastWriteUtc));
+                        }
+                        else if (rightFile.LastWriteUtc > leftFile.LastWriteUtc + MtimeTolerance)
+                        {
+                            plan.Copies.Add((file, false, rightFile.LastWriteUtc));
+                        }
+                        else
+                        {
+                            plan.Conflicts.Add(file);
+                            plan.Copies.Add((file, true, leftFile.LastWriteUtc));
+                        }
+                    }
+
+                    break;
+
+                case SyncDirection.MirrorLeftToRight:
+                    if (inLeft && !inRight)
+                    {
+                        plan.Copies.Add((file, true, leftFile!.LastWriteUtc));
+                    }
+                    else if (inLeft && inRight)
+                    {
+                        if (!Same(leftFile!, rightFile!))
+                        {
+                            plan.Copies.Add((file, true, leftFile!.LastWriteUtc));
+                        }
+                    }
+                    else if (!inLeft && inRight && config.MirrorDeleteExtraneous)
+                    {
+                        plan.Deletes.Add((file, true));
+                    }
+
+                    break;
+
+                case SyncDirection.MirrorRightToLeft:
+                    if (!inLeft && inRight)
+                    {
+                        plan.Copies.Add((file, false, rightFile!.LastWriteUtc));
+                    }
+                    else if (inLeft && inRight)
+                    {
+                        if (!Same(leftFile!, rightFile!))
+                        {
+                            plan.Copies.Add((file, false, rightFile!.LastWriteUtc));
+                        }
+                    }
+                    else if (inLeft && !inRight && config.MirrorDeleteExtraneous)
+                    {
+                        plan.Deletes.Add((file, false));
+                    }
+
+                    break;
+            }
+        }
+
+        return plan;
+    }
+
+    private static bool Same(FileEntry a, FileEntry b) =>
+        a.Length == b.Length && (a.LastWriteUtc - b.LastWriteUtc).Duration() <= MtimeTolerance;
+
+    private static int Depth(string relativePath) => relativePath.Count(c => c == '/');
+
+    private static int CountFiles(IReadOnlyList<FileEntry> entries) => entries.Count(e => !e.IsDirectory);
+
+    private static int CountDirectories(IReadOnlyList<FileEntry> entries) => entries.Count(e => e.IsDirectory);
+
+    private static void Fail(SyncReport report, Action<string>? log, string what, Exception ex)
+    {
+        report.Errors.Add($"{what}：{ex.Message}");
+        log?.Invoke($"失败：{what} - {ex.Message}");
+    }
+
+    private static void Validate(SyncConfig config)
+    {
+        if (config.Left is null || config.Right is null)
+        {
+            throw new ArgumentException("配置缺少左端或右端");
+        }
+
+        ValidateEndpoint(config.Left, "左端");
+        ValidateEndpoint(config.Right, "右端");
+    }
+
+    private static void ValidateEndpoint(EndpointConfig endpoint, string side)
+    {
+        if (endpoint.Type == EndpointType.Local)
+        {
+            if (string.IsNullOrWhiteSpace(endpoint.Root))
+            {
+                throw new ArgumentException($"{side}本地路径不能为空");
+            }
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(endpoint.Host))
+        {
+            throw new ArgumentException($"{side} SFTP 主机不能为空");
+        }
+
+        if (string.IsNullOrWhiteSpace(endpoint.Username))
+        {
+            throw new ArgumentException($"{side} SFTP 用户名不能为空");
+        }
+
+        if (endpoint.Port <= 0)
+        {
+            endpoint.Port = 22;
+        }
+    }
+}

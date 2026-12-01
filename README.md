@@ -1,0 +1,194 @@
+# FileSync 文件同步工具
+
+基于 SFTP / 本地路径的双向与镜像文件同步工具，支持命令行与图形界面两种使用方式。
+
+- 运行平台：Windows 10 及以上（x64）
+- 技术栈：C# / .NET 10 / WPF，SFTP 依赖 SSH.NET
+- 授权：WPF 与 .NET 均为 MIT/免费，可自由用于商业闭源软件
+
+## 功能特性
+
+1. **SFTP 与本地路径同步**：两端分别可以是本地文件夹或 SFTP 远程目录，任意组合。
+2. **双向同步**：以双方文件的修改时间（mtime）为基准决定复制方向，较新的一侧覆盖较旧的一侧。
+3. **镜像同步**：支持「左 → 右」与「右 → 左」两个方向，可选择是否删除目标端多余的文件与目录。
+4. **文件过滤**：通过通配符、目录规则和正则表达式排除不需要同步的文件。
+5. **多配置文件**：每个同步任务一个 JSON 配置文件，可通过索引表统一管理多组路径。
+6. **命令行模式与界面模式**：无参数启动图形界面，带参数按命令行执行，可完成配置管理与同步。
+7. **本地 ↔ 本地**：两端都是本地路径时同样适用，可用于磁盘、U 盘、网络共享之间的同步。
+
+## 环境要求
+
+| 项目 | 要求 |
+|---|---|
+| 操作系统 | Windows 10 及以上（x64） |
+| 运行时 | .NET 10 Desktop Runtime（自行构建时需 .NET 10 SDK） |
+| 网络 | 使用 SFTP 时需能访问目标主机的 SSH 端口 |
+
+## 构建
+
+```powershell
+# 直接运行（调试）
+dotnet build
+dotnet run
+
+# 生成可分发单文件（目标机无需安装运行时）
+dotnet publish -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
+```
+
+## 使用方式
+
+### 图形界面
+
+直接双击 `FileSync.exe`（不带参数），或执行 `FileSync.exe --ui`。
+
+界面左侧为配置文件列表，右侧为功能区：
+
+- **配置文件列表**：显示配置名称与修改时间，不显示存储路径。
+- **添加配置文件…**：把一个已存在的配置文件登记到索引表。
+- **从文件夹加载…**：扫描所选文件夹下所有 `*.json` 配置文件并批量登记。
+- **新建配置**：在右侧生成一个未保存的草稿，填写后点击「保存配置」时弹出文件夹对话框选择保存位置。
+- **删除配置**：删除配置文件并从索引表移除。
+- **右侧功能区**：左右两端的类型（本地 / SFTP）、路径与凭据，同步方向，镜像删除选项，过滤规则，以及日志窗口。
+- **双击配置项**：对该配置执行一次试运行同步。
+- **右键配置项**：菜单包含「同步」「同步（试行）」「保存」「属性」；「属性」显示配置名、存储路径、创建时间和修改时间。
+
+程序会记住上次选中的配置，下次启动时自动定位到该配置。
+
+### 命令行
+
+```powershell
+FileSync.exe --help          # 显示完整帮助
+FileSync.exe --version       # 显示版本
+```
+
+配置管理：
+
+```powershell
+FileSync.exe --config-dir D:\sync\conf        # 设置新建配置文件的存放目录
+FileSync.exe --list                           # 列出索引表中的所有配置
+FileSync.exe --show proj                      # 输出某个配置的 JSON 内容
+FileSync.exe --import D:\conf\other.json      # 把已有配置文件登记到索引表
+FileSync.exe --add proj --left D:\work\proj --right sftp://me:pass@srv/home/me/proj --direction two-way --exclude "*.tmp,node_modules/"
+FileSync.exe --set proj --direction l2r       # 修改已有配置
+FileSync.exe --remove proj                    # 删除配置
+```
+
+执行同步：
+
+```powershell
+FileSync.exe --sync proj            # 同步指定配置
+FileSync.exe --sync all             # 同步索引表中的全部配置
+FileSync.exe --sync proj --dry-run  # 只显示计划，不修改文件
+```
+
+常用选项：
+
+| 选项 | 说明 |
+|---|---|
+| `--direction <two-way\|l2r\|r2l>` | 同步方向，默认 `two-way` |
+| `--exclude <规则1,规则2>` | 过滤规则，可重复指定，支持 `*` `?` `**` 和 `regex:` |
+| `--left-key` / `--right-key` | 对应端的 SFTP 私钥文件路径 |
+| `--left-key-pass` / `--right-key-pass` | 私钥密码 |
+| `--keep-extra` | 镜像时不删除目标端多余文件 |
+| `--delete-extra` | 镜像时删除目标端多余文件（默认） |
+| `--dry-run` | 试运行，只输出计划 |
+
+SFTP 端点格式：`sftp://用户名:密码@主机:端口/远程路径`。若使用私钥，可写成 `sftp://用户名@主机/远程路径` 再配合 `--left-key` / `--right-key`。**密码中若包含 `@ : /` 等字符，需进行 URL 编码**，或改用界面填写。
+
+## 同步规则说明
+
+- **双向同步**：仅一侧存在的文件复制到另一侧；两侧都存在时比较大小与修改时间，较新的一侧写入另一侧。修改时间差在 1 秒以内且大小相同视为一致，不做处理；大小不同但修改时间相同视为冲突，此时以左端为准并在日志中提示。
+- **镜像同步**：始终以源端为准覆盖目标端；目标端独有的文件在开启「删除多余」时会被移除，关闭时保留。
+- 复制文件后会保留源文件的修改时间（本地通过 `File.SetLastWriteTimeUtc`，SFTP 通过 `SetAttributes`，若服务器不允许则忽略）。
+- 目录删除只针对空目录，不会递归删除被过滤规则保护的内容。
+- 本地扫描会跳过符号链接与目录联接，避免循环。
+
+## 文件过滤规则
+
+| 写法 | 含义 |
+|---|---|
+| `*.tmp` | 不含 `/` 时只匹配文件或目录名，任意层级生效 |
+| `**/bin/` | `**` 表示任意层级；末尾 `/` 表示目录及其全部内容 |
+| `build/*.log` | 含 `/` 时按相对路径匹配 |
+| `regex:.*\.bak$` | 以 `regex:` 开头按正则匹配完整相对路径 |
+
+默认排除项：`**/.git/`、`**/.svn/`、`**/bin/`、`**/obj/`、`*.tmp`、`~$*`、`Thumbs.db`、`.DS_Store`。
+
+## 数据文件与存放位置
+
+运行期数据默认与程序放在同一目录；若该目录不可写（例如安装在 `Program Files`），会自动回退到 `%APPDATA%\FileSync`。
+
+| 文件 / 目录 | 作用 |
+|---|---|
+| `configs.index.json` | 配置文件索引表，记录每个配置的名称、存储路径、创建时间、修改时间 |
+| `FileSync.settings.json` | 应用设置，记录新建配置的默认目录与上次选中的配置名 |
+| `configs\` | 默认的新建配置文件存放目录 |
+
+索引表会在读取时自动校正：配置文件被外部删除则条目移除，被外部改名则同步名称，缺失的创建时间自动补全。
+
+## 配置文件格式
+
+每个配置文件为独立 JSON，示例：
+
+```json
+{
+  "name": "proj",
+  "left": {
+    "type": "local",
+    "root": "D:\\work\\proj",
+    "port": 22
+  },
+  "right": {
+    "type": "sftp",
+    "root": "/home/me/proj",
+    "host": "example.com",
+    "port": 22,
+    "username": "me",
+    "password": "***",
+    "privateKeyPath": null,
+    "privateKeyPassphrase": null
+  },
+  "direction": "twoWay",
+  "mirrorDeleteExtraneous": true,
+  "excludes": ["*.tmp", "**/node_modules/"]
+}
+```
+
+字段说明：
+
+- `type`：`local` 或 `sftp`
+- `direction`：`twoWay`（双向）、`mirrorLeftToRight`（左 → 右镜像）、`mirrorRightToLeft`（右 → 左镜像）
+- `mirrorDeleteExtraneous`：镜像时是否删除目标端多余的文件与目录
+- `excludes`：过滤规则列表
+
+**注意**：配置文件中的密码以明文保存，请妥善保管配置文件及其所在目录的访问权限。
+
+## 项目结构
+
+```
+FileSync/
+├── FileSync.csproj              # 项目文件：net10.0-windows、WPF、SSH.NET 依赖
+├── Program.cs                   # 入口：无参数进 UI，带参数走 CLI
+├── Core/                        # 与界面无关的核心逻辑
+│   ├── Models.cs                # 配置模型、同步方向枚举、JSON 序列化选项
+│   ├── ConfigStore.cs           # 索引表与应用设置的读写、配置增删改查
+│   ├── PathFilter.cs            # 过滤规则解析与匹配
+│   ├── IFileProvider.cs         # 同步端抽象接口与工厂
+│   ├── LocalFileProvider.cs     # 本地文件系统实现
+│   ├── SftpFileProvider.cs      # SFTP 远程实现
+│   └── SyncEngine.cs            # 对比并生成计划、执行复制与删除
+├── Cli/
+│   └── CliRunner.cs             # 命令行参数解析与各子功能实现
+├── Ui/
+│   ├── MainWindow.xaml          # 主窗口布局：左侧配置列表、右侧功能区
+│   ├── MainWindow.xaml.cs       # 主窗口逻辑：列表加载、表单读写、右键菜单、同步执行
+│   ├── FilterDialog.xaml        # 过滤规则编辑对话框
+│   └── FilterDialog.xaml.cs     # 过滤规则编辑对话框逻辑
+└── bin/ obj/                    # 构建输出（运行时在此生成 configs.index.json 等数据文件）
+```
+
+## 已知限制
+
+- 仅支持 Windows，界面基于 WPF，不支持 Linux / macOS。
+- 单向镜像以外的场景不做三方合并，同一文件两端并发修改时可能以某一端覆盖另一端。
+- SFTP 端修改时间依赖服务器支持；服务器禁止设置属性时会保留原时间，可能导致下一次仍判定为差异。
