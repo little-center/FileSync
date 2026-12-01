@@ -49,15 +49,42 @@ public sealed class ConfigSummary
 
 /// <summary>
 /// 配置文件索引与应用设置。
-/// 索引表（configs.index.json）与应用设置（FileSync.settings.json）都与程序放在同一目录，首次使用时自动生成；
-/// 若程序目录不可写（例如安装在 Program Files），则自动回退到 %APPDATA%\FileSync。
+/// 索引表（configs.index.json）与应用设置（FileSync.settings.json）默认与程序放在同一目录，首次使用时自动生成；
+/// 可通过启动参数改为 %APPDATA%\FileSync 或任意指定目录。
+/// 未指定目录且程序目录不可写（例如安装在 Program Files）时，自动回退到 %APPDATA%\FileSync。
 /// </summary>
 public sealed class ConfigStore
 {
-    private static readonly Lazy<string> AppDirectoryLazy = new(ResolveAppDirectory);
+    private static string? _appDirectory;
     private readonly List<ConfigIndexEntry> _index = new();
 
-    public static string AppDirectory => AppDirectoryLazy.Value;
+    public static string AppDirectory
+    {
+        get
+        {
+            _appDirectory ??= ResolveAppDirectory();
+            return _appDirectory;
+        }
+    }
+
+    public static string AppDataDirectory =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FileSync");
+
+    /// <summary>把数据目录切到 %APPDATA%\FileSync。</summary>
+    public static void UseAppDataDirectory() => UseDirectory(AppDataDirectory);
+
+    /// <summary>把数据目录切到指定路径。</summary>
+    public static void UseDirectory(string directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory))
+        {
+            throw new ArgumentException("数据目录不能为空");
+        }
+
+        var full = Path.GetFullPath(directory);
+        Directory.CreateDirectory(full);
+        _appDirectory = full;
+    }
 
     public static string IndexFile => Path.Combine(AppDirectory, "configs.index.json");
 
@@ -504,8 +531,7 @@ public sealed class ConfigStore
         }
         catch (Exception)
         {
-            var fallback = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FileSync");
+            var fallback = AppDataDirectory;
             Directory.CreateDirectory(fallback);
             return fallback;
         }

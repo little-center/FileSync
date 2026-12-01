@@ -13,6 +13,16 @@ public sealed class SftpFileProvider : IFileProvider
 
     public SftpFileProvider(EndpointConfig config)
     {
+        _root = NormalizeRoot(config.Root);
+        var port = config.Port <= 0 ? 22 : config.Port;
+        _label = $"SFTP {config.Username}@{config.Host}:{port}{_root}";
+        _client = CreateClient(config);
+        _client.Connect();
+    }
+
+    /// <summary>按配置创建（未连接的）SFTP 客户端，供连接测试与远程浏览复用。</summary>
+    public static SftpClient CreateClient(EndpointConfig config)
+    {
         if (string.IsNullOrWhiteSpace(config.Host))
         {
             throw new ArgumentException("SFTP 主机不能为空");
@@ -48,10 +58,24 @@ public sealed class SftpFileProvider : IFileProvider
             Timeout = TimeSpan.FromSeconds(30)
         };
 
-        _root = NormalizeRoot(config.Root);
-        _label = $"SFTP {config.Username}@{config.Host}:{port}{_root}";
-        _client = new SftpClient(connectionInfo) { OperationTimeout = TimeSpan.FromSeconds(120) };
-        _client.Connect();
+        return new SftpClient(connectionInfo) { OperationTimeout = TimeSpan.FromSeconds(120) };
+    }
+
+    /// <summary>把用户输入的远程路径规范化为以 / 开头、不以 / 结尾的形式。</summary>
+    public static string NormalizeRoot(string? root)
+    {
+        if (string.IsNullOrWhiteSpace(root))
+        {
+            return "/";
+        }
+
+        var text = root.Replace('\\', '/').Trim();
+        if (!text.StartsWith('/'))
+        {
+            text = "/" + text;
+        }
+
+        return text.Length > 1 ? text.TrimEnd('/') : text;
     }
 
     public List<string> Warnings { get; } = new();
@@ -239,20 +263,4 @@ public sealed class SftpFileProvider : IFileProvider
     }
 
     private static string DescribePath(string relativePath) => relativePath.Length == 0 ? "." : relativePath;
-
-    private static string NormalizeRoot(string? root)
-    {
-        if (string.IsNullOrWhiteSpace(root))
-        {
-            return "/";
-        }
-
-        var text = root.Replace('\\', '/').Trim();
-        if (!text.StartsWith('/'))
-        {
-            text = "/" + text;
-        }
-
-        return text.Length > 1 ? text.TrimEnd('/') : text;
-    }
 }

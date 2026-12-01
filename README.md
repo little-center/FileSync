@@ -49,6 +49,7 @@ dotnet publish -c Release -r win-x64 --self-contained true /p:PublishSingleFile=
 - **新建配置**：在右侧生成一个未保存的草稿，填写后点击「保存配置」时弹出文件夹对话框选择保存位置。
 - **删除配置**：删除配置文件并从索引表移除。
 - **右侧功能区**：左右两端的类型（本地 / SFTP）、路径与凭据，同步方向，镜像删除选项，过滤规则，以及日志窗口。
+- **SFTP 端点**：密码与私钥密码以掩码显示，且仅接受数字、英文与符号；填写主机、用户名、密码后点击「测试连接」验证连通性，连接成功后「浏览…」可打开远程目录选择器，未连接时浏览按钮不可用。
 - **双击配置项**：对该配置执行一次试运行同步。
 - **右键配置项**：菜单包含「同步」「同步（试行）」「保存」「属性」；「属性」显示配置名、存储路径、创建时间和修改时间。
 
@@ -59,6 +60,9 @@ dotnet publish -c Release -r win-x64 --self-contained true /p:PublishSingleFile=
 ```powershell
 FileSync.exe --help          # 显示完整帮助
 FileSync.exe --version       # 显示版本
+
+FileSync.exe --data-appdata --list            # 使用 %APPDATA%\FileSync 中的数据
+FileSync.exe --data-dir D:\sync\data --list   # 使用指定目录中的数据
 ```
 
 配置管理：
@@ -116,7 +120,15 @@ SFTP 端点格式：`sftp://用户名:密码@主机:端口/远程路径`。若�
 
 ## 数据文件与存放位置
 
-运行期数据默认与程序放在同一目录；若该目录不可写（例如安装在 `Program Files`），会自动回退到 `%APPDATA%\FileSync`。
+运行期数据（索引表、应用设置与默认配置目录）的存放位置由启动参数决定：
+
+| 启动方式 | 数据目录 |
+|---|---|
+| `FileSync.exe`（不带参数） | 与程序同级的目录 |
+| `FileSync.exe --data-appdata` | `%APPDATA%\FileSync` |
+| `FileSync.exe --data-dir <目录>`（或 `--data-dir=<目录>`） | 指定目录，不存在时自动创建 |
+
+默认使用同级目录；若该目录不可写（例如安装在 `Program Files`），会自动回退到 `%APPDATA%\FileSync`。数据目录参数可与任何命令组合，也可单独使用以进入界面。
 
 | 文件 / 目录 | 作用 |
 |---|---|
@@ -183,7 +195,9 @@ FileSync/
 │   ├── MainWindow.xaml          # 主窗口布局：左侧配置列表、右侧功能区
 │   ├── MainWindow.xaml.cs       # 主窗口逻辑：列表加载、表单读写、右键菜单、同步执行
 │   ├── FilterDialog.xaml        # 过滤规则编辑对话框
-│   └── FilterDialog.xaml.cs     # 过滤规则编辑对话框逻辑
+│   ├── FilterDialog.xaml.cs     # 过滤规则编辑对话框逻辑
+│   ├── RemoteBrowseDialog.xaml      # 远程目录浏览器
+│   └── RemoteBrowseDialog.xaml.cs   # 远程目录浏览器逻辑
 └── bin/ obj/                    # 构建输出（运行时在此生成 configs.index.json 等数据文件）
 ```
 

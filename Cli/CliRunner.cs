@@ -10,9 +10,19 @@ public static class CliRunner
         FileSync - 基于 SFTP / 本地路径的文件同步工具
 
         用法：
-          FileSync.exe                            启动图形界面
+          FileSync.exe                            启动图形界面（数据文件放在程序同级目录）
+          FileSync.exe --data-appdata             启动图形界面，数据文件放在 %APPDATA%\FileSync
+          FileSync.exe --data-dir <目录>          启动图形界面，数据文件放在指定目录
           FileSync.exe --help                     显示帮助
           FileSync.exe --version                  显示版本
+
+        数据目录：
+          默认（不带数据目录参数）                与程序同级的目录
+          --data-appdata                          使用 %APPDATA%\FileSync
+          --data-dir <目录>                       使用指定目录（不存在会自动创建）
+
+          数据文件包括 configs.index.json、FileSync.settings.json 和默认的 configs 目录。
+          该参数可与下面的任何命令组合，也可以单独使用以进入界面。
 
         配置管理：
           --config-dir <目录>                     设置新建配置文件的存放目录

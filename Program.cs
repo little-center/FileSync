@@ -1,5 +1,7 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using FileSync.Core;
 
 namespace FileSync;
 
@@ -8,7 +10,72 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Length == 0 || string.Equals(args[0], "--ui", StringComparison.OrdinalIgnoreCase))
+        var remaining = new List<string>();
+        var uiRequested = false;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            var arg = args[i];
+            var name = arg.TrimStart('-');
+            string? value = null;
+
+            var equals = name.IndexOf('=');
+            if (equals >= 0)
+            {
+                value = name[(equals + 1)..];
+                name = name[..equals];
+            }
+
+            switch (name.ToLowerInvariant())
+            {
+                case "data-appdata":
+                    try
+                    {
+                        ConfigStore.UseAppDataDirectory();
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.Error.WriteLine($"设置数据目录失败：{ex.Message}");
+                        return 1;
+                    }
+
+                    break;
+
+                case "data-dir":
+                    if (value is null)
+                    {
+                        if (i + 1 >= args.Length)
+                        {
+                            Console.Error.WriteLine("--data-dir 需要一个目录参数");
+                            return 2;
+                        }
+
+                        value = args[++i];
+                    }
+
+                    try
+                    {
+                        ConfigStore.UseDirectory(value);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.Error.WriteLine($"设置数据目录失败：{ex.Message}");
+                        return 1;
+                    }
+
+                    break;
+
+                case "ui":
+                    uiRequested = true;
+                    break;
+
+                default:
+                    remaining.Add(arg);
+                    break;
+            }
+        }
+
+        if (uiRequested || remaining.Count == 0)
         {
             HideOwnConsoleWindow();
             var app = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
@@ -16,7 +83,7 @@ internal static class Program
             return 0;
         }
 
-        return Cli.CliRunner.Run(args);
+        return Cli.CliRunner.Run(remaining.ToArray());
     }
 
     /// <summary>

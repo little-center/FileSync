@@ -16,10 +16,16 @@ public partial class MainWindow : Window
     private bool _isNew;
     private bool _suppressSelection;
     private bool _busy;
+    private EndpointConfig? _verifiedLeft;
+    private EndpointConfig? _verifiedRight;
 
     public MainWindow()
     {
         InitializeComponent();
+        DataObject.AddPastingHandler(TxtLeftPass, OnPasswordPasting);
+        DataObject.AddPastingHandler(TxtLeftKeyPass, OnPasswordPasting);
+        DataObject.AddPastingHandler(TxtRightPass, OnPasswordPasting);
+        DataObject.AddPastingHandler(TxtRightKeyPass, OnPasswordPasting);
         _store.Load();
         ReloadList(_store.Settings.LastConfigName);
     }
@@ -62,18 +68,24 @@ public partial class MainWindow : Window
         CmbRightType.SelectedIndex = 0;
         foreach (var box in new[]
                  {
-                     TxtLeftRoot, TxtLeftHost, TxtLeftUser, TxtLeftPass, TxtLeftKey, TxtLeftKeyPass,
-                     TxtRightRoot, TxtRightHost, TxtRightUser, TxtRightPass, TxtRightKey, TxtRightKeyPass
+                     TxtLeftRoot, TxtLeftHost, TxtLeftUser, TxtLeftKey,
+                     TxtRightRoot, TxtRightHost, TxtRightUser, TxtRightKey
                  })
         {
             box.Text = string.Empty;
         }
+
+        TxtLeftPass.Password = string.Empty;
+        TxtLeftKeyPass.Password = string.Empty;
+        TxtRightPass.Password = string.Empty;
+        TxtRightKeyPass.Password = string.Empty;
 
         TxtLeftPort.Text = "22";
         TxtRightPort.Text = "22";
         CmbDirection.SelectedIndex = 0;
         ChkDeleteExtraneous.IsChecked = true;
         TxtExcludes.Text = string.Empty;
+        ResetConnectionState();
         UpdateSftpPanels();
     }
 
@@ -90,28 +102,29 @@ public partial class MainWindow : Window
         CmbDirection.SelectedIndex = (int)config.Direction;
         ChkDeleteExtraneous.IsChecked = config.MirrorDeleteExtraneous;
         TxtExcludes.Text = string.Join(Environment.NewLine, config.Excludes);
+        ResetConnectionState();
         UpdateSftpPanels();
     }
 
     private static void LoadEndpoint(
         EndpointConfig endpoint,
-        System.Windows.Controls.ComboBox type,
-        System.Windows.Controls.TextBox root,
-        System.Windows.Controls.TextBox host,
-        System.Windows.Controls.TextBox port,
-        System.Windows.Controls.TextBox user,
-        System.Windows.Controls.TextBox password,
-        System.Windows.Controls.TextBox key,
-        System.Windows.Controls.TextBox keyPass)
+        ComboBox type,
+        TextBox root,
+        TextBox host,
+        TextBox port,
+        TextBox user,
+        PasswordBox password,
+        TextBox key,
+        PasswordBox keyPass)
     {
         type.SelectedIndex = endpoint.Type == EndpointType.Sftp ? 1 : 0;
         root.Text = endpoint.Root;
         host.Text = endpoint.Host ?? string.Empty;
         port.Text = (endpoint.Port <= 0 ? 22 : endpoint.Port).ToString();
         user.Text = endpoint.Username ?? string.Empty;
-        password.Text = endpoint.Password ?? string.Empty;
+        password.Password = endpoint.Password ?? string.Empty;
         key.Text = endpoint.PrivateKeyPath ?? string.Empty;
-        keyPass.Text = endpoint.PrivateKeyPassphrase ?? string.Empty;
+        keyPass.Password = endpoint.PrivateKeyPassphrase ?? string.Empty;
     }
 
     private bool ReadInto(SyncConfig config, out string error)
@@ -167,14 +180,14 @@ public partial class MainWindow : Window
     }
 
     private static EndpointConfig ReadEndpoint(
-        System.Windows.Controls.ComboBox type,
-        System.Windows.Controls.TextBox root,
-        System.Windows.Controls.TextBox host,
-        System.Windows.Controls.TextBox port,
-        System.Windows.Controls.TextBox user,
-        System.Windows.Controls.TextBox password,
-        System.Windows.Controls.TextBox key,
-        System.Windows.Controls.TextBox keyPass)
+        ComboBox type,
+        TextBox root,
+        TextBox host,
+        TextBox port,
+        TextBox user,
+        PasswordBox password,
+        TextBox key,
+        PasswordBox keyPass)
     {
         int.TryParse(port.Text.Trim(), out var portNumber);
         return new EndpointConfig
@@ -184,9 +197,9 @@ public partial class MainWindow : Window
             Host = NullIfEmpty(host.Text),
             Port = portNumber <= 0 ? 22 : portNumber,
             Username = NullIfEmpty(user.Text),
-            Password = NullIfEmpty(password.Text),
+            Password = NullIfEmpty(password.Password),
             PrivateKeyPath = NullIfEmpty(key.Text),
-            PrivateKeyPassphrase = NullIfEmpty(keyPass.Text)
+            PrivateKeyPassphrase = NullIfEmpty(keyPass.Password)
         };
     }
 
@@ -417,6 +430,211 @@ public partial class MainWindow : Window
 
         PnlLeftSftp.Visibility = CmbLeftType.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
         PnlRightSftp.Visibility = CmbRightType.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        UpdateBrowseState();
+
+        // 从 SFTP 切换到本地时，无需保留连接状态
+        if (CmbLeftType.SelectedIndex == 0)
+        {
+            _verifiedLeft = null;
+        }
+
+        if (CmbRightType.SelectedIndex == 0)
+        {
+            _verifiedRight = null;
+        }
+
+        UpdateConnectionStatus();
+    }
+
+    private void ResetConnectionState()
+    {
+        _verifiedLeft = null;
+        _verifiedRight = null;
+        UpdateConnectionStatus();
+    }
+
+    private void InvalidateLeftConnection()
+    {
+        if (TxtLeftStatus is null)
+        {
+            return;
+        }
+
+        _verifiedLeft = null;
+        UpdateConnectionStatus();
+    }
+
+    private void InvalidateRightConnection()
+    {
+        if (TxtRightStatus is null)
+        {
+            return;
+        }
+
+        _verifiedRight = null;
+        UpdateConnectionStatus();
+    }
+
+    private void UpdateConnectionStatus()
+    {
+        if (TxtLeftStatus is null || TxtRightStatus is null)
+        {
+            return;
+        }
+
+        SetStatus(TxtLeftStatus, _verifiedLeft, "未连接");
+        SetStatus(TxtRightStatus, _verifiedRight, "未连接");
+        UpdateBrowseState();
+    }
+
+    private static void SetStatus(TextBlock target, EndpointConfig? verified, string idleText)
+    {
+        if (verified is null)
+        {
+            target.Text = idleText;
+            target.Foreground = new SolidColorBrush(Color.FromRgb(0x99, 0x99, 0x99));
+        }
+        else
+        {
+            target.Text = "已连接";
+            target.Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
+        }
+    }
+
+    private void UpdateBrowseState()
+    {
+        if (BtnLeftRootBrowse is null || BtnRightRootBrowse is null)
+        {
+            return;
+        }
+
+        // 远程类型且尚未连接时，浏览按钮不可用
+        BtnLeftRootBrowse.IsEnabled = CmbLeftType.SelectedIndex == 0 || _verifiedLeft is not null;
+        BtnRightRootBrowse.IsEnabled = CmbRightType.SelectedIndex == 0 || _verifiedRight is not null;
+    }
+
+    private void LeftSftpField_Changed(object sender, TextChangedEventArgs e) => InvalidateLeftConnection();
+
+    private void RightSftpField_Changed(object sender, TextChangedEventArgs e) => InvalidateRightConnection();
+
+    private void LeftPassword_Changed(object sender, RoutedEventArgs e) => InvalidateLeftConnection();
+
+    private void RightPassword_Changed(object sender, RoutedEventArgs e) => InvalidateRightConnection();
+
+    /// <summary>密码框只接受 ASCII 可打印字符（数字、英文、符号），拒绝中文等输入。</summary>
+    private void PasswordBox_PreviewTextInput(object sender, TextCompositionEventArgs e) =>
+        e.Handled = e.Text.Any(c => c < 0x21 || c > 0x7E);
+
+    /// <summary>密码框禁用输入法组字，避免中文进入。</summary>
+    private void PasswordBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.ImeProcessed)
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void OnPasswordPasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (!e.DataObject.GetDataPresent(typeof(string)))
+        {
+            e.CancelCommand();
+            return;
+        }
+
+        var text = e.DataObject.GetData(typeof(string)) as string ?? string.Empty;
+        if (text.Any(c => c < 0x21 || c > 0x7E))
+        {
+            e.CancelCommand();
+        }
+    }
+
+    private async void BtnTestLeft_Click(object sender, RoutedEventArgs e) => await TestConnectionAsync(true);
+
+    private async void BtnTestRight_Click(object sender, RoutedEventArgs e) => await TestConnectionAsync(false);
+
+    private async Task TestConnectionAsync(bool left)
+    {
+        var endpoint = ReadEndpoint(
+            left ? CmbLeftType : CmbRightType,
+            left ? TxtLeftRoot : TxtRightRoot,
+            left ? TxtLeftHost : TxtRightHost,
+            left ? TxtLeftPort : TxtRightPort,
+            left ? TxtLeftUser : TxtRightUser,
+            left ? TxtLeftPass : TxtRightPass,
+            left ? TxtLeftKey : TxtRightKey,
+            left ? TxtLeftKeyPass : TxtRightKeyPass);
+
+        var side = left ? "左端" : "右端";
+        var button = left ? BtnTestLeft : BtnTestRight;
+        var status = left ? TxtLeftStatus : TxtRightStatus;
+
+        if (endpoint.Type != EndpointType.Sftp)
+        {
+            MessageBox.Show(this, $"{side}当前为本地文件夹，无需测试连接", "提示",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(endpoint.Host) || string.IsNullOrWhiteSpace(endpoint.Username))
+        {
+            MessageBox.Show(this, $"{side}需要填写主机和用户名", "提示",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(endpoint.Password) && string.IsNullOrWhiteSpace(endpoint.PrivateKeyPath))
+        {
+            MessageBox.Show(this, $"{side}需要填写密码或私钥文件", "提示",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        button.IsEnabled = false;
+        status.Text = "连接中…";
+        status.Foreground = new SolidColorBrush(Color.FromRgb(0x99, 0x99, 0x99));
+        AppendLog($"正在连接{side}：{endpoint.Host}:{endpoint.Port}…");
+
+        try
+        {
+            var workingDirectory = await Task.Run(() =>
+            {
+                using var client = SftpFileProvider.CreateClient(endpoint);
+                client.Connect();
+                return client.WorkingDirectory;
+            });
+
+            if (left)
+            {
+                _verifiedLeft = endpoint;
+            }
+            else
+            {
+                _verifiedRight = endpoint;
+            }
+
+            AppendLog($"{side}连接成功（主目录：{workingDirectory}）");
+        }
+        catch (Exception ex)
+        {
+            if (left)
+            {
+                _verifiedLeft = null;
+            }
+            else
+            {
+                _verifiedRight = null;
+            }
+
+            AppendLog($"{side}连接失败：{ex.Message}");
+            MessageBox.Show(this, $"{side}连接失败：{ex.Message}", "连接失败",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+            UpdateConnectionStatus();
+        }
     }
 
     private void BtnAddFile_Click(object sender, RoutedEventArgs e)
@@ -547,9 +765,55 @@ public partial class MainWindow : Window
         SaveCurrent();
     }
 
-    private void BtnBrowseLeftRoot_Click(object sender, RoutedEventArgs e) => BrowseInto(TxtLeftRoot);
+    private void BtnBrowseLeftRoot_Click(object sender, RoutedEventArgs e) => BrowseRoot(true);
 
-    private void BtnBrowseRightRoot_Click(object sender, RoutedEventArgs e) => BrowseInto(TxtRightRoot);
+    private void BtnBrowseRightRoot_Click(object sender, RoutedEventArgs e) => BrowseRoot(false);
+
+    private void BrowseRoot(bool left)
+    {
+        var rootBox = left ? TxtLeftRoot : TxtRightRoot;
+        var isSftp = (left ? CmbLeftType : CmbRightType).SelectedIndex == 1;
+
+        if (!isSftp)
+        {
+            BrowseInto(rootBox);
+            return;
+        }
+
+        // 未成功连接远程服务器时，点击浏览不产生任何效果
+        var verified = left ? _verifiedLeft : _verifiedRight;
+        if (verified is null)
+        {
+            return;
+        }
+
+        try
+        {
+            using var client = SftpFileProvider.CreateClient(verified);
+            client.Connect();
+            var dialog = new RemoteBrowseDialog(client, rootBox.Text) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                rootBox.Text = dialog.SelectedPath;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (left)
+            {
+                _verifiedLeft = null;
+            }
+            else
+            {
+                _verifiedRight = null;
+            }
+
+            UpdateConnectionStatus();
+            AppendLog($"打开远程目录失败：{ex.Message}");
+            MessageBox.Show(this, $"无法连接远程服务器：{ex.Message}", "连接失败",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
 
     private void BrowseInto(System.Windows.Controls.TextBox target)
     {

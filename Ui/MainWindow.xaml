@@ -73,8 +73,8 @@
                         </ComboBox>
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="根路径" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtLeftRoot" Margin="0,2"/>
-                        <Button Grid.Row="1" Grid.Column="2" Content="浏览…" Click="BtnBrowseLeftRoot_Click"
-                                Padding="10,3" Margin="6,2,0,2"/>
+                        <Button Grid.Row="1" Grid.Column="2" x:Name="BtnLeftRootBrowse" Content="浏览…"
+                                Click="BtnBrowseLeftRoot_Click" Padding="10,3" Margin="6,2,0,2"/>
                         <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" x:Name="PnlLeftSftp"
                                     Visibility="Collapsed" Margin="0,4,0,0">
                             <Grid>
@@ -90,25 +90,41 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Grid.Row="0" Text="主机" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtLeftHost" Margin="0,2"/>
+                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtLeftHost" Margin="0,2"
+                                         TextChanged="LeftSftpField_Changed"/>
                                 <TextBlock Grid.Row="0" Grid.Column="2" Text="端口" VerticalAlignment="Center"
                                            HorizontalAlignment="Right" Margin="0,0,6,0"/>
-                                <TextBox Grid.Row="0" Grid.Column="3" x:Name="TxtLeftPort" Text="22" Margin="0,2"/>
+                                <TextBox Grid.Row="0" Grid.Column="3" x:Name="TxtLeftPort" Text="22" Margin="0,2"
+                                         TextChanged="LeftSftpField_Changed"/>
                                 <TextBlock Grid.Row="1" Text="用户名" VerticalAlignment="Center"/>
                                 <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtLeftUser"
-                                         Margin="0,2"/>
+                                         Margin="0,2" TextChanged="LeftSftpField_Changed"/>
                                 <TextBlock Grid.Row="2" Text="密码" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtLeftPass"
-                                         Margin="0,2"/>
+                                <PasswordBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtLeftPass"
+                                             Margin="0,2" PasswordChanged="LeftPassword_Changed"
+                                             InputMethod.IsInputMethodEnabled="False"
+                                             PreviewTextInput="PasswordBox_PreviewTextInput"
+                                             PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
                                 <TextBlock Grid.Row="3" Text="私钥文件" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtLeftKey" Margin="0,2"/>
+                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtLeftKey" Margin="0,2"
+                                         TextChanged="LeftSftpField_Changed"/>
                                 <Button Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Content="浏览…"
                                         Click="BtnBrowseLeftKey_Click" Padding="10,3" Margin="6,2,0,2"/>
                                 <TextBlock Grid.Row="4" Text="私钥密码" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtLeftKeyPass"
-                                         Margin="0,2"/>
+                                <PasswordBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtLeftKeyPass"
+                                             Margin="0,2" PasswordChanged="LeftPassword_Changed"
+                                             InputMethod.IsInputMethodEnabled="False"
+                                             PreviewTextInput="PasswordBox_PreviewTextInput"
+                                             PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
+                                <Button Grid.Row="5" Grid.Column="1" x:Name="BtnTestLeft" Content="测试连接"
+                                        Click="BtnTestLeft_Click" Padding="12,3" HorizontalAlignment="Left"
+                                        Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="5" Grid.Column="2" Grid.ColumnSpan="2" x:Name="TxtLeftStatus"
+                                           VerticalAlignment="Center" Margin="8,8,0,0" TextTrimming="CharacterEllipsis"
+                                           Foreground="#999999" Text="未连接"/>
                             </Grid>
                         </StackPanel>
                     </Grid>
@@ -135,8 +151,8 @@
                         </ComboBox>
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="根路径" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtRightRoot" Margin="0,2"/>
-                        <Button Grid.Row="1" Grid.Column="2" Content="浏览…" Click="BtnBrowseRightRoot_Click"
-                                Padding="10,3" Margin="6,2,0,2"/>
+                        <Button Grid.Row="1" Grid.Column="2" x:Name="BtnRightRootBrowse" Content="浏览…"
+                                Click="BtnBrowseRightRoot_Click" Padding="10,3" Margin="6,2,0,2"/>
                         <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" x:Name="PnlRightSftp"
                                     Visibility="Collapsed" Margin="0,4,0,0">
                             <Grid>
@@ -152,25 +168,41 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Grid.Row="0" Text="主机" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtRightHost" Margin="0,2"/>
+                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="TxtRightHost" Margin="0,2"
+                                         TextChanged="RightSftpField_Changed"/>
                                 <TextBlock Grid.Row="0" Grid.Column="2" Text="端口" VerticalAlignment="Center"
                                            HorizontalAlignment="Right" Margin="0,0,6,0"/>
-                                <TextBox Grid.Row="0" Grid.Column="3" x:Name="TxtRightPort" Text="22" Margin="0,2"/>
+                                <TextBox Grid.Row="0" Grid.Column="3" x:Name="TxtRightPort" Text="22" Margin="0,2"
+                                         TextChanged="RightSftpField_Changed"/>
                                 <TextBlock Grid.Row="1" Text="用户名" VerticalAlignment="Center"/>
                                 <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtRightUser"
-                                         Margin="0,2"/>
+                                         Margin="0,2" TextChanged="RightSftpField_Changed"/>
                                 <TextBlock Grid.Row="2" Text="密码" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtRightPass"
-                                         Margin="0,2"/>
+                                <PasswordBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtRightPass"
+                                             Margin="0,2" PasswordChanged="RightPassword_Changed"
+                                             InputMethod.IsInputMethodEnabled="False"
+                                             PreviewTextInput="PasswordBox_PreviewTextInput"
+                                             PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
                                 <TextBlock Grid.Row="3" Text="私钥文件" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtRightKey" Margin="0,2"/>
+                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="TxtRightKey" Margin="0,2"
+                                         TextChanged="RightSftpField_Changed"/>
                                 <Button Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Content="浏览…"
                                         Click="BtnBrowseRightKey_Click" Padding="10,3" Margin="6,2,0,2"/>
                                 <TextBlock Grid.Row="4" Text="私钥密码" VerticalAlignment="Center"/>
-                                <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtRightKeyPass"
-                                         Margin="0,2"/>
+                                <PasswordBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" x:Name="TxtRightKeyPass"
+                                             Margin="0,2" PasswordChanged="RightPassword_Changed"
+                                             InputMethod.IsInputMethodEnabled="False"
+                                             PreviewTextInput="PasswordBox_PreviewTextInput"
+                                             PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
+                                <Button Grid.Row="5" Grid.Column="1" x:Name="BtnTestRight" Content="测试连接"
+                                        Click="BtnTestRight_Click" Padding="12,3" HorizontalAlignment="Left"
+                                        Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="5" Grid.Column="2" Grid.ColumnSpan="2" x:Name="TxtRightStatus"
+                                           VerticalAlignment="Center" Margin="8,8,0,0" TextTrimming="CharacterEllipsis"
+                                           Foreground="#999999" Text="未连接"/>
                             </Grid>
                         </StackPanel>
                     </Grid>
