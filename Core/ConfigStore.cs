@@ -451,17 +451,15 @@ public sealed class ConfigStore
         SaveIndex();
     }
 
+    /// <summary>
+    /// 从索引表中移除配置，不删除磁盘上的配置文件，之后仍可通过导入重新登记。
+    /// </summary>
     public void Delete(string name)
     {
         var entry = FindEntry(name);
         if (entry is null)
         {
             return;
-        }
-
-        if (File.Exists(entry.Path))
-        {
-            File.Delete(entry.Path);
         }
 
         _index.Remove(entry);
