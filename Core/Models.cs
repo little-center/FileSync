@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -26,8 +28,15 @@ public sealed class EndpointConfig
     public string? Host { get; set; }
     public int Port { get; set; } = 22;
     public string? Username { get; set; }
+
+    /// <summary>SFTP 登录密码，落盘时经 DPAPI 加密，内存中保持明文。</summary>
+    [JsonConverter(typeof(EncryptedStringConverter))]
     public string? Password { get; set; }
+
     public string? PrivateKeyPath { get; set; }
+
+    /// <summary>私钥密码，落盘时经 DPAPI 加密，内存中保持明文。</summary>
+    [JsonConverter(typeof(EncryptedStringConverter))]
     public string? PrivateKeyPassphrase { get; set; }
 
     public string Describe() => Type == EndpointType.Sftp
@@ -87,5 +96,54 @@ public static class AppJson
         };
         options.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
         return options;
+    }
+}
+
+/// <summary>
+/// 敏感字符串的 JSON 转换器：写入时用 DPAPI（当前用户范围）加密并加 dpapi: 前缀，
+/// 读取时自动解密；旧版明文配置仍可读取，并在下次保存时自动转为密文。
+/// </summary>
+public sealed class EncryptedStringConverter : JsonConverter<string?>
+{
+    private const string Prefix = "dpapi:";
+
+    private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("FileSync.Endpoint");
+
+    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        var value = reader.GetString();
+        if (string.IsNullOrEmpty(value))
+        {
+            return null;
+        }
+
+        if (!value.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            return value;
+        }
+
+        try
+        {
+            var data = Convert.FromBase64String(value[Prefix.Length..]);
+            var plain = ProtectedData.Unprotect(data, Entropy, DataProtectionScope.CurrentUser);
+            return Encoding.UTF8.GetString(plain);
+        }
+        catch (Exception)
+        {
+            // 换用户或换机器后无法解密，按未设置密码处理
+            return null;
+        }
+    }
+
+    public override void Write(Utf8JsonWriter writer, string? value, JsonSerializerOptions options)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            writer.WriteNullValue();
+            return;
+        }
+
+        var data = ProtectedData.Protect(Encoding.UTF8.GetBytes(value), Entropy, DataProtectionScope.CurrentUser);
+        writer.WriteStringValue(Prefix + Convert.ToBase64String(data));
     }
 }
