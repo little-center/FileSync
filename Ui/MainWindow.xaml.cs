@@ -147,27 +147,27 @@ public partial class MainWindow : Window
 
         if (config.Left.Type == EndpointType.Local && config.Left.Root.Length == 0)
         {
-            error = "请填写左端本地路径";
+            error = "请填写 ① 端本地路径";
             return false;
         }
 
         if (config.Right.Type == EndpointType.Local && config.Right.Root.Length == 0)
         {
-            error = "请填写右端本地路径";
+            error = "请填写 ② 端本地路径";
             return false;
         }
 
         if (config.Left.Type == EndpointType.Sftp &&
             (string.IsNullOrEmpty(config.Left.Host) || string.IsNullOrEmpty(config.Left.Username)))
         {
-            error = "左端 SFTP 需要主机和用户名";
+            error = "① 端 SFTP 需要主机和用户名";
             return false;
         }
 
         if (config.Right.Type == EndpointType.Sftp &&
             (string.IsNullOrEmpty(config.Right.Host) || string.IsNullOrEmpty(config.Right.Username)))
         {
-            error = "右端 SFTP 需要主机和用户名";
+            error = "② 端 SFTP 需要主机和用户名";
             return false;
         }
 
@@ -554,6 +554,27 @@ public partial class MainWindow : Window
         }
     }
 
+    private void BtnFilterToggle_Click(object sender, RoutedEventArgs e)
+    {
+        var expand = GrpFilter.Visibility != Visibility.Visible;
+        GrpFilter.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
+        BtnFilterToggle.Content = expand ? "▾ 文件过滤" : "▸ 文件过滤";
+    }
+
+    private void BtnLeftSftpToggle_Click(object sender, RoutedEventArgs e) => ToggleSftpDetail(true);
+
+    private void BtnRightSftpToggle_Click(object sender, RoutedEventArgs e) => ToggleSftpDetail(false);
+
+    /// <summary>展开或收起 SFTP 区域中用户名以下的密码、私钥等控件。</summary>
+    private void ToggleSftpDetail(bool left)
+    {
+        var detail = left ? PnlLeftSftpDetail : PnlRightSftpDetail;
+        var toggle = left ? BtnLeftSftpToggle : BtnRightSftpToggle;
+        var expand = detail.Visibility != Visibility.Visible;
+        detail.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
+        toggle.Content = expand ? "▴ 收起密码与私钥" : "▾ 展开密码与私钥";
+    }
+
     private async void BtnTestLeft_Click(object sender, RoutedEventArgs e) => await TestConnectionAsync(true);
 
     private async void BtnTestRight_Click(object sender, RoutedEventArgs e) => await TestConnectionAsync(false);
@@ -570,7 +591,7 @@ public partial class MainWindow : Window
             left ? TxtLeftKey : TxtRightKey,
             left ? TxtLeftKeyPass : TxtRightKeyPass);
 
-        var side = left ? "左端" : "右端";
+        var side = left ? "① 端" : "② 端";
         var button = left ? BtnTestLeft : BtnTestRight;
         var status = left ? TxtLeftStatus : TxtRightStatus;
 
@@ -737,7 +758,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (MessageBox.Show(this, $"确定删除配置“{_current.Name}”？", "删除配置", MessageBoxButton.YesNo,
+        if (MessageBox.Show(this, $"确定从列表移除配置“{_current.Name}”？\n配置文件本身不会被删除。", "移除配置", MessageBoxButton.YesNo,
                 MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             return;
@@ -746,7 +767,7 @@ public partial class MainWindow : Window
         try
         {
             _store.Delete(_current.Name);
-            AppendLog($"已删除：{_current.Name}");
+            AppendLog($"已从列表移除：{_current.Name}（配置文件保留在原位置）");
             _store.Settings.LastConfigName = null;
             _store.SaveSettings();
             _current = null;
@@ -755,7 +776,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "删除失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "移除失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -858,6 +879,28 @@ public partial class MainWindow : Window
         {
             target.Text = string.Join(Environment.NewLine, dialog.Patterns);
         }
+    }
+
+    /// <summary>交换 ① 与 ② 的全部内容：路径、SFTP 参数（主机、端口、用户名、密码、私钥）与过滤规则。</summary>
+    private void BtnSwap_Click(object sender, RoutedEventArgs e)
+    {
+        var first = ReadEndpoint(CmbLeftType, TxtLeftRoot, TxtLeftHost, TxtLeftPort, TxtLeftUser, TxtLeftPass,
+            TxtLeftKey, TxtLeftKeyPass);
+        var second = ReadEndpoint(CmbRightType, TxtRightRoot, TxtRightHost, TxtRightPort, TxtRightUser, TxtRightPass,
+            TxtRightKey, TxtRightKeyPass);
+        var firstExcludes = TxtExcludes1.Text;
+        var secondExcludes = TxtExcludes2.Text;
+
+        LoadEndpoint(second, CmbLeftType, TxtLeftRoot, TxtLeftHost, TxtLeftPort, TxtLeftUser, TxtLeftPass,
+            TxtLeftKey, TxtLeftKeyPass);
+        LoadEndpoint(first, CmbRightType, TxtRightRoot, TxtRightHost, TxtRightPort, TxtRightUser, TxtRightPass,
+            TxtRightKey, TxtRightKeyPass);
+        TxtExcludes1.Text = secondExcludes;
+        TxtExcludes2.Text = firstExcludes;
+
+        ResetConnectionState();
+        UpdateSftpPanels();
+        AppendLog("已交换 ① 与 ② 的路径、SFTP 参数与过滤规则");
     }
 
     private async void BtnSync_Click(object sender, RoutedEventArgs e) =>
