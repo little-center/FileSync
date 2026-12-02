@@ -932,9 +932,13 @@ public partial class MainWindow : Window
         AppendLog(string.Empty);
         AppendLog($"===== {(dryRun ? "试运行" : "开始同步")}：{config.Name} =====");
 
+        var dialog = new SyncProgressDialog { Owner = this };
+        var progress = new Progress<SyncProgress>(dialog.UpdateProgress);
+        dialog.Show();
+
         try
         {
-            var report = await Task.Run(() => SyncEngine.RunAsync(config, dryRun, AppendLog));
+            var report = await Task.Run(() => SyncEngine.RunAsync(config, dryRun, AppendLog, progress));
             foreach (var warning in report.Warnings)
             {
                 AppendLog("警告：" + warning);
@@ -953,6 +957,7 @@ public partial class MainWindow : Window
         }
         finally
         {
+            dialog.Close();
             _busy = false;
             BtnSync.IsEnabled = true;
             BtnSave.IsEnabled = true;

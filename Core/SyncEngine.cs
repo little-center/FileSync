@@ -13,6 +13,9 @@ public enum SyncActionKind
 
 public sealed record SyncAction(SyncActionKind Kind, string RelativePath, string Note = "");
 
+/// <summary>同步过程中的进度：Total 小于 0 表示仍在扫描、总数未知。</summary>
+public sealed record SyncProgress(string Message, int Completed, int Total);
+
 public sealed class SyncReport
 {
     public bool DryRun { get; init; }
@@ -45,11 +48,15 @@ public static class SyncEngine
         SyncConfig config,
         bool dryRun = false,
         Action<string>? log = null,
+        IProgress<SyncProgress>? progress = null,
         CancellationToken ct = default)
     {
         var stopwatch = Stopwatch.StartNew();
         var report = new SyncReport { DryRun = dryRun };
         Validate(config);
+
+        void Report(string message, int completed = 0, int total = -1) =>
+            progress?.Report(new SyncProgress(message, completed, total));
 
         using var left = ProviderFactory.Create(config.Left);
         using var right = ProviderFactory.Create(config.Right);
@@ -71,10 +78,12 @@ public static class SyncEngine
         }
 
         log?.Invoke("扫描 ① 端…");
+        Report("正在扫描 ① 端…");
         var leftEntries = await left.EnumerateAsync(filter, ct);
         log?.Invoke($"① 端：{CountFiles(leftEntries)} 个文件，{CountDirectories(leftEntries)} 个目录");
 
         log?.Invoke("扫描 ② 端…");
+        Report("正在扫描 ② 端…");
         var rightEntries = await right.EnumerateAsync(filter, ct);
         log?.Invoke($"② 端：{CountFiles(rightEntries)} 个文件，{CountDirectories(rightEntries)} 个目录");
 
@@ -86,6 +95,12 @@ public static class SyncEngine
         log?.Invoke(
             $"计划：复制 {plan.Copies.Count} 个文件，删除 {plan.Deletes.Count} 个，新建目录 {plan.CreateLeftDirs.Count + plan.CreateRightDirs.Count} 个");
 
+        var total = plan.Copies.Count + plan.Deletes.Count
+                    + plan.CreateLeftDirs.Count + plan.CreateRightDirs.Count
+                    + plan.DeleteLeftDirs.Count + plan.DeleteRightDirs.Count;
+        var completed = 0;
+        Report("准备同步…", 0, total);
+
         async Task CreateDirectoriesAsync(IFileProvider provider, IEnumerable<string> directories, string side)
         {
             foreach (var relative in directories.OrderBy(Depth))
@@ -93,6 +108,7 @@ public static class SyncEngine
                 ct.ThrowIfCancellationRequested();
                 report.Actions.Add(new SyncAction(SyncActionKind.CreateDirectory, relative, side));
                 log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}新建目录 → {side}：{relative}");
+                Report($"正在创建目录 → {side}：{relative}", completed, total);
                 try
                 {
                     if (!dryRun)
@@ -110,6 +126,8 @@ public static class SyncEngine
                 {
                     Fail(report, log, $"新建目录（{side}）{relative}", ex);
                 }
+
+                completed++;
             }
         }
 
@@ -118,6 +136,7 @@ public static class SyncEngine
             foreach (var relative in directories.OrderByDescending(Depth))
             {
                 ct.ThrowIfCancellationRequested();
+                Report($"正在删除目录 → {side}：{relative}", completed, total);
                 try
                 {
                     if (!dryRun)
@@ -133,6 +152,8 @@ public static class SyncEngine
                 {
                     report.Warnings.Add($"删除目录（{side}）{relative} 失败：{ex.Message}（目录可能非空）");
                 }
+
+                completed++;
             }
         }
 
@@ -146,6 +167,7 @@ public static class SyncEngine
                 leftToRight ? SyncActionKind.CopyLeftToRight : SyncActionKind.CopyRightToLeft,
                 relative));
             log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}复制 {(leftToRight ? "① → ②" : "② → ①")}：{relative}");
+            Report($"正在复制 {(leftToRight ? "① → ②" : "② → ①")}：{relative}", completed, total);
             try
             {
                 if (!dryRun)
@@ -166,6 +188,8 @@ public static class SyncEngine
             {
                 Fail(report, log, $"复制 {relative}", ex);
             }
+
+            completed++;
         }
 
         foreach (var (relative, onRight) in plan.Deletes)
@@ -175,6 +199,7 @@ public static class SyncEngine
                 onRight ? SyncActionKind.DeleteRight : SyncActionKind.DeleteLeft,
                 relative));
             log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}删除 {(onRight ? "②" : "①")}：{relative}");
+            Report($"正在删除 {(onRight ? "②" : "①")}：{relative}", completed, total);
             try
             {
                 if (!dryRun)
@@ -192,6 +217,8 @@ public static class SyncEngine
             {
                 Fail(report, log, $"删除 {relative}", ex);
             }
+
+            completed++;
         }
 
         await DeleteDirectoriesAsync(left, plan.DeleteLeftDirs, "①");
@@ -202,6 +229,7 @@ public static class SyncEngine
             log?.Invoke($"冲突：{conflict}（两端修改时间相同但大小不同，已以 ① 为准）");
         }
 
+        Report(dryRun ? "试运行完成" : "同步完成", total, total);
         report.Duration = stopwatch.Elapsed;
         return report;
     }

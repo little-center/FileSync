@@ -1,0 +1,25 @@
+﻿<Window x:Class="FileSync.Ui.SyncProgressDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="同步进度" Height="152" Width="480" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" ShowInTaskbar="False" WindowStyle="ToolWindow">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 操作说明 -->
+        <TextBlock x:Name="TxtMessage" Text="准备同步…" TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center"/>
+
+        <!-- 进度条 -->
+        <ProgressBar x:Name="Bar" Grid.Row="1" Height="20" Minimum="0" Maximum="1"
+                     IsIndeterminate="True" Margin="0,10,0,0"/>
+
+        <!-- 待操作 / 总数 -->
+        <TextBlock x:Name="TxtCount" Grid.Row="2" HorizontalAlignment="Right" Margin="0,8,0,0"
+                   Foreground="#666666" Text="正在统计文件…"/>
+    </Grid>
+</Window>
