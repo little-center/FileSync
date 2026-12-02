@@ -84,7 +84,8 @@ public partial class MainWindow : Window
         TxtRightPort.Text = "22";
         CmbDirection.SelectedIndex = 0;
         ChkDeleteExtraneous.IsChecked = true;
-        TxtExcludes.Text = string.Empty;
+        TxtExcludes1.Text = string.Empty;
+        TxtExcludes2.Text = string.Empty;
         ResetConnectionState();
         UpdateSftpPanels();
     }
@@ -101,7 +102,8 @@ public partial class MainWindow : Window
             TxtRightKey, TxtRightKeyPass);
         CmbDirection.SelectedIndex = (int)config.Direction;
         ChkDeleteExtraneous.IsChecked = config.MirrorDeleteExtraneous;
-        TxtExcludes.Text = string.Join(Environment.NewLine, config.Excludes);
+        TxtExcludes1.Text = string.Join(Environment.NewLine, config.Left.Excludes);
+        TxtExcludes2.Text = string.Join(Environment.NewLine, config.Right.Excludes);
         ResetConnectionState();
         UpdateSftpPanels();
     }
@@ -171,13 +173,16 @@ public partial class MainWindow : Window
 
         config.Direction = (SyncDirection)Math.Max(0, CmbDirection.SelectedIndex);
         config.MirrorDeleteExtraneous = ChkDeleteExtraneous.IsChecked == true;
-        config.Excludes = TxtExcludes.Text
-            .Split('\n')
+        config.Left.Excludes = SplitPatterns(TxtExcludes1.Text);
+        config.Right.Excludes = SplitPatterns(TxtExcludes2.Text);
+        return true;
+    }
+
+    private static List<string> SplitPatterns(string text) =>
+        text.Split('\n')
             .Select(line => line.Trim())
             .Where(line => line.Length > 0)
             .ToList();
-        return true;
-    }
 
     private static EndpointConfig ReadEndpoint(
         ComboBox type,
@@ -841,16 +846,17 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnFilter_Click(object sender, RoutedEventArgs e)
+    private void BtnFilter1_Click(object sender, RoutedEventArgs e) => EditFilter(TxtExcludes1);
+
+    private void BtnFilter2_Click(object sender, RoutedEventArgs e) => EditFilter(TxtExcludes2);
+
+    private void EditFilter(System.Windows.Controls.TextBox target)
     {
-        var patterns = TxtExcludes.Text
-            .Split('\n')
-            .Select(line => line.Trim())
-            .Where(line => line.Length > 0);
+        var patterns = SplitPatterns(target.Text);
         var dialog = new FilterDialog(patterns) { Owner = this };
         if (dialog.ShowDialog() == true)
         {
-            TxtExcludes.Text = string.Join(Environment.NewLine, dialog.Patterns);
+            target.Text = string.Join(Environment.NewLine, dialog.Patterns);
         }
     }
 

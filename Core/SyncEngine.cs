@@ -54,26 +54,29 @@ public static class SyncEngine
         using var left = ProviderFactory.Create(config.Left);
         using var right = ProviderFactory.Create(config.Right);
 
-        log?.Invoke($"左端：{left.Describe()}");
-        log?.Invoke($"右端：{right.Describe()}");
+        log?.Invoke($"① 端：{left.Describe()}");
+        log?.Invoke($"② 端：{right.Describe()}");
         log?.Invoke($"方向：{SyncText.Direction(config.Direction)}");
 
         await left.EnsureRootAsync(ct);
         await right.EnsureRootAsync(ct);
 
-        var filter = new PathFilter(config.Excludes);
+        // ① 与 ② 各自的过滤规则合并生效，避免被任一端排除的内容经另一方向写回
+        var firstFilter = new PathFilter(config.Left.Excludes);
+        var secondFilter = new PathFilter(config.Right.Excludes);
+        var filter = new PathFilter(config.Left.Excludes.Concat(config.Right.Excludes));
         if (filter.Count > 0)
         {
-            log?.Invoke($"过滤规则 {filter.Count} 条");
+            log?.Invoke($"过滤规则 {filter.Count} 条（① {firstFilter.Count} 条，② {secondFilter.Count} 条）");
         }
 
-        log?.Invoke("扫描左端…");
+        log?.Invoke("扫描 ① 端…");
         var leftEntries = await left.EnumerateAsync(filter, ct);
-        log?.Invoke($"左端：{CountFiles(leftEntries)} 个文件，{CountDirectories(leftEntries)} 个目录");
+        log?.Invoke($"① 端：{CountFiles(leftEntries)} 个文件，{CountDirectories(leftEntries)} 个目录");
 
-        log?.Invoke("扫描右端…");
+        log?.Invoke("扫描 ② 端…");
         var rightEntries = await right.EnumerateAsync(filter, ct);
-        log?.Invoke($"右端：{CountFiles(rightEntries)} 个文件，{CountDirectories(rightEntries)} 个目录");
+        log?.Invoke($"② 端：{CountFiles(rightEntries)} 个文件，{CountDirectories(rightEntries)} 个目录");
 
         report.Warnings.AddRange(left.Warnings);
         report.Warnings.AddRange(right.Warnings);
@@ -133,8 +136,8 @@ public static class SyncEngine
             }
         }
 
-        await CreateDirectoriesAsync(left, plan.CreateLeftDirs, "左");
-        await CreateDirectoriesAsync(right, plan.CreateRightDirs, "右");
+        await CreateDirectoriesAsync(left, plan.CreateLeftDirs, "①");
+        await CreateDirectoriesAsync(right, plan.CreateRightDirs, "②");
 
         foreach (var (relative, leftToRight, mtime) in plan.Copies)
         {
@@ -142,7 +145,7 @@ public static class SyncEngine
             report.Actions.Add(new SyncAction(
                 leftToRight ? SyncActionKind.CopyLeftToRight : SyncActionKind.CopyRightToLeft,
                 relative));
-            log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}复制 {(leftToRight ? "左 → 右" : "右 → 左")}：{relative}");
+            log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}复制 {(leftToRight ? "① → ②" : "② → ①")}：{relative}");
             try
             {
                 if (!dryRun)
@@ -171,7 +174,7 @@ public static class SyncEngine
             report.Actions.Add(new SyncAction(
                 onRight ? SyncActionKind.DeleteRight : SyncActionKind.DeleteLeft,
                 relative));
-            log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}删除 {(onRight ? "右" : "左")}：{relative}");
+            log?.Invoke($"{(dryRun ? "[试运行] " : string.Empty)}删除 {(onRight ? "②" : "①")}：{relative}");
             try
             {
                 if (!dryRun)
@@ -191,12 +194,12 @@ public static class SyncEngine
             }
         }
 
-        await DeleteDirectoriesAsync(left, plan.DeleteLeftDirs, "左");
-        await DeleteDirectoriesAsync(right, plan.DeleteRightDirs, "右");
+        await DeleteDirectoriesAsync(left, plan.DeleteLeftDirs, "①");
+        await DeleteDirectoriesAsync(right, plan.DeleteRightDirs, "②");
 
         foreach (var conflict in plan.Conflicts)
         {
-            log?.Invoke($"冲突：{conflict}（两端修改时间相同但大小不同，已以左端为准）");
+            log?.Invoke($"冲突：{conflict}（两端修改时间相同但大小不同，已以 ① 为准）");
         }
 
         report.Duration = stopwatch.Elapsed;
@@ -384,11 +387,11 @@ public static class SyncEngine
     {
         if (config.Left is null || config.Right is null)
         {
-            throw new ArgumentException("配置缺少左端或右端");
+            throw new ArgumentException("配置缺少 ① 端或 ② 端");
         }
 
-        ValidateEndpoint(config.Left, "左端");
-        ValidateEndpoint(config.Right, "右端");
+        ValidateEndpoint(config.Left, "① 端");
+        ValidateEndpoint(config.Right, "② 端");
     }
 
     private static void ValidateEndpoint(EndpointConfig endpoint, string side)

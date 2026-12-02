@@ -215,6 +215,8 @@ public sealed class ConfigStore
                 continue;
             }
 
+            config.Normalize();
+
             var name = string.IsNullOrWhiteSpace(config.Name)
                 ? Path.GetFileNameWithoutExtension(fullPath)
                 : config.Name.Trim();
@@ -295,6 +297,7 @@ public sealed class ConfigStore
 
         var config = ReadJson<SyncConfig>(fullPath)
                      ?? throw new InvalidDataException($"配置文件内容为空：{fullPath}");
+        config.Normalize();
         var name = string.IsNullOrWhiteSpace(config.Name)
             ? Path.GetFileNameWithoutExtension(fullPath)
             : config.Name.Trim();
@@ -385,6 +388,7 @@ public sealed class ConfigStore
 
         var name = config.Name.Trim();
         config.Name = name;
+        config.Normalize();
 
         var entry = FindEntry(previousName) ?? FindEntry(name);
         string path;

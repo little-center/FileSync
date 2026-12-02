@@ -1,4 +1,4 @@
-﻿<Window x:Class="FileSync.Ui.MainWindow"
+<Window x:Class="FileSync.Ui.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="FileSync 文件同步" Height="780" Width="1120" WindowStartupLocation="CenterScreen">
@@ -223,17 +223,29 @@
                     </StackPanel>
                 </GroupBox>
 
-                <GroupBox Header="文件过滤（匹配的文件与目录不参与同步）" Padding="8" Margin="0,0,0,10">
+                <GroupBox Header="文件过滤（匹配的文件与目录不参与同步，① 与 ② 的规则合并生效）"
+                          Padding="8" Margin="0,0,0,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="TxtExcludes" AcceptsReturn="True" Height="88" Padding="4"
-                                 FontFamily="Consolas" VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
-                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top">
-                            <Button Content="过滤设置…" Click="BtnFilter_Click" Padding="10,4"/>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="① 的过滤规则" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtExcludes1" AcceptsReturn="True" Height="76" Padding="4"
+                                     FontFamily="Consolas" VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+                            <Button Content="过滤设置…" Click="BtnFilter1_Click" Padding="10,4"
+                                    HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="② 的过滤规则" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TxtExcludes2" AcceptsReturn="True" Height="76" Padding="4"
+                                     FontFamily="Consolas" VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
+                            <Button Content="过滤设置…" Click="BtnFilter2_Click" Padding="10,4"
+                                    HorizontalAlignment="Left" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Grid>
                 </GroupBox>

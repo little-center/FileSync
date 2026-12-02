@@ -32,7 +32,7 @@ public static class CliRunner
                                                   新建配置文件并登记到索引表
           --import <文件>                         把已有的配置文件添加到索引表
           --set <名称> [选项]                     修改已有配置文件
-          --remove <名称>                         删除配置文件并从索引表移除
+          --remove <名称>                         从索引表移除配置（不删除配置文件）
 
         执行同步：
           --sync <名称|all> [--dry-run]           执行同步，all 表示全部配置
@@ -43,11 +43,11 @@ public static class CliRunner
                      sftp://用户名@主机/远程路径 配合 --left-key / --right-key
 
         选项：
-          --direction <two-way|l2r|r2l>           同步方向，默认 two-way
-          --exclude <规则1,规则2>                 过滤规则，可重复；支持 * ? ** 与 regex:
-          --left-key <私钥文件>                   左端 SFTP 私钥
+          --direction <two-way|l2r|r2l>           同步方向，默认 two-way（l2r 为 ① → ②）
+          --exclude <规则1,规则2>                 过滤规则，可重复，对 ① 与 ② 同时生效
+          --left-key <私钥文件>                   ① 端 SFTP 私钥
           --left-key-pass <私钥密码>
-          --right-key <私钥文件>                  右端 SFTP 私钥
+          --right-key <私钥文件>                  ② 端 SFTP 私钥
           --right-key-pass <私钥密码>
           --keep-extra                            镜像时不删除目标端多余文件
           --delete-extra                          镜像时删除目标端多余文件（默认）
@@ -180,12 +180,12 @@ public static class CliRunner
             try
             {
                 store.Delete(removeName);
-                Console.WriteLine($"已删除配置：{removeName}");
+                Console.WriteLine($"已从列表移除：{removeName}（配置文件保留在原位置）");
                 return 0;
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"删除失败：{ex.Message}");
+                Console.Error.WriteLine($"移除失败：{ex.Message}");
                 return 1;
             }
         }
@@ -216,10 +216,10 @@ public static class CliRunner
             Console.WriteLine($"    创建时间：{config.CreatedText}");
             Console.WriteLine($"    修改时间：{config.ModifiedText}");
             Console.WriteLine($"    方向：{SyncText.Direction(config.Config.Direction)}");
-            Console.WriteLine($"    左端：{config.Config.Left.Describe()}");
-            Console.WriteLine($"    右端：{config.Config.Right.Describe()}");
-            Console.WriteLine(
-                $"    过滤：{(config.Config.Excludes.Count == 0 ? "无" : string.Join(", ", config.Config.Excludes))}");
+            Console.WriteLine($"    ① 端：{config.Config.Left.Describe()}");
+            Console.WriteLine($"    ② 端：{config.Config.Right.Describe()}");
+            Console.WriteLine($"    ① 过滤：{FormatExcludes(config.Config.Left.Excludes)}");
+            Console.WriteLine($"    ② 过滤：{FormatExcludes(config.Config.Right.Excludes)}");
         }
 
         foreach (var warning in warnings)
@@ -387,7 +387,8 @@ public static class CliRunner
             .ToList();
         if (excludes.Count > 0)
         {
-            config.Excludes = excludes;
+            config.Left.Excludes = new List<string>(excludes);
+            config.Right.Excludes = new List<string>(excludes);
         }
 
         if (has("keep-extra"))
@@ -402,13 +403,13 @@ public static class CliRunner
 
         if (config.Left.Type == EndpointType.Local && string.IsNullOrWhiteSpace(config.Left.Root))
         {
-            error = "缺少 --left（左端本地路径或 sftp:// 地址）";
+            error = "缺少 --left（① 端本地路径或 sftp:// 地址）";
             return false;
         }
 
         if (config.Right.Type == EndpointType.Local && string.IsNullOrWhiteSpace(config.Right.Root))
         {
-            error = "缺少 --right（右端本地路径或 sftp:// 地址）";
+            error = "缺少 --right（② 端本地路径或 sftp:// 地址）";
             return false;
         }
 
@@ -515,6 +516,9 @@ public static class CliRunner
         return new EndpointConfig { Type = EndpointType.Local, Root = spec };
     }
 
+    private static string FormatExcludes(IReadOnlyCollection<string> excludes) =>
+        excludes.Count == 0 ? "无" : string.Join(", ", excludes);
+
     private static SyncDirection? ParseDirection(string text)
     {
         switch (text.Trim().ToLowerInvariant())
@@ -532,12 +536,14 @@ public static class CliRunner
             case "leftright":
             case "mirror-left":
             case "左到右":
+            case "①到②":
                 return SyncDirection.MirrorLeftToRight;
             case "r2l":
             case "right-to-left":
             case "right2left":
             case "mirror-right":
             case "右到左":
+            case "②到①":
                 return SyncDirection.MirrorRightToLeft;
             default:
                 return null;

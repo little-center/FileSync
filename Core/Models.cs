@@ -39,6 +39,9 @@ public sealed class EndpointConfig
     [JsonConverter(typeof(EncryptedStringConverter))]
     public string? PrivateKeyPassphrase { get; set; }
 
+    /// <summary>本端（① 或 ②）的过滤规则；同步时两端的规则合并生效。</summary>
+    public List<string> Excludes { get; set; } = new();
+
     public string Describe() => Type == EndpointType.Sftp
         ? $"SFTP {Username}@{Host}:{Port}{Root}"
         : $"本地 {Root}";
@@ -59,13 +62,38 @@ public sealed class SyncConfig
     /// <summary>镜像模式下是否删除目标端多余的文件与目录。</summary>
     public bool MirrorDeleteExtraneous { get; set; } = true;
 
-    public List<string> Excludes { get; set; } = new();
+    /// <summary>旧版全局过滤规则，仅用于读取旧配置，读取后由 <see cref="Normalize"/> 迁移到两端。</summary>
+    [JsonPropertyName("excludes")]
+    public List<string>? LegacyExcludes { get; set; }
 
     public static SyncConfig CreateDefault(string name) => new()
     {
         Name = name,
-        Excludes = new List<string>(DefaultExcludes)
+        Left = new EndpointConfig { Excludes = new List<string>(DefaultExcludes) },
+        Right = new EndpointConfig { Excludes = new List<string>(DefaultExcludes) }
     };
+
+    /// <summary>把旧版全局过滤规则迁移为两端各自的规则，并清除旧字段，确保不再写回 JSON。</summary>
+    public void Normalize()
+    {
+        Left ??= new EndpointConfig();
+        Right ??= new EndpointConfig();
+
+        if (LegacyExcludes is { Count: > 0 } legacy)
+        {
+            if (Left.Excludes.Count == 0)
+            {
+                Left.Excludes.AddRange(legacy);
+            }
+
+            if (Right.Excludes.Count == 0)
+            {
+                Right.Excludes.AddRange(legacy);
+            }
+        }
+
+        LegacyExcludes = null;
+    }
 }
 
 public sealed record FileEntry(string RelativePath, bool IsDirectory, long Length, DateTime LastWriteUtc);
@@ -74,8 +102,8 @@ public static class SyncText
 {
     public static string Direction(SyncDirection direction) => direction switch
     {
-        SyncDirection.MirrorLeftToRight => "左 → 右 镜像",
-        SyncDirection.MirrorRightToLeft => "右 → 左 镜像",
+        SyncDirection.MirrorLeftToRight => "① → ② 镜像",
+        SyncDirection.MirrorRightToLeft => "② → ① 镜像",
         _ => "双向（按修改时间）"
     };
 }
