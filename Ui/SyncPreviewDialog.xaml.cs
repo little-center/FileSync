@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -31,7 +31,7 @@ public partial class SyncPreviewDialog : Window
 
     public IReadOnlyList<SyncPreviewRow> Positions { get; }
 
-    /// <summary>计划中的一行：左右两端的文件、中间箭头，以及删除线 / 灰色标记与本地完整路径。</summary>
+    /// <summary>计划中的一行：左右两端的文件、中间箭头，以及删除线 / 灰色标记、本地完整路径与两端是否存在。</summary>
     public sealed class SyncPreviewRow
     {
         public string Left { get; init; } = string.Empty;
@@ -39,6 +39,15 @@ public partial class SyncPreviewDialog : Window
         public string Right { get; init; } = string.Empty;
 
         public string Arrow { get; init; } = string.Empty;
+
+        /// <summary>该文件相对同步根的路径，用于对比时读取两端内容。</summary>
+        public string RelativePath { get; init; } = string.Empty;
+
+        /// <summary>① 端是否存在该文件（含 SFTP 端）。</summary>
+        public bool LeftExists { get; init; }
+
+        /// <summary>② 端是否存在该文件（含 SFTP 端）。</summary>
+        public bool RightExists { get; init; }
 
         /// <summary>① 端该文件的完整本地路径；该端没有此文件或不是本地路径时为空。</summary>
         public string LeftFullPath { get; init; } = string.Empty;
@@ -61,30 +70,40 @@ public partial class SyncPreviewDialog : Window
         {
             Left = item.RelativePath,
             LeftFullPath = FullPath(config.Left, item.RelativePath),
+            LeftExists = true,
             Arrow = "→",
+            RelativePath = item.RelativePath,
             Right = item.TargetExists ? item.RelativePath : string.Empty,
             RightFullPath = item.TargetExists ? FullPath(config.Right, item.RelativePath) : string.Empty,
+            RightExists = item.TargetExists,
             RightMuted = item.TargetExists
         },
         SyncActionKind.CopyRightToLeft => new SyncPreviewRow
         {
             Right = item.RelativePath,
             RightFullPath = FullPath(config.Right, item.RelativePath),
+            RightExists = true,
             Arrow = "←",
+            RelativePath = item.RelativePath,
             Left = item.TargetExists ? item.RelativePath : string.Empty,
             LeftFullPath = item.TargetExists ? FullPath(config.Left, item.RelativePath) : string.Empty,
+            LeftExists = item.TargetExists,
             LeftMuted = item.TargetExists
         },
         SyncActionKind.DeleteLeft => new SyncPreviewRow
         {
             Left = item.RelativePath,
             LeftFullPath = FullPath(config.Left, item.RelativePath),
+            LeftExists = true,
+            RelativePath = item.RelativePath,
             LeftDeleted = true
         },
         SyncActionKind.DeleteRight => new SyncPreviewRow
         {
             Right = item.RelativePath,
             RightFullPath = FullPath(config.Right, item.RelativePath),
+            RightExists = true,
+            RelativePath = item.RelativePath,
             RightDeleted = true
         },
         _ => new SyncPreviewRow { Left = item.RelativePath }
@@ -145,9 +164,10 @@ public partial class SyncPreviewDialog : Window
         Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{fullPath}\"") { UseShellExecute = true });
     }
 
-    /// <summary>对比该行 ①、② 两端的文件内容；具体比较界面后续实现。</summary>
+    /// <summary>在独立窗口中对比该行 ①、② 两端的文件内容。</summary>
     private void CompareRow(SyncPreviewRow row)
     {
-        // TODO: 下一步实现文件对比。
+        var dialog = new DiffDialog(_config, row.RelativePath, row.LeftExists, row.RightExists) { Owner = this };
+        dialog.ShowDialog();
     }
 }
