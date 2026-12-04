@@ -4,74 +4,130 @@ namespace FileSync.Core;
 public sealed record DiffLine(string? Left, string? Right, bool LeftChanged, bool RightChanged);
 
 /// <summary>
-/// 按行做最长公共子序列比对，生成左右对齐的差异行；连续的删除与新增会配对到同一行，
+/// 按行用 Myers 差分算法求最短编辑脚本，生成左右对齐的差异行；连续的删除与新增会配对到同一行，
 /// 便于在左右两侧同时高亮差异。
 /// </summary>
 public static class TextDiff
 {
-    /// <summary>超过此格子数时退化为逐行对齐，避免大文件占用过多内存。</summary>
-    private const long MaxCells = 4_000_000;
+    /// <summary>编辑距离超过此值时退化为逐行对齐，避免回溯记录占用过多内存。</summary>
+    private const int MaxEditDistance = 2000;
 
     public static IReadOnlyList<DiffLine> Build(string leftText, string rightText)
     {
         var left = SplitLines(leftText);
         var right = SplitLines(rightText);
-        var raw = (long)(left.Count + 1) * (right.Count + 1) <= MaxCells
-            ? AlignByLcs(left, right)
-            : AlignByIndex(left, right);
-        return MergeRuns(raw);
+        return MergeRuns(AlignByMyers(left, right));
     }
 
     private sealed record Raw(string? Left, string? Right, bool Equal);
 
-    private static List<Raw> AlignByLcs(IReadOnlyList<string> left, IReadOnlyList<string> right)
+    /// <summary>
+    /// Myers O(ND) 差分：逐轮扩大编辑距离 d，记录每轮开始时的最远到达位置（v 数组），
+    /// 命中终点后回溯出编辑脚本。
+    /// </summary>
+    private static List<Raw> AlignByMyers(IReadOnlyList<string> left, IReadOnlyList<string> right)
     {
         var n = left.Count;
         var m = right.Count;
-        var dp = new int[n + 1, m + 1];
+        var max = n + m;
+        var offset = max + 1;
+        var v = new int[2 * max + 3];
+        var trace = new List<int[]>();
 
-        for (var i = n - 1; i >= 0; i--)
+        for (var d = 0; d <= max; d++)
         {
-            for (var j = m - 1; j >= 0; j--)
+            // 只保留本轮可能用到的 k 区间 [-d-1, d+1]，避免整份 v 数组的重复拷贝
+            var snapshot = new int[2 * d + 3];
+            for (var k = -d - 1; k <= d + 1; k++)
             {
-                dp[i, j] = left[i] == right[j]
-                    ? dp[i + 1, j + 1] + 1
-                    : Math.Max(dp[i + 1, j], dp[i, j + 1]);
+                snapshot[k + d + 1] = v[offset + k];
+            }
+
+            trace.Add(snapshot);
+
+            for (var k = -d; k <= d; k += 2)
+            {
+                int x;
+                if (k == -d || (k != d && v[offset + k - 1] < v[offset + k + 1]))
+                {
+                    x = v[offset + k + 1];
+                }
+                else
+                {
+                    x = v[offset + k - 1] + 1;
+                }
+
+                var y = x - k;
+                while (x < n && y < m && left[x] == right[y])
+                {
+                    x++;
+                    y++;
+                }
+
+                v[offset + k] = x;
+                if (x >= n && y >= m)
+                {
+                    return Backtrack(trace, left, right);
+                }
+            }
+
+            if (d >= MaxEditDistance)
+            {
+                return AlignByIndex(left, right);
             }
         }
 
+        return AlignByIndex(left, right);
+    }
+
+    private static List<Raw> Backtrack(List<int[]> trace, IReadOnlyList<string> left, IReadOnlyList<string> right)
+    {
         var rows = new List<Raw>();
-        int a = 0, b = 0;
-        while (a < n && b < m)
+        int x = left.Count;
+        int y = right.Count;
+
+        for (var d = trace.Count - 1; d >= 0; d--)
         {
-            if (left[a] == right[b])
+            var v = trace[d];
+            var k = x - y;
+
+            int prevK;
+            if (k == -d || (k != d && v[k - 1 + d + 1] < v[k + 1 + d + 1]))
             {
-                rows.Add(new Raw(left[a], right[b], true));
-                a++;
-                b++;
-            }
-            else if (dp[a + 1, b] >= dp[a, b + 1])
-            {
-                rows.Add(new Raw(left[a], null, false));
-                a++;
+                prevK = k + 1;
             }
             else
             {
-                rows.Add(new Raw(null, right[b], false));
-                b++;
+                prevK = k - 1;
             }
+
+            var prevX = v[prevK + d + 1];
+            var prevY = prevX - prevK;
+
+            while (x > prevX && y > prevY)
+            {
+                rows.Add(new Raw(left[x - 1], right[y - 1], true));
+                x--;
+                y--;
+            }
+
+            if (d > 0)
+            {
+                if (x == prevX + 1)
+                {
+                    rows.Add(new Raw(left[prevX], null, false));
+                }
+                else if (y == prevY + 1)
+                {
+                    rows.Add(new Raw(null, right[prevY], false));
+                }
+            }
+
+            x = prevX;
+            y = prevY;
         }
 
-        while (a < n)
-        {
-            rows.Add(new Raw(left[a++], null, false));
-        }
-
-        while (b < m)
-        {
-            rows.Add(new Raw(null, right[b++], false));
-        }
-
+        rows.Reverse();
         return rows;
     }
 

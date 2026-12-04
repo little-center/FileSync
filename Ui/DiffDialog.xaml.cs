@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -63,9 +63,9 @@ public partial class DiffDialog : Window
 
         if (left.Lines is null || right.Lines is null)
         {
-            // 任一端无法加载时不做逐行比对，两端各自显示自己的内容
-            BindLines(LstLeft, ToItems(left.Lines));
-            BindLines(LstRight, ToItems(right.Lines));
+            // 任一端无法加载时不做逐行比对；另一侧已加载的内容整屏标红，提示缺少对照
+            BindLines(LstLeft, ToItems(left.Lines, right.Lines is null));
+            BindLines(LstRight, ToItems(right.Lines, left.Lines is null));
             TxtSummary.Text = "无法比较两端内容，原因见各区域标题";
             return;
         }
@@ -95,9 +95,14 @@ public partial class DiffDialog : Window
     private static void BindLines(ItemsControl target, IEnumerable<LineItem>? lines) =>
         target.ItemsSource = lines?.ToList() ?? new List<LineItem>();
 
-    /// <summary>某端无法加载时，把已读到的文本行转成不带差异标记的显示行。</summary>
-    private static IEnumerable<LineItem>? ToItems(IReadOnlyList<string>? lines) =>
-        lines?.Select((text, index) => new LineItem { Number = (index + 1).ToString(), Text = text });
+    /// <summary>某端无法加载时，把已读到的文本行转成显示行；另一端缺失时整侧标红。</summary>
+    private static IEnumerable<LineItem>? ToItems(IReadOnlyList<string>? lines, bool highlight) =>
+        lines?.Select((text, index) => new LineItem
+        {
+            Number = (index + 1).ToString(),
+            Text = text,
+            Changed = highlight
+        });
 
     private static string JoinLines(IReadOnlyList<string> lines) => string.Join("\n", lines);
 
