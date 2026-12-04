@@ -11,12 +11,17 @@ namespace FileSync.Ui;
 
 public partial class MainWindow : Window
 {
+    private const string BaseTitle = "FileSync 文件同步";
+
     private readonly ConfigStore _store = new();
     private SyncConfig? _current;
     private string _currentName = string.Empty;
+    private string _activeName = string.Empty;
     private bool _isNew;
     private bool _suppressSelection;
     private bool _busy;
+    private bool _dirty;
+    private bool _loading;
     private EndpointConfig? _verifiedLeft;
     private EndpointConfig? _verifiedRight;
 
@@ -27,8 +32,102 @@ public partial class MainWindow : Window
         DataObject.AddPastingHandler(TxtLeftKeyPass, OnPasswordPasting);
         DataObject.AddPastingHandler(TxtRightPass, OnPasswordPasting);
         DataObject.AddPastingHandler(TxtRightKeyPass, OnPasswordPasting);
+        HookDirtyTracking();
+        Closing += OnWindowClosing;
         _store.Load();
         ReloadList(_store.Settings.LastConfigName);
+    }
+
+    /// <summary>表单任何一项内容变化都视为未保存的修改。</summary>
+    private void HookDirtyTracking()
+    {
+        foreach (var box in new[]
+                 {
+                     TxtName, TxtLeftRoot, TxtLeftHost, TxtLeftPort, TxtLeftUser, TxtLeftKey,
+                     TxtRightRoot, TxtRightHost, TxtRightPort, TxtRightUser, TxtRightKey,
+                     TxtExcludes1, TxtExcludes2
+                 })
+        {
+            box.TextChanged += OnFieldTextChanged;
+        }
+
+        foreach (var password in new[] { TxtLeftPass, TxtLeftKeyPass, TxtRightPass, TxtRightKeyPass })
+        {
+            password.PasswordChanged += OnFieldChanged;
+        }
+
+        foreach (var combo in new[] { CmbLeftType, CmbRightType, CmbDirection })
+        {
+            combo.SelectionChanged += OnFieldChanged;
+        }
+
+        ChkDeleteExtraneous.Checked += OnFieldChanged;
+        ChkDeleteExtraneous.Unchecked += OnFieldChanged;
+    }
+
+    private void OnFieldTextChanged(object sender, TextChangedEventArgs e) => MarkDirty();
+
+    private void OnFieldChanged(object sender, RoutedEventArgs e) => MarkDirty();
+
+    private void MarkDirty()
+    {
+        if (_loading || _dirty)
+        {
+            return;
+        }
+
+        _dirty = true;
+        UpdateTitle();
+    }
+
+    private string DisplayName
+    {
+        get
+        {
+            var name = TxtName.Text.Trim();
+            if (name.Length == 0)
+            {
+                name = _isNew ? "新配置" : _currentName;
+            }
+
+            return name;
+        }
+    }
+
+    private void UpdateTitle()
+    {
+        var name = DisplayName;
+        Title = name.Length == 0 ? BaseTitle : $"{BaseTitle} - {name}";
+        if (_dirty)
+        {
+            Title += " *";
+        }
+    }
+
+    /// <summary>有未保存的修改时询问是否保存；返回 false 表示用户取消或保存失败，应放弃当前操作。</summary>
+    private bool ConfirmSaveChanges()
+    {
+        if (!_dirty)
+        {
+            return true;
+        }
+
+        var result = MessageBox.Show(this, $"配置“{DisplayName}”有未保存的修改，是否保存？", "保存修改",
+            MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        return result switch
+        {
+            MessageBoxResult.Yes => SaveCurrent(),
+            MessageBoxResult.No => true,
+            _ => false
+        };
+    }
+
+    private void OnWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        if (!ConfirmSaveChanges())
+        {
+            e.Cancel = true;
+        }
     }
 
     private void ReloadList(string? selectName)
@@ -61,8 +160,10 @@ public partial class MainWindow : Window
 
     private void ClearForm()
     {
+        _loading = true;
         _current = null;
         _currentName = string.Empty;
+        _activeName = string.Empty;
         _isNew = false;
         TxtName.Text = string.Empty;
         CmbLeftType.SelectedIndex = 0;
@@ -89,12 +190,17 @@ public partial class MainWindow : Window
         TxtExcludes2.Text = string.Empty;
         ResetConnectionState();
         UpdateSftpPanels();
+        _loading = false;
+        _dirty = false;
+        UpdateTitle();
     }
 
     private void ShowConfig(SyncConfig config)
     {
+        _loading = true;
         _current = config;
         _currentName = config.Name;
+        _activeName = config.Name;
         _isNew = false;
         TxtName.Text = config.Name;
         LoadEndpoint(config.Left, CmbLeftType, TxtLeftRoot, TxtLeftHost, TxtLeftPort, TxtLeftUser, TxtLeftPass,
@@ -107,6 +213,9 @@ public partial class MainWindow : Window
         TxtExcludes2.Text = string.Join(Environment.NewLine, config.Right.Excludes);
         ResetConnectionState();
         UpdateSftpPanels();
+        _loading = false;
+        _dirty = false;
+        UpdateTitle();
     }
 
     private static void LoadEndpoint(
@@ -257,6 +366,7 @@ public partial class MainWindow : Window
         _currentName = _current.Name;
         _isNew = false;
         var savedName = _current.Name;
+        _dirty = false;
         ReloadList(savedName);
         AppendLog($"已保存：{savedName}");
         return true;
@@ -269,16 +379,43 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (LstConfigs.SelectedItem is ConfigSummary summary)
+        var requestedName = (LstConfigs.SelectedItem as ConfigSummary)?.Name;
+
+        // 切换前先处理未保存的修改；取消或保存失败则退回原选择
+        if (!ConfirmSaveChanges())
         {
-            ShowConfig(summary.Config);
-            _store.Settings.LastConfigName = summary.Name;
-            _store.SaveSettings();
+            SelectByName(_activeName);
+            return;
         }
-        else
+
+        // 保存会重建列表，按名称重新定位目标
+        var summary = requestedName is null ? null : FindByName(requestedName);
+        if (summary is null)
         {
+            SelectByName(string.Empty);
             ClearForm();
+            return;
         }
+
+        if (!ReferenceEquals(LstConfigs.SelectedItem, summary))
+        {
+            SelectByName(summary.Name);
+        }
+
+        ShowConfig(summary.Config);
+        _store.Settings.LastConfigName = summary.Name;
+        _store.SaveSettings();
+    }
+
+    private ConfigSummary? FindByName(string name) =>
+        (LstConfigs.ItemsSource as IEnumerable<ConfigSummary>)?
+            .FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+
+    private void SelectByName(string name)
+    {
+        _suppressSelection = true;
+        LstConfigs.SelectedItem = name.Length == 0 ? null : FindByName(name);
+        _suppressSelection = false;
     }
 
     private async void LstConfigs_MouseDoubleClick(object sender, MouseButtonEventArgs e)
