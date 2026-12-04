@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,6 +14,9 @@ public partial class DiffDialog : Window
 {
     /// <summary>单个文件读取上限，超过则不加载内容，避免把超大文件读进内存。</summary>
     private const int MaxBytes = 4 * 1024 * 1024;
+
+    private static Encoding? _gb18030;
+    private static bool _codePagesTried;
 
     private readonly SyncConfig _config;
     private readonly string _relativePath;
@@ -40,9 +43,11 @@ public partial class DiffDialog : Window
         Loaded += async (_, _) => await LoadAsync();
     }
 
-    /// <summary>区域中的一行文本；Changed 为 true 时该行用红色底纹标出。</summary>
+    /// <summary>区域中的一行：源文件行号、文本，以及该行是否与另一端不同（用红色底纹标出）。</summary>
     public sealed class LineItem
     {
+        public string Number { get; init; } = string.Empty;
+
         public string Text { get; init; } = string.Empty;
 
         public bool Changed { get; init; }
@@ -66,16 +71,22 @@ public partial class DiffDialog : Window
         }
 
         var diff = TextDiff.Build(JoinLines(left.Lines), JoinLines(right.Lines));
-        BindLines(LstLeft, diff.Select(l => new LineItem
+        var leftRows = new List<LineItem>(diff.Count);
+        var rightRows = new List<LineItem>(diff.Count);
+        var leftNo = 0;
+        var rightNo = 0;
+
+        foreach (var line in diff)
         {
-            Text = l.Left ?? string.Empty,
-            Changed = l.LeftChanged
-        }));
-        BindLines(LstRight, diff.Select(l => new LineItem
-        {
-            Text = l.Right ?? string.Empty,
-            Changed = l.RightChanged
-        }));
+            // 行号按各自源文件累加，缺失的一侧留空
+            var leftNumber = line.Left is null ? string.Empty : (++leftNo).ToString();
+            var rightNumber = line.Right is null ? string.Empty : (++rightNo).ToString();
+            leftRows.Add(new LineItem { Number = leftNumber, Text = line.Left ?? string.Empty, Changed = line.LeftChanged });
+            rightRows.Add(new LineItem { Number = rightNumber, Text = line.Right ?? string.Empty, Changed = line.RightChanged });
+        }
+
+        BindLines(LstLeft, leftRows);
+        BindLines(LstRight, rightRows);
 
         var changes = diff.Count(l => l.LeftChanged || l.RightChanged);
         TxtSummary.Text = changes == 0 ? "两端内容一致" : $"共 {changes} 行存在差异";
@@ -86,7 +97,7 @@ public partial class DiffDialog : Window
 
     /// <summary>某端无法加载时，把已读到的文本行转成不带差异标记的显示行。</summary>
     private static IEnumerable<LineItem>? ToItems(IReadOnlyList<string>? lines) =>
-        lines?.Select(text => new LineItem { Text = text });
+        lines?.Select((text, index) => new LineItem { Number = (index + 1).ToString(), Text = text });
 
     private static string JoinLines(IReadOnlyList<string> lines) => string.Join("\n", lines);
 
@@ -115,9 +126,15 @@ public partial class DiffDialog : Window
                 buffer.Write(chunk, 0, read);
             }
 
-            var text = DecodeText(buffer.ToArray());
+            var bytes = buffer.ToArray();
+            if (!LooksLikeText(bytes))
+            {
+                return new SideContent(null, "非文本文件，无法加载");
+            }
+
+            var text = DecodeText(bytes);
             return text is null
-                ? new SideContent(null, "非文本文件，无法加载")
+                ? new SideContent(null, "无法识别文本编码，无法加载")
                 : new SideContent(TextDiff.SplitLines(text), null);
         }
         catch (Exception ex)
@@ -126,12 +143,22 @@ public partial class DiffDialog : Window
         }
     }
 
-    /// <summary>把字节流解码为文本；含 NUL 字节、控制字符过多或不是 UTF-8 时返回 null。</summary>
-    private static string? DecodeText(byte[] bytes)
+    /// <summary>
+    /// 依据内容判断是否为文本：含 NUL 字节或控制字符比例过高视为二进制，
+    /// 不看扩展名，因此改名的文本文件仍可正常对比。
+    /// </summary>
+    private static bool LooksLikeText(byte[] bytes)
     {
         if (bytes.Length == 0)
         {
-            return string.Empty;
+            return true;
+        }
+
+        // UTF-16 文本本身会含 NUL 字节，先按 BOM 认定
+        if (bytes.Length >= 2 &&
+            ((bytes[0] == 0xFF && bytes[1] == 0xFE) || (bytes[0] == 0xFE && bytes[1] == 0xFF)))
+        {
+            return true;
         }
 
         var control = 0;
@@ -139,30 +166,84 @@ public partial class DiffDialog : Window
         {
             if (b == 0)
             {
-                return null;
+                return false;
             }
 
-            if (b < 0x20 && b is not (byte)'\t' and not (byte)'\r' and not (byte)'\n')
+            if (b < 0x20 && b is not (byte)'\t' and not (byte)'\r' and not (byte)'\n' and not (byte)'\f')
             {
                 control++;
             }
         }
 
-        if (control > bytes.Length / 20)
+        return control <= bytes.Length / 50;
+    }
+
+    /// <summary>按 BOM、UTF-8、GB18030 的顺序解码；都失败时返回 null。</summary>
+    private static string? DecodeText(byte[] bytes)
+    {
+        if (bytes.Length == 0)
         {
-            return null;
+            return string.Empty;
         }
 
-        var offset = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+        {
+            return TryDecode(bytes, 3, new UTF8Encoding(false, true));
+        }
+
+        if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+        {
+            return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
+        }
+
+        if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+        {
+            return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+        }
+
+        var utf8 = TryDecode(bytes, 0, new UTF8Encoding(false, true));
+        if (utf8 is not null)
+        {
+            return utf8;
+        }
+
+        var gb = GetGb18030();
+        return gb is null ? null : TryDecode(bytes, 0, gb);
+    }
+
+    private static string? TryDecode(byte[] bytes, int offset, Encoding encoding)
+    {
         try
         {
-            var strict = new UTF8Encoding(false, true);
-            return strict.GetString(bytes, offset, bytes.Length - offset);
+            return encoding.GetString(bytes, offset, bytes.Length - offset);
         }
         catch (DecoderFallbackException)
         {
             return null;
         }
+    }
+
+    /// <summary>取 GB18030 编码器（需要注册代码页提供程序），不可用时返回 null。</summary>
+    private static Encoding? GetGb18030()
+    {
+        if (_codePagesTried)
+        {
+            return _gb18030;
+        }
+
+        _codePagesTried = true;
+        try
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            _gb18030 = Encoding.GetEncoding("GB18030", EncoderFallback.ReplacementFallback,
+                DecoderFallback.ExceptionFallback);
+        }
+        catch (Exception)
+        {
+            _gb18030 = null;
+        }
+
+        return _gb18030;
     }
 
     /// <summary>两块区域按行对齐，垂直滚动保持同步，便于对照差异。</summary>

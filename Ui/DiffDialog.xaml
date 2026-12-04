@@ -51,7 +51,15 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding Text}" TextWrapping="NoWrap"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Number}" Foreground="#999999"
+                                                       TextAlignment="Right" Margin="0,0,8,0" TextWrapping="NoWrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="NoWrap"/>
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -86,7 +94,15 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding Text}" TextWrapping="NoWrap"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Number}" Foreground="#999999"
+                                                       TextAlignment="Right" Margin="0,0,8,0" TextWrapping="NoWrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="NoWrap"/>
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
