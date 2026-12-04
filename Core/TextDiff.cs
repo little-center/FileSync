@@ -24,7 +24,7 @@ public static class TextDiff
 
     private sealed record Raw(string? Left, string? Right, bool Equal);
 
-    private static List<Raw> AlignByLcs(List<string> left, List<string> right)
+    private static List<Raw> AlignByLcs(IReadOnlyList<string> left, IReadOnlyList<string> right)
     {
         var n = left.Count;
         var m = right.Count;
@@ -75,7 +75,7 @@ public static class TextDiff
         return rows;
     }
 
-    private static List<Raw> AlignByIndex(List<string> left, List<string> right)
+    private static List<Raw> AlignByIndex(IReadOnlyList<string> left, IReadOnlyList<string> right)
     {
         var count = Math.Max(left.Count, right.Count);
         var rows = new List<Raw>(count);
@@ -133,7 +133,8 @@ public static class TextDiff
         return result;
     }
 
-    private static List<string> SplitLines(string text)
+    /// <summary>按行拆分文本：统一换行符，并去掉结尾的换行产生的空行。</summary>
+    public static IReadOnlyList<string> SplitLines(string text)
     {
         if (text.Length == 0)
         {
