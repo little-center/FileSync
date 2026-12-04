@@ -1,14 +1,18 @@
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using FileSync.Core;
 
 namespace FileSync.Ui;
 
 /// <summary>
-/// 文件对比：左右两块独立区域分别显示 ①、② 两端的文件内容，差异行用红色底纹突出。
-/// 某端无法读取或不是文本时，该区域只显示原因，不加载内容。
+/// 文件对比：左右两块独立区域分别显示 ①、② 两端的文件内容，可直接编辑并各自保存。
+/// 两端都能加载时按行对齐、差异行标红，并在中间给出「左覆盖右 / 右覆盖左」的箭头；
+/// 某端无法读取或不是文本时，该区域只显示原因。
 /// </summary>
 public partial class DiffDialog : Window
 {
@@ -22,7 +26,17 @@ public partial class DiffDialog : Window
     private readonly string _relativePath;
     private readonly bool _leftExists;
     private readonly bool _rightExists;
+    private readonly List<DiffRow> _rows = new();
+
+    private bool _leftLoaded;
+    private bool _rightLoaded;
     private bool _syncing;
+    private Encoding _leftEncoding = new UTF8Encoding(false);
+    private Encoding _rightEncoding = new UTF8Encoding(false);
+    private bool _leftBom;
+    private bool _rightBom;
+    private bool _leftEndsWithNewline;
+    private bool _rightEndsWithNewline;
 
     public DiffDialog(SyncConfig config, string relativePath, bool leftExists, bool rightExists)
     {
@@ -43,14 +57,94 @@ public partial class DiffDialog : Window
         Loaded += async (_, _) => await LoadAsync();
     }
 
-    /// <summary>区域中的一行：源文件行号、文本，以及该行是否与另一端不同（用红色底纹标出）。</summary>
-    public sealed class LineItem
+    /// <summary>一组连续的差异行；中间箭头按块显示，一次覆盖整块。</summary>
+    public sealed class DiffBlock
     {
-        public string Number { get; init; } = string.Empty;
+        public List<DiffRow> Rows { get; } = new();
+    }
 
-        public string Text { get; init; } = string.Empty;
+    /// <summary>对比中的一行：左右行号、可编辑文本、差异标记，以及所属差异块。</summary>
+    public sealed class DiffRow : INotifyPropertyChanged
+    {
+        private string _leftLine = string.Empty;
+        private string _rightLine = string.Empty;
+        private bool _leftChanged;
+        private bool _rightChanged;
+        private bool _showArrows;
 
-        public bool Changed { get; init; }
+        public string LeftNumber { get; init; } = string.Empty;
+
+        public string RightNumber { get; init; } = string.Empty;
+
+        public DiffBlock? Block { get; init; }
+
+        public string LeftLine
+        {
+            get => _leftLine;
+            set => Set(ref _leftLine, value);
+        }
+
+        public string RightLine
+        {
+            get => _rightLine;
+            set => Set(ref _rightLine, value);
+        }
+
+        public bool LeftChanged
+        {
+            get => _leftChanged;
+            set => Set(ref _leftChanged, value);
+        }
+
+        public bool RightChanged
+        {
+            get => _rightChanged;
+            set => Set(ref _rightChanged, value);
+        }
+
+        public bool ShowArrows
+        {
+            get => _showArrows;
+            init => _showArrows = value;
+        }
+
+        public void HideArrows()
+        {
+            if (!_showArrows)
+            {
+                return;
+            }
+
+            _showArrows = false;
+            OnPropertyChanged(nameof(ShowArrows));
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        private void Set(ref string field, string value, [CallerMemberName] string? name = null)
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            OnPropertyChanged(name);
+        }
+
+        private void Set(ref bool field, bool value, [CallerMemberName] string? name = null)
+        {
+            if (field == value)
+            {
+                return;
+            }
+
+            field = value;
+            OnPropertyChanged(name);
+        }
+
+        private void OnPropertyChanged(string? name) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
     private async Task LoadAsync()
@@ -58,51 +152,136 @@ public partial class DiffDialog : Window
         var left = await ReadSideAsync(_config.Left, _leftExists);
         var right = await ReadSideAsync(_config.Right, _rightExists);
 
-        TxtLeftStatus.Text = left.Error ?? $"{left.Lines!.Count} 行";
-        TxtRightStatus.Text = right.Error ?? $"{right.Lines!.Count} 行";
-
-        if (left.Lines is null || right.Lines is null)
+        _leftLoaded = left.Lines is not null;
+        _rightLoaded = right.Lines is not null;
+        if (left.Encoding is not null)
         {
-            // 任一端无法加载时不做逐行比对；另一侧已加载的内容整屏标红，提示缺少对照
-            BindLines(LstLeft, ToItems(left.Lines, right.Lines is null));
-            BindLines(LstRight, ToItems(right.Lines, left.Lines is null));
-            TxtSummary.Text = "无法比较两端内容，原因见各区域标题";
-            return;
+            _leftEncoding = left.Encoding;
+            _leftBom = left.HasBom;
+            _leftEndsWithNewline = left.EndsWithNewline;
         }
 
-        var diff = TextDiff.Build(JoinLines(left.Lines), JoinLines(right.Lines));
-        var leftRows = new List<LineItem>(diff.Count);
-        var rightRows = new List<LineItem>(diff.Count);
-        var leftNo = 0;
-        var rightNo = 0;
+        if (right.Encoding is not null)
+        {
+            _rightEncoding = right.Encoding;
+            _rightBom = right.HasBom;
+            _rightEndsWithNewline = right.EndsWithNewline;
+        }
+
+        TxtLeftStatus.Text = left.Error ?? $"{left.Lines!.Count} 行";
+        TxtRightStatus.Text = right.Error ?? $"{right.Lines!.Count} 行";
+        ApplySide(true, _leftLoaded, left.Error);
+        ApplySide(false, _rightLoaded, right.Error);
+
+        // 中间箭头只在两端都能加载时才有意义
+        LstMiddle.Visibility = _leftLoaded && _rightLoaded ? Visibility.Visible : Visibility.Collapsed;
+
+        if (_leftLoaded && _rightLoaded)
+        {
+            BuildAlignedRows(left.Lines!, right.Lines!);
+            UpdateSummary();
+        }
+        else if (_leftLoaded)
+        {
+            BuildSingleSideRows(left.Lines!, true);
+            TxtSummary.Text = "无法比较两端内容，原因见各区域标题";
+        }
+        else if (_rightLoaded)
+        {
+            BuildSingleSideRows(right.Lines!, false);
+            TxtSummary.Text = "无法比较两端内容，原因见各区域标题";
+        }
+        else
+        {
+            TxtSummary.Text = "两端均无法加载";
+        }
+
+        LstLeft.ItemsSource = _rows;
+        LstMiddle.ItemsSource = _rows;
+        LstRight.ItemsSource = _rows;
+    }
+
+    private void ApplySide(bool left, bool loaded, string? error)
+    {
+        var list = left ? LstLeft : LstRight;
+        var errorText = left ? TxtLeftError : TxtRightError;
+        var saveButton = left ? BtnSaveLeft : BtnSaveRight;
+
+        list.Visibility = loaded ? Visibility.Visible : Visibility.Collapsed;
+        errorText.Visibility = loaded ? Visibility.Collapsed : Visibility.Visible;
+        errorText.Text = error ?? string.Empty;
+        saveButton.Visibility = loaded ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>两端都能加载：按 Myers 对齐结果建行，连续差异行归为一个块。</summary>
+    private void BuildAlignedRows(IReadOnlyList<string> left, IReadOnlyList<string> right)
+    {
+        var diff = TextDiff.Build(JoinLines(left), JoinLines(right));
+        var leftNumber = 0;
+        var rightNumber = 0;
+        DiffBlock? current = null;
 
         foreach (var line in diff)
         {
-            // 行号按各自源文件累加，缺失的一侧留空
-            var leftNumber = line.Left is null ? string.Empty : (++leftNo).ToString();
-            var rightNumber = line.Right is null ? string.Empty : (++rightNo).ToString();
-            leftRows.Add(new LineItem { Number = leftNumber, Text = line.Left ?? string.Empty, Changed = line.LeftChanged });
-            rightRows.Add(new LineItem { Number = rightNumber, Text = line.Right ?? string.Empty, Changed = line.RightChanged });
+            var changed = line.LeftChanged || line.RightChanged;
+            DiffBlock? block = null;
+            var blockStart = false;
+
+            if (changed)
+            {
+                if (current is null)
+                {
+                    current = new DiffBlock();
+                    blockStart = true;
+                }
+
+                block = current;
+            }
+            else
+            {
+                current = null;
+            }
+
+            var row = new DiffRow
+            {
+                LeftNumber = line.Left is null ? string.Empty : (++leftNumber).ToString(),
+                RightNumber = line.Right is null ? string.Empty : (++rightNumber).ToString(),
+                LeftLine = line.Left ?? string.Empty,
+                RightLine = line.Right ?? string.Empty,
+                LeftChanged = line.LeftChanged,
+                RightChanged = line.RightChanged,
+                Block = block,
+                ShowArrows = blockStart
+            };
+
+            block?.Rows.Add(row);
+            _rows.Add(row);
         }
-
-        BindLines(LstLeft, leftRows);
-        BindLines(LstRight, rightRows);
-
-        var changes = diff.Count(l => l.LeftChanged || l.RightChanged);
-        TxtSummary.Text = changes == 0 ? "两端内容一致" : $"共 {changes} 行存在差异";
     }
 
-    private static void BindLines(ItemsControl target, IEnumerable<LineItem>? lines) =>
-        target.ItemsSource = lines?.ToList() ?? new List<LineItem>();
-
-    /// <summary>某端无法加载时，把已读到的文本行转成显示行；另一端缺失时整侧标红。</summary>
-    private static IEnumerable<LineItem>? ToItems(IReadOnlyList<string>? lines, bool highlight) =>
-        lines?.Select((text, index) => new LineItem
+    /// <summary>只有一端能加载：按该端自身的行建行，并整片标红提示缺少对照。</summary>
+    private void BuildSingleSideRows(IReadOnlyList<string> lines, bool left)
+    {
+        for (var i = 0; i < lines.Count; i++)
         {
-            Number = (index + 1).ToString(),
-            Text = text,
-            Changed = highlight
-        });
+            var number = (i + 1).ToString();
+            _rows.Add(new DiffRow
+            {
+                LeftNumber = left ? number : string.Empty,
+                RightNumber = left ? string.Empty : number,
+                LeftLine = left ? lines[i] : string.Empty,
+                RightLine = left ? string.Empty : lines[i],
+                LeftChanged = left,
+                RightChanged = !left
+            });
+        }
+    }
+
+    private void UpdateSummary()
+    {
+        var changes = _rows.Count(r => r.LeftChanged || r.RightChanged);
+        TxtSummary.Text = changes == 0 ? "两端内容一致" : $"共 {changes} 行存在差异";
+    }
 
     private static string JoinLines(IReadOnlyList<string> lines) => string.Join("\n", lines);
 
@@ -137,10 +316,11 @@ public partial class DiffDialog : Window
                 return new SideContent(null, "非文本文件，无法加载");
             }
 
-            var text = DecodeText(bytes);
-            return text is null
+            var decoded = DecodeText(bytes);
+            return decoded.Text is null
                 ? new SideContent(null, "无法识别文本编码，无法加载")
-                : new SideContent(TextDiff.SplitLines(text), null);
+                : new SideContent(TextDiff.SplitLines(decoded.Text), null, decoded.Encoding, decoded.HasBom,
+                    decoded.Text.EndsWith('\n'));
         }
         catch (Exception ex)
         {
@@ -183,37 +363,38 @@ public partial class DiffDialog : Window
         return control <= bytes.Length / 50;
     }
 
-    /// <summary>按 BOM、UTF-8、GB18030 的顺序解码；都失败时返回 null。</summary>
-    private static string? DecodeText(byte[] bytes)
+    /// <summary>按 BOM、UTF-8、GB18030 的顺序识别编码并解码，返回文本与保存时应使用的编码。</summary>
+    private static (string? Text, Encoding? Encoding, bool HasBom) DecodeText(byte[] bytes)
     {
         if (bytes.Length == 0)
         {
-            return string.Empty;
+            return (string.Empty, new UTF8Encoding(false), false);
         }
 
         if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
         {
-            return TryDecode(bytes, 3, new UTF8Encoding(false, true));
+            var text = TryDecode(bytes, 3, new UTF8Encoding(false, true));
+            return (text, new UTF8Encoding(true), true);
         }
 
         if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
         {
-            return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
+            return (Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2), Encoding.Unicode, true);
         }
 
         if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
         {
-            return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+            return (Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2), Encoding.BigEndianUnicode, true);
         }
 
         var utf8 = TryDecode(bytes, 0, new UTF8Encoding(false, true));
         if (utf8 is not null)
         {
-            return utf8;
+            return (utf8, new UTF8Encoding(false), false);
         }
 
         var gb = GetGb18030();
-        return gb is null ? null : TryDecode(bytes, 0, gb);
+        return gb is null ? (null, null, false) : (TryDecode(bytes, 0, gb), gb, false);
     }
 
     private static string? TryDecode(byte[] bytes, int offset, Encoding encoding)
@@ -251,14 +432,93 @@ public partial class DiffDialog : Window
         return _gb18030;
     }
 
-    /// <summary>两块区域按行对齐，垂直滚动保持同步，便于对照差异。</summary>
-    private void ScrollLeft_ScrollChanged(object sender, ScrollChangedEventArgs e) =>
-        SyncVertical(ScrollRight, e);
+    private async void BtnSaveLeft_Click(object sender, RoutedEventArgs e) => await SaveSideAsync(true);
 
-    private void ScrollRight_ScrollChanged(object sender, ScrollChangedEventArgs e) =>
-        SyncVertical(ScrollLeft, e);
+    private async void BtnSaveRight_Click(object sender, RoutedEventArgs e) => await SaveSideAsync(false);
 
-    private void SyncVertical(ScrollViewer target, ScrollChangedEventArgs e)
+    /// <summary>把该侧当前（可能已编辑）的内容写回文件，沿用读取时识别出的编码。</summary>
+    private async Task SaveSideAsync(bool left)
+    {
+        var endpoint = left ? _config.Left : _config.Right;
+        var encoding = left ? _leftEncoding : _rightEncoding;
+        var bom = left ? _leftBom : _rightBom;
+        var status = left ? TxtLeftStatus : TxtRightStatus;
+        var button = left ? BtnSaveLeft : BtnSaveRight;
+
+        var text = string.Join("\r\n", _rows.Select(r => left ? r.LeftLine : r.RightLine));
+        if (left ? _leftEndsWithNewline : _rightEndsWithNewline)
+        {
+            text += "\r\n";
+        }
+
+        button.IsEnabled = false;
+        try
+        {
+            using var provider = ProviderFactory.Create(endpoint);
+            using var buffer = new MemoryStream();
+            if (bom)
+            {
+                var preamble = encoding.GetPreamble();
+                buffer.Write(preamble, 0, preamble.Length);
+            }
+
+            var body = encoding.GetBytes(text);
+            buffer.Write(body, 0, body.Length);
+            buffer.Position = 0;
+
+            await provider.WriteAsync(_relativePath, buffer, DateTime.UtcNow);
+            status.Text = $"已保存 {DateTime.Now:HH:mm:ss}";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "保存失败：" + ex.Message, "保存", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
+    }
+
+    /// <summary>用左侧内容覆盖右侧（整个差异块）。</summary>
+    private void OverwriteRight_Click(object sender, RoutedEventArgs e) => Overwrite(sender, true);
+
+    /// <summary>用右侧内容覆盖左侧（整个差异块）。</summary>
+    private void OverwriteLeft_Click(object sender, RoutedEventArgs e) => Overwrite(sender, false);
+
+    private void Overwrite(object sender, bool leftToRight)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not DiffRow row || row.Block is null)
+        {
+            return;
+        }
+
+        foreach (var target in row.Block.Rows)
+        {
+            if (leftToRight)
+            {
+                target.RightLine = target.LeftLine;
+            }
+            else
+            {
+                target.LeftLine = target.RightLine;
+            }
+
+            target.LeftChanged = false;
+            target.RightChanged = false;
+        }
+
+        row.Block.Rows[0].HideArrows();
+        UpdateSummary();
+    }
+
+    private void LeftList_ScrollChanged(object sender, ScrollChangedEventArgs e) => SyncScroll(LstLeft, e);
+
+    private void MiddleList_ScrollChanged(object sender, ScrollChangedEventArgs e) => SyncScroll(LstMiddle, e);
+
+    private void RightList_ScrollChanged(object sender, ScrollChangedEventArgs e) => SyncScroll(LstRight, e);
+
+    /// <summary>左右与中间三列按行对齐，垂直滚动保持一致。</summary>
+    private void SyncScroll(ListBox source, ScrollChangedEventArgs e)
     {
         if (_syncing || e.VerticalChange == 0)
         {
@@ -268,7 +528,15 @@ public partial class DiffDialog : Window
         _syncing = true;
         try
         {
-            target.ScrollToVerticalOffset(e.VerticalOffset);
+            foreach (var target in new[] { LstLeft, LstMiddle, LstRight })
+            {
+                if (ReferenceEquals(target, source) || target.Visibility != Visibility.Visible)
+                {
+                    continue;
+                }
+
+                FindScrollViewer(target)?.ScrollToVerticalOffset(e.VerticalOffset);
+            }
         }
         finally
         {
@@ -276,5 +544,26 @@ public partial class DiffDialog : Window
         }
     }
 
-    private sealed record SideContent(IReadOnlyList<string>? Lines, string? Error);
+    private static ScrollViewer? FindScrollViewer(DependencyObject root)
+    {
+        if (root is ScrollViewer viewer)
+        {
+            return viewer;
+        }
+
+        var count = VisualTreeHelper.GetChildrenCount(root);
+        for (var i = 0; i < count; i++)
+        {
+            var found = FindScrollViewer(VisualTreeHelper.GetChild(root, i));
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    private sealed record SideContent(IReadOnlyList<string>? Lines, string? Error, Encoding? Encoding = null,
+        bool HasBom = false, bool EndsWithNewline = false);
 }
