@@ -21,15 +21,38 @@ public partial class SyncPreviewDialog : Window
         TxtLeftTitle.Text = "① " + config.Left.Describe();
         TxtRightTitle.Text = "② " + config.Right.Describe();
 
+        ApplyItems(items);
+    }
+
+    public IReadOnlyList<SyncPreviewRow> Positions { get; private set; } = Array.Empty<SyncPreviewRow>();
+
+    /// <summary>用新的计划填充列表与概要。</summary>
+    private void ApplyItems(IReadOnlyList<SyncPreviewItem> items)
+    {
         var copies = items.Count(i => i.Kind is SyncActionKind.CopyLeftToRight or SyncActionKind.CopyRightToLeft);
         var deletes = items.Count(i => i.Kind is SyncActionKind.DeleteLeft or SyncActionKind.DeleteRight);
-        TxtSummary.Text = $"共复制 {copies} 个文件，删除 {deletes} 个";
+        TxtSummary.Text = items.Count == 0
+            ? "没有需要同步的文件"
+            : $"共复制 {copies} 个文件，删除 {deletes} 个";
 
-        Positions = items.Select(i => BuildRow(i, config)).ToList();
+        Positions = items.Select(i => BuildRow(i, _config)).ToList();
         LstRows.ItemsSource = Positions;
     }
 
-    public IReadOnlyList<SyncPreviewRow> Positions { get; }
+    /// <summary>重新扫描两端并刷新计划；对比窗口保存过内容后调用。</summary>
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            var items = await Task.Run(() => SyncEngine.PreviewAsync(_config));
+            ApplyItems(items);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "刷新同步计划失败：" + ex.Message, "同步计划", MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
 
     /// <summary>计划中的一行：左右两端的文件、中间箭头，以及删除线 / 灰色标记、本地完整路径与两端是否存在。</summary>
     public sealed class SyncPreviewRow
@@ -139,12 +162,14 @@ public partial class SyncPreviewDialog : Window
         SepOpen.Visibility = showLeft || showRight ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void MenuCompare_Click(object sender, RoutedEventArgs e)
+    private async void MenuCompare_Click(object sender, RoutedEventArgs e)
     {
-        if (LstRows.SelectedItem is SyncPreviewRow row)
+        if (LstRows.SelectedItem is not SyncPreviewRow row)
         {
-            CompareRow(row);
+            return;
         }
+
+        await CompareRowAsync(row);
     }
 
     private void MenuOpenLeft_Click(object sender, RoutedEventArgs e) => OpenFile(SelectedRow?.LeftFullPath);
@@ -164,10 +189,16 @@ public partial class SyncPreviewDialog : Window
         Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{fullPath}\"") { UseShellExecute = true });
     }
 
-    /// <summary>在独立窗口中对比该行 ①、② 两端的文件内容。</summary>
-    private void CompareRow(SyncPreviewRow row)
+    /// <summary>在独立窗口中对比该行 ①、② 两端的文件内容；保存过内容则刷新计划。</summary>
+    private async Task CompareRowAsync(SyncPreviewRow row)
     {
         var dialog = new DiffDialog(_config, row.RelativePath, row.LeftExists, row.RightExists) { Owner = this };
         dialog.ShowDialog();
+
+        // 对比窗口里保存过文件时，两端内容已变化，重新扫描一次
+        if (dialog.ContentChanged)
+        {
+            await RefreshAsync();
+        }
     }
 }

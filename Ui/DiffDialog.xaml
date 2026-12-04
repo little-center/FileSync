@@ -20,19 +20,17 @@
             <TextBlock x:Name="TxtSummary" Foreground="#666666" Margin="0,4,0,0"/>
         </StackPanel>
 
-        <!-- 左右两块独立区域 + 中间箭头列 -->
-        <Grid Grid.Row="1" Margin="0,10,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="64"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- ① 端 -->
-            <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="1">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="#F5F5F5" BorderBrush="#DDDDDD"
-                            BorderThickness="0,0,0,1" Padding="8,4">
+        <!-- 左右内容放在同一个列表里，逐行对齐；中间一列按差异块显示覆盖箭头 -->
+        <Border Grid.Row="1" Margin="0,10,0,0" BorderBrush="#DDDDDD" BorderThickness="1">
+            <DockPanel>
+                <!-- 列标题 -->
+                <Grid DockPanel.Dock="Top" Background="#F5F5F5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="0,0,1,1" Padding="8,4">
                         <DockPanel>
                             <Button x:Name="BtnSaveLeft" DockPanel.Dock="Right" Content="保存" Margin="8,0,0,0"
                                     Padding="10,1" Visibility="Collapsed" Click="BtnSaveLeft_Click"
@@ -43,29 +41,50 @@
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                         </DockPanel>
                     </Border>
-                    <Grid>
-                        <ListBox x:Name="LstLeft" BorderThickness="0" HorizontalContentAlignment="Stretch"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                 ScrollViewer.ScrollChanged="LeftList_ScrollChanged"
-                                 FontFamily="Consolas" FontSize="12">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="Padding" Value="0"/>
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                    <Setter Property="Focusable" Value="False"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="ListBoxItem">
-                                                <ContentPresenter/>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </ListBox.ItemContainerStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Border>
+                    <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="0,0,1,1"/>
+                    <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="0,0,0,1" Padding="8,4">
+                        <DockPanel>
+                            <Button x:Name="BtnSaveRight" DockPanel.Dock="Right" Content="保存" Margin="8,0,0,0"
+                                    Padding="10,1" Visibility="Collapsed" Click="BtnSaveRight_Click"
+                                    ToolTip="把当前编辑内容写回 ② 端文件"/>
+                            <TextBlock x:Name="TxtRightStatus" DockPanel.Dock="Right" Foreground="#666666"
+                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtRightTitle" FontWeight="SemiBold" Foreground="#333333"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 行内容 -->
+                <Grid>
+                    <ListBox x:Name="LstRows" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="12">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="64"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- ① 端一行 -->
+                                    <Border Grid.Column="0" BorderBrush="#EEEEEE" BorderThickness="0,0,1,0">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Style.Triggers>
@@ -87,88 +106,22 @@
                                                      VerticalContentAlignment="Center"/>
                                         </Grid>
                                     </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <TextBlock x:Name="TxtLeftError" Visibility="Collapsed" Foreground="#B00020"
-                                   TextWrapping="Wrap" Margin="12" VerticalAlignment="Top"/>
-                    </Grid>
-                </DockPanel>
-            </Border>
 
-            <!-- 中间箭头：每个差异块首行显示一对左右覆盖按钮 -->
-            <ListBox x:Name="LstMiddle" Grid.Column="1" BorderThickness="0" Background="Transparent"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                     ScrollViewer.ScrollChanged="MiddleList_ScrollChanged"
-                     FontSize="12">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="Padding" Value="0"/>
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                        <Setter Property="Focusable" Value="False"/>
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="ListBoxItem">
-                                    <ContentPresenter/>
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Height="20">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                        Visibility="{Binding ShowArrows, Converter={StaticResource BoolToVis}}">
-                                <Button Content="→" Width="24" Height="18" Padding="0" FontSize="11"
-                                        ToolTip="用左侧内容覆盖右侧" Click="OverwriteRight_Click"/>
-                                <Button Content="←" Width="24" Height="18" Padding="0" FontSize="11" Margin="2,0,0,0"
-                                        ToolTip="用右侧内容覆盖左侧" Click="OverwriteLeft_Click"/>
-                            </StackPanel>
-                        </Grid>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+                                    <!-- 中间：每块差异的首行显示一对覆盖箭头 -->
+                                    <Grid Grid.Column="1">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Visibility="{Binding ShowArrows, Converter={StaticResource BoolToVis}}">
+                                            <Button Content="→" Width="24" Height="18" Padding="0" FontSize="11"
+                                                    ToolTip="用左侧内容覆盖右侧" Click="OverwriteRight_Click"/>
+                                            <Button Content="←" Width="24" Height="18" Padding="0" FontSize="11"
+                                                    Margin="2,0,0,0" ToolTip="用右侧内容覆盖左侧"
+                                                    Click="OverwriteLeft_Click"/>
+                                        </StackPanel>
+                                    </Grid>
 
-            <!-- ② 端 -->
-            <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="1">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="#F5F5F5" BorderBrush="#DDDDDD"
-                            BorderThickness="0,0,0,1" Padding="8,4">
-                        <DockPanel>
-                            <Button x:Name="BtnSaveRight" DockPanel.Dock="Right" Content="保存" Margin="8,0,0,0"
-                                    Padding="10,1" Visibility="Collapsed" Click="BtnSaveRight_Click"
-                                    ToolTip="把当前编辑内容写回 ② 端文件"/>
-                            <TextBlock x:Name="TxtRightStatus" DockPanel.Dock="Right" Foreground="#666666"
-                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtRightTitle" FontWeight="SemiBold" Foreground="#333333"
-                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-                    <Grid>
-                        <ListBox x:Name="LstRight" BorderThickness="0" HorizontalContentAlignment="Stretch"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                 ScrollViewer.ScrollChanged="RightList_ScrollChanged"
-                                 FontFamily="Consolas" FontSize="12">
-                            <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
-                                    <Setter Property="Padding" Value="0"/>
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                    <Setter Property="Focusable" Value="False"/>
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="ListBoxItem">
-                                                <ContentPresenter/>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </ListBox.ItemContainerStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Border>
+                                    <!-- ② 端一行 -->
+                                    <Border Grid.Column="2">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Style.Triggers>
@@ -190,15 +143,30 @@
                                                      VerticalContentAlignment="Center"/>
                                         </Grid>
                                     </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <TextBlock x:Name="TxtRightError" Visibility="Collapsed" Foreground="#B00020"
-                                   TextWrapping="Wrap" Margin="12" VerticalAlignment="Top"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- 该端无法加载时盖住这一侧，只显示原因 -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="64"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="LeftErrorHost" Grid.Column="0" Background="White" Visibility="Collapsed">
+                            <TextBlock x:Name="TxtLeftError" Foreground="#B00020" TextWrapping="Wrap"
+                                       Margin="12" VerticalAlignment="Top"/>
+                        </Border>
+                        <Border x:Name="RightErrorHost" Grid.Column="2" Background="White" Visibility="Collapsed">
+                            <TextBlock x:Name="TxtRightError" Foreground="#B00020" TextWrapping="Wrap"
+                                       Margin="12" VerticalAlignment="Top"/>
+                        </Border>
                     </Grid>
-                </DockPanel>
-            </Border>
-        </Grid>
+                </Grid>
+            </DockPanel>
+        </Border>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button Content="关闭" Width="96" Padding="0,5" IsCancel="True"/>

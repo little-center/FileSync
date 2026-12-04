@@ -4,7 +4,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using FileSync.Core;
 
 namespace FileSync.Ui;
@@ -30,13 +29,15 @@ public partial class DiffDialog : Window
 
     private bool _leftLoaded;
     private bool _rightLoaded;
-    private bool _syncing;
     private Encoding _leftEncoding = new UTF8Encoding(false);
     private Encoding _rightEncoding = new UTF8Encoding(false);
     private bool _leftBom;
     private bool _rightBom;
     private bool _leftEndsWithNewline;
     private bool _rightEndsWithNewline;
+
+    /// <summary>是否已把编辑结果写回文件；关闭后调用方据此决定是否刷新同步计划。</summary>
+    public bool ContentChanged { get; private set; }
 
     public DiffDialog(SyncConfig config, string relativePath, bool leftExists, bool rightExists)
     {
@@ -173,9 +174,6 @@ public partial class DiffDialog : Window
         ApplySide(true, _leftLoaded, left.Error);
         ApplySide(false, _rightLoaded, right.Error);
 
-        // 中间箭头只在两端都能加载时才有意义
-        LstMiddle.Visibility = _leftLoaded && _rightLoaded ? Visibility.Visible : Visibility.Collapsed;
-
         if (_leftLoaded && _rightLoaded)
         {
             BuildAlignedRows(left.Lines!, right.Lines!);
@@ -196,19 +194,16 @@ public partial class DiffDialog : Window
             TxtSummary.Text = "两端均无法加载";
         }
 
-        LstLeft.ItemsSource = _rows;
-        LstMiddle.ItemsSource = _rows;
-        LstRight.ItemsSource = _rows;
+        LstRows.ItemsSource = _rows;
     }
 
     private void ApplySide(bool left, bool loaded, string? error)
     {
-        var list = left ? LstLeft : LstRight;
+        var errorHost = left ? LeftErrorHost : RightErrorHost;
         var errorText = left ? TxtLeftError : TxtRightError;
         var saveButton = left ? BtnSaveLeft : BtnSaveRight;
 
-        list.Visibility = loaded ? Visibility.Visible : Visibility.Collapsed;
-        errorText.Visibility = loaded ? Visibility.Collapsed : Visibility.Visible;
+        errorHost.Visibility = loaded ? Visibility.Collapsed : Visibility.Visible;
         errorText.Text = error ?? string.Empty;
         saveButton.Visibility = loaded ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -467,6 +462,7 @@ public partial class DiffDialog : Window
             buffer.Position = 0;
 
             await provider.WriteAsync(_relativePath, buffer, DateTime.UtcNow);
+            ContentChanged = true;
             status.Text = $"已保存 {DateTime.Now:HH:mm:ss}";
         }
         catch (Exception ex)
@@ -509,59 +505,6 @@ public partial class DiffDialog : Window
 
         row.Block.Rows[0].HideArrows();
         UpdateSummary();
-    }
-
-    private void LeftList_ScrollChanged(object sender, ScrollChangedEventArgs e) => SyncScroll(LstLeft, e);
-
-    private void MiddleList_ScrollChanged(object sender, ScrollChangedEventArgs e) => SyncScroll(LstMiddle, e);
-
-    private void RightList_ScrollChanged(object sender, ScrollChangedEventArgs e) => SyncScroll(LstRight, e);
-
-    /// <summary>左右与中间三列按行对齐，垂直滚动保持一致。</summary>
-    private void SyncScroll(ListBox source, ScrollChangedEventArgs e)
-    {
-        if (_syncing || e.VerticalChange == 0)
-        {
-            return;
-        }
-
-        _syncing = true;
-        try
-        {
-            foreach (var target in new[] { LstLeft, LstMiddle, LstRight })
-            {
-                if (ReferenceEquals(target, source) || target.Visibility != Visibility.Visible)
-                {
-                    continue;
-                }
-
-                FindScrollViewer(target)?.ScrollToVerticalOffset(e.VerticalOffset);
-            }
-        }
-        finally
-        {
-            _syncing = false;
-        }
-    }
-
-    private static ScrollViewer? FindScrollViewer(DependencyObject root)
-    {
-        if (root is ScrollViewer viewer)
-        {
-            return viewer;
-        }
-
-        var count = VisualTreeHelper.GetChildrenCount(root);
-        for (var i = 0; i < count; i++)
-        {
-            var found = FindScrollViewer(VisualTreeHelper.GetChild(root, i));
-            if (found is not null)
-            {
-                return found;
-            }
-        }
-
-        return null;
     }
 
     private sealed record SideContent(IReadOnlyList<string>? Lines, string? Error, Encoding? Encoding = null,
