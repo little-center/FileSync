@@ -1,4 +1,8 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using FileSync.Core;
 
 namespace FileSync.Ui;
@@ -6,10 +10,13 @@ namespace FileSync.Ui;
 /// <summary>试运行计划预览：左右分列显示 ①、② 端待操作的文件，中间箭头指示方向。</summary>
 public partial class SyncPreviewDialog : Window
 {
+    private readonly SyncConfig _config;
+
     public SyncPreviewDialog(SyncConfig config, IReadOnlyList<SyncPreviewItem> items)
     {
         InitializeComponent();
 
+        _config = config;
         TxtHeader.Text = config.Name;
         TxtLeftTitle.Text = "① " + config.Left.Describe();
         TxtRightTitle.Text = "② " + config.Right.Describe();
@@ -18,13 +25,13 @@ public partial class SyncPreviewDialog : Window
         var deletes = items.Count(i => i.Kind is SyncActionKind.DeleteLeft or SyncActionKind.DeleteRight);
         TxtSummary.Text = $"共复制 {copies} 个文件，删除 {deletes} 个";
 
-        Positions = items.Select(BuildRow).ToList();
+        Positions = items.Select(i => BuildRow(i, config)).ToList();
         LstRows.ItemsSource = Positions;
     }
 
     public IReadOnlyList<SyncPreviewRow> Positions { get; }
 
-    /// <summary>计划中的一行：左右两端的文件、中间箭头，以及删除线 / 灰色标记。</summary>
+    /// <summary>计划中的一行：左右两端的文件、中间箭头，以及删除线 / 灰色标记与本地完整路径。</summary>
     public sealed class SyncPreviewRow
     {
         public string Left { get; init; } = string.Empty;
@@ -32,6 +39,12 @@ public partial class SyncPreviewDialog : Window
         public string Right { get; init; } = string.Empty;
 
         public string Arrow { get; init; } = string.Empty;
+
+        /// <summary>① 端该文件的完整本地路径；该端没有此文件或不是本地路径时为空。</summary>
+        public string LeftFullPath { get; init; } = string.Empty;
+
+        /// <summary>② 端该文件的完整本地路径；该端没有此文件或不是本地路径时为空。</summary>
+        public string RightFullPath { get; init; } = string.Empty;
 
         public bool LeftDeleted { get; init; }
 
@@ -42,26 +55,99 @@ public partial class SyncPreviewDialog : Window
         public bool RightMuted { get; init; }
     }
 
-    private static SyncPreviewRow BuildRow(SyncPreviewItem item) => item.Kind switch
+    private static SyncPreviewRow BuildRow(SyncPreviewItem item, SyncConfig config) => item.Kind switch
     {
         SyncActionKind.CopyLeftToRight => new SyncPreviewRow
         {
             Left = item.RelativePath,
+            LeftFullPath = FullPath(config.Left, item.RelativePath),
             Arrow = "→",
             Right = item.TargetExists ? item.RelativePath : string.Empty,
+            RightFullPath = item.TargetExists ? FullPath(config.Right, item.RelativePath) : string.Empty,
             RightMuted = item.TargetExists
         },
         SyncActionKind.CopyRightToLeft => new SyncPreviewRow
         {
             Right = item.RelativePath,
+            RightFullPath = FullPath(config.Right, item.RelativePath),
             Arrow = "←",
             Left = item.TargetExists ? item.RelativePath : string.Empty,
+            LeftFullPath = item.TargetExists ? FullPath(config.Left, item.RelativePath) : string.Empty,
             LeftMuted = item.TargetExists
         },
-        SyncActionKind.DeleteLeft => new SyncPreviewRow { Left = item.RelativePath, LeftDeleted = true },
-        SyncActionKind.DeleteRight => new SyncPreviewRow { Right = item.RelativePath, RightDeleted = true },
+        SyncActionKind.DeleteLeft => new SyncPreviewRow
+        {
+            Left = item.RelativePath,
+            LeftFullPath = FullPath(config.Left, item.RelativePath),
+            LeftDeleted = true
+        },
+        SyncActionKind.DeleteRight => new SyncPreviewRow
+        {
+            Right = item.RelativePath,
+            RightFullPath = FullPath(config.Right, item.RelativePath),
+            RightDeleted = true
+        },
         _ => new SyncPreviewRow { Left = item.RelativePath }
     };
 
+    /// <summary>拼出本地文件路径；SFTP 端不做本地打开，返回空串。</summary>
+    private static string FullPath(EndpointConfig endpoint, string relativePath) =>
+        endpoint.Type == EndpointType.Local
+            ? Path.Combine(endpoint.Root, relativePath.Replace('/', Path.DirectorySeparatorChar))
+            : string.Empty;
+
     private void Confirm_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+
+    /// <summary>右键时先选中光标所在行，避免菜单作用在上一次选中的行上。</summary>
+    private void LstRows_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var container = ItemsControl.ContainerFromElement(LstRows, e.OriginalSource as DependencyObject) as ListBoxItem;
+        LstRows.SelectedItem = container?.DataContext;
+    }
+
+    private void RowMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        if (LstRows.SelectedItem is not SyncPreviewRow row)
+        {
+            ((ContextMenu)sender).IsOpen = false;
+            return;
+        }
+
+        var showLeft = row.LeftFullPath.Length > 0;
+        var showRight = row.RightFullPath.Length > 0;
+        MenuOpenLeft.Visibility = showLeft ? Visibility.Visible : Visibility.Collapsed;
+        MenuOpenRight.Visibility = showRight ? Visibility.Visible : Visibility.Collapsed;
+        SepOpen.Visibility = showLeft || showRight ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void MenuCompare_Click(object sender, RoutedEventArgs e)
+    {
+        if (LstRows.SelectedItem is SyncPreviewRow row)
+        {
+            CompareRow(row);
+        }
+    }
+
+    private void MenuOpenLeft_Click(object sender, RoutedEventArgs e) => OpenFile(SelectedRow?.LeftFullPath);
+
+    private void MenuOpenRight_Click(object sender, RoutedEventArgs e) => OpenFile(SelectedRow?.RightFullPath);
+
+    private SyncPreviewRow? SelectedRow => LstRows.SelectedItem as SyncPreviewRow;
+
+    private void OpenFile(string? fullPath)
+    {
+        if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
+        {
+            MessageBox.Show(this, "路径不存在", "打开路径", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{fullPath}\"") { UseShellExecute = true });
+    }
+
+    /// <summary>对比该行 ①、② 两端的文件内容；具体比较界面后续实现。</summary>
+    private void CompareRow(SyncPreviewRow row)
+    {
+        // TODO: 下一步实现文件对比。
+    }
 }

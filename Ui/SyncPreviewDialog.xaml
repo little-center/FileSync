@@ -32,58 +32,72 @@
                        TextTrimming="CharacterEllipsis"/>
         </Grid>
 
-        <!-- 计划明细：左右两列 + 中间方向箭头 -->
+        <!-- 计划明细：左右两列 + 中间方向箭头，整行可选中与右键 -->
         <Border Grid.Row="2" BorderBrush="#DDDDDD" BorderThickness="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl x:Name="LstRows">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Grid Margin="8,3">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="64"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
+            <ListBox x:Name="LstRows" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     PreviewMouseRightButtonDown="LstRows_PreviewMouseRightButtonDown">
+                <ListBox.ContextMenu>
+                    <ContextMenu Opened="RowMenu_Opened">
+                        <MenuItem Header="对比" Click="MenuCompare_Click"/>
+                        <Separator x:Name="SepOpen"/>
+                        <MenuItem x:Name="MenuOpenLeft" Header="打开①路径" Click="MenuOpenLeft_Click"/>
+                        <MenuItem x:Name="MenuOpenRight" Header="打开②路径" Click="MenuOpenRight_Click"/>
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="8,3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="64"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                                <TextBlock Grid.Column="0" Text="{Binding Left}" TextTrimming="CharacterEllipsis"
-                                           VerticalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding LeftDeleted}" Value="True">
-                                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding LeftMuted}" Value="True">
-                                                    <Setter Property="Foreground" Value="#999999"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
+                            <TextBlock Grid.Column="0" Text="{Binding Left}" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding LeftDeleted}" Value="True">
+                                                <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding LeftMuted}" Value="True">
+                                                <Setter Property="Foreground" Value="#999999"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
-                                <TextBlock Grid.Column="1" Text="{Binding Arrow}" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" FontSize="15" Foreground="#2A6FD6"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Arrow}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" FontSize="15" Foreground="#2A6FD6"/>
 
-                                <TextBlock Grid.Column="2" Text="{Binding Right}" TextTrimming="CharacterEllipsis"
-                                           VerticalAlignment="Center">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding RightDeleted}" Value="True">
-                                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding RightMuted}" Value="True">
-                                                    <Setter Property="Foreground" Value="#999999"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                            <TextBlock Grid.Column="2" Text="{Binding Right}" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding RightDeleted}" Value="True">
+                                                <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding RightMuted}" Value="True">
+                                                <Setter Property="Foreground" Value="#999999"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
         </Border>
 
         <!-- 操作按钮 -->
