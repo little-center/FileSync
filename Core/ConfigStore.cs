@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace FileSync.Core;
 
@@ -55,6 +56,9 @@ public sealed class ConfigSummary
 /// </summary>
 public sealed class ConfigStore
 {
+    private static readonly Regex CopySuffixPattern =
+        new(@"^(?<base>.+?) 副本(?: \d+)?$", RegexOptions.Compiled);
+
     private static string? _appDirectory;
     private readonly List<ConfigIndexEntry> _index = new();
 
@@ -453,6 +457,98 @@ public sealed class ConfigStore
             ModifiedUtc = File.GetLastWriteTimeUtc(fullPath)
         });
         SaveIndex();
+    }
+
+    /// <summary>
+    /// 复制指定配置为新配置：内容与磁盘上的配置文件一致，名称自动追加「副本」序号，
+    /// 新条目插入到源配置在列表中的位置之后。
+    /// </summary>
+    public ConfigSummary Duplicate(string name)
+    {
+        var entry = FindEntry(name)
+                    ?? throw new FileNotFoundException($"找不到配置：{name}");
+
+        var config = ReadJson<SyncConfig>(entry.Path)
+                     ?? throw new InvalidDataException($"配置文件内容为空：{entry.Path}");
+        config.Normalize();
+
+        var directory = Path.GetDirectoryName(entry.Path);
+        if (string.IsNullOrEmpty(directory))
+        {
+            directory = ConfigDirectory;
+        }
+
+        var newName = BuildCopyName(entry.Name, directory);
+        var newPath = Path.Combine(directory, SafeFileName(newName) + ".json");
+        config.Name = newName;
+        File.WriteAllText(newPath, JsonSerializer.Serialize(config, AppJson.Options));
+
+        var fullPath = Path.GetFullPath(newPath);
+        var copy = new ConfigIndexEntry
+        {
+            Name = newName,
+            Path = fullPath,
+            CreatedUtc = File.GetCreationTimeUtc(fullPath),
+            ModifiedUtc = File.GetLastWriteTimeUtc(fullPath)
+        };
+
+        var position = _index.FindIndex(e => ReferenceEquals(e, entry));
+        if (position < 0)
+        {
+            _index.Add(copy);
+        }
+        else
+        {
+            // 紧跟源配置及其已有副本，避免重复复制时新副本反序插到最前面
+            var baseName = BaseNameOf(entry.Name);
+            var next = position + 1;
+            while (next < _index.Count && SameBaseName(_index[next].Name, baseName))
+            {
+                next++;
+            }
+
+            _index.Insert(next, copy);
+        }
+
+        SaveIndex();
+
+        return new ConfigSummary
+        {
+            Name = newName,
+            Path = fullPath,
+            CreatedUtc = copy.CreatedUtc,
+            ModifiedUtc = copy.ModifiedUtc,
+            Config = config
+        };
+    }
+
+    /// <summary>生成不冲突的副本名称：「名称 副本」「名称 副本 2」……</summary>
+    private string BuildCopyName(string name, string directory)
+    {
+        var baseName = BaseNameOf(name);
+        var candidate = $"{baseName} 副本";
+        var suffix = 2;
+        while (_index.Any(e => string.Equals(e.Name, candidate, StringComparison.OrdinalIgnoreCase)) ||
+               File.Exists(Path.Combine(directory, SafeFileName(candidate) + ".json")))
+        {
+            candidate = $"{baseName} 副本 {suffix++}";
+        }
+
+        return candidate;
+    }
+
+    /// <summary>去掉名称末尾的「副本」标记，得到复制来源的基名。</summary>
+    private static string BaseNameOf(string name)
+    {
+        var match = CopySuffixPattern.Match(name);
+        return match.Success ? match.Groups["base"].Value : name;
+    }
+
+    private static bool SameBaseName(string candidate, string baseName)
+    {
+        var match = CopySuffixPattern.Match(candidate);
+        return match.Success &&
+               string.Equals(match.Groups["base"].Value, baseName, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

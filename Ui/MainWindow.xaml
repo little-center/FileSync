@@ -29,6 +29,11 @@
                             <MenuItem Header="同步（试行）" Click="MenuSyncDryRun_Click"/>
                             <Separator/>
                             <MenuItem Header="保存" Click="MenuSave_Click"/>
+                            <MenuItem Header="复制" Click="MenuDuplicate_Click"/>
+                            <Separator x:Name="SepOpenPath"/>
+                            <MenuItem x:Name="MenuOpenLeft" Header="打开①路径" Click="MenuOpenLeft_Click"/>
+                            <MenuItem x:Name="MenuOpenRight" Header="打开②路径" Click="MenuOpenRight_Click"/>
+                            <Separator/>
                             <MenuItem Header="属性" Click="MenuProperties_Click"/>
                         </ContextMenu>
                     </ListBox.ContextMenu>

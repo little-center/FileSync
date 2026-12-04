@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -303,10 +304,23 @@ public partial class MainWindow : Window
 
     private void ConfigMenu_Opened(object sender, RoutedEventArgs e)
     {
-        if (LstConfigs.SelectedItem is not ConfigSummary && !_isNew)
+        var config = (LstConfigs.SelectedItem as ConfigSummary)?.Config;
+        if (config is null)
         {
-            ((ContextMenu)sender).IsOpen = false;
+            if (!_isNew)
+            {
+                ((ContextMenu)sender).IsOpen = false;
+                return;
+            }
+
+            config = _current;
         }
+
+        var showLeft = config?.Left.Type == EndpointType.Local;
+        var showRight = config?.Right.Type == EndpointType.Local;
+        MenuOpenLeft.Visibility = showLeft ? Visibility.Visible : Visibility.Collapsed;
+        MenuOpenRight.Visibility = showRight ? Visibility.Visible : Visibility.Collapsed;
+        SepOpenPath.Visibility = showLeft || showRight ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void MenuSync_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(false);
@@ -322,6 +336,42 @@ public partial class MainWindow : Window
         }
 
         SaveCurrent();
+    }
+
+    private void MenuDuplicate_Click(object sender, RoutedEventArgs e)
+    {
+        if (LstConfigs.SelectedItem is not ConfigSummary summary)
+        {
+            return;
+        }
+
+        try
+        {
+            var copy = _store.Duplicate(summary.Name);
+            ReloadList(copy.Name);
+            AppendLog($"已复制：{summary.Name} → {copy.Name}");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "复制配置", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void MenuOpenLeft_Click(object sender, RoutedEventArgs e) => OpenEndpointPath(true);
+
+    private void MenuOpenRight_Click(object sender, RoutedEventArgs e) => OpenEndpointPath(false);
+
+    private void OpenEndpointPath(bool left)
+    {
+        var config = (LstConfigs.SelectedItem as ConfigSummary)?.Config ?? (_isNew ? _current : null);
+        var root = left ? config?.Left.Root : config?.Right.Root;
+        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root))
+        {
+            MessageBox.Show(this, "路径不存在", "打开路径", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{root}\"") { UseShellExecute = true });
     }
 
     private void MenuProperties_Click(object sender, RoutedEventArgs e)
