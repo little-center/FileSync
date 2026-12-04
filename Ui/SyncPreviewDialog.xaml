@@ -27,12 +27,11 @@
             </Grid.ColumnDefinitions>
             <TextBlock x:Name="TxtLeftTitle" Grid.Column="0" FontWeight="SemiBold" Foreground="#333333"
                        TextTrimming="CharacterEllipsis"/>
-            <TextBlock Text="方向" Grid.Column="1" HorizontalAlignment="Center" Foreground="#888888"/>
             <TextBlock x:Name="TxtRightTitle" Grid.Column="2" FontWeight="SemiBold" Foreground="#333333"
                        TextTrimming="CharacterEllipsis"/>
         </Grid>
 
-        <!-- 计划明细：左右两列 + 中间方向箭头 -->
+        <!-- 计划明细：左右两列分别显示 ①、② 端待操作的文件 -->
         <Border Grid.Row="2" BorderBrush="#DDDDDD" BorderThickness="1">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ItemsControl x:Name="LstRows">
@@ -61,8 +60,6 @@
                                     </TextBlock.Style>
                                 </TextBlock>
 
-                                <TextBlock Grid.Column="1" Text="{Binding Arrow}" HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" FontSize="15" Foreground="#2A6FD6"/>
 
                                 <TextBlock Grid.Column="2" Text="{Binding Right}" TextTrimming="CharacterEllipsis"
                                            VerticalAlignment="Center">
