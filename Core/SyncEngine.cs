@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 
 namespace FileSync.Core;
 
@@ -94,6 +95,7 @@ public static class SyncEngine
         report.Warnings.AddRange(right.Warnings);
 
         var plan = BuildPlan(config, leftEntries, rightEntries);
+        await DropIdenticalCopiesAsync(config, plan, left, right, ct);
         report.Conflicts = plan.Conflicts.Count;
         log?.Invoke(
             $"计划：复制 {plan.Copies.Count} 个文件，删除 {plan.Deletes.Count} 个，新建目录 {plan.CreateLeftDirs.Count + plan.CreateRightDirs.Count} 个");
@@ -264,6 +266,7 @@ public static class SyncEngine
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var plan = BuildPlan(config, leftEntries, rightEntries);
+        await DropIdenticalCopiesAsync(config, plan, left, right, ct);
         var items = new List<SyncPreviewItem>();
 
         foreach (var (relative, leftToRight, _) in plan.Copies)
@@ -446,6 +449,97 @@ public static class SyncEngine
         }
 
         return plan;
+    }
+
+    /// <summary>
+    /// 双向同步时剔除两端内容完全一致的复制项：忽略修改时间，视为已同步。
+    /// 任一端无法打开时无法确认内容一致，保留该项并沿用修改时间判断。
+    /// </summary>
+    private static async Task DropIdenticalCopiesAsync(
+        SyncConfig config,
+        Plan plan,
+        IFileProvider left,
+        IFileProvider right,
+        CancellationToken ct)
+    {
+        if (config.Direction != SyncDirection.TwoWay || plan.Copies.Count == 0)
+        {
+            return;
+        }
+
+        var kept = new List<(string Relative, bool LeftToRight, DateTime Mtime)>();
+        foreach (var copy in plan.Copies)
+        {
+            if (!await ContentsEqualAsync(left, right, copy.Relative, ct))
+            {
+                kept.Add(copy);
+            }
+        }
+
+        plan.Copies.Clear();
+        plan.Copies.AddRange(kept);
+    }
+
+    /// <summary>逐块比较两端同一文件的内容；任一端读取失败时返回 false（按不同处理）。</summary>
+    private static async Task<bool> ContentsEqualAsync(
+        IFileProvider left,
+        IFileProvider right,
+        string relativePath,
+        CancellationToken ct)
+    {
+        const int BufferSize = 64 * 1024;
+        try
+        {
+            await using var leftStream = await left.OpenReadAsync(relativePath, ct);
+            await using var rightStream = await right.OpenReadAsync(relativePath, ct);
+            var leftBuffer = new byte[BufferSize];
+            var rightBuffer = new byte[BufferSize];
+
+            while (true)
+            {
+                var leftRead = await ReadFullAsync(leftStream, leftBuffer, ct);
+                var rightRead = await ReadFullAsync(rightStream, rightBuffer, ct);
+                if (leftRead != rightRead)
+                {
+                    return false;
+                }
+
+                if (leftRead == 0)
+                {
+                    return true;
+                }
+
+                if (!leftBuffer.AsSpan(0, leftRead).SequenceEqual(rightBuffer.AsSpan(0, rightRead)))
+                {
+                    return false;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private static async Task<int> ReadFullAsync(Stream stream, byte[] buffer, CancellationToken ct)
+    {
+        var total = 0;
+        while (total < buffer.Length)
+        {
+            var read = await stream.ReadAsync(buffer.AsMemory(total, buffer.Length - total), ct);
+            if (read == 0)
+            {
+                break;
+            }
+
+            total += read;
+        }
+
+        return total;
     }
 
     private static bool Same(FileEntry a, FileEntry b) =>

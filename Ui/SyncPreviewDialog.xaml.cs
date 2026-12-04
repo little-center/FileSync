@@ -22,6 +22,12 @@ public partial class SyncPreviewDialog : Window
         TxtRightTitle.Text = "② " + config.Right.Describe();
 
         ApplyItems(items);
+
+        // 只有双向同步才提供右键菜单（对比 / 打开两端路径）
+        if (config.Direction != SyncDirection.TwoWay)
+        {
+            LstRows.ContextMenu = null;
+        }
     }
 
     public IReadOnlyList<SyncPreviewRow> Positions { get; private set; } = Array.Empty<SyncPreviewRow>();
@@ -39,13 +45,17 @@ public partial class SyncPreviewDialog : Window
         LstRows.ItemsSource = Positions;
     }
 
-    /// <summary>重新扫描两端并刷新计划；对比窗口保存过内容后调用。</summary>
+    /// <summary>重新扫描两端并刷新计划；对比窗口保存过内容后调用。计划清空时自动关闭窗口。</summary>
     private async Task RefreshAsync()
     {
         try
         {
             var items = await Task.Run(() => SyncEngine.PreviewAsync(_config));
             ApplyItems(items);
+            if (items.Count == 0)
+            {
+                Close();
+            }
         }
         catch (Exception ex)
         {

@@ -460,9 +460,9 @@ public partial class MainWindow : Window
         SepOpenPath.Visibility = showLeft || showRight ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async void MenuSync_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(false);
+    private async void MenuSync_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(true);
 
-    private async void MenuSyncDryRun_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(true);
+    private async void MenuSyncDryRun_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(false);
 
     private void MenuSave_Click(object sender, RoutedEventArgs e)
     {
@@ -1090,10 +1090,12 @@ public partial class MainWindow : Window
         AppendLog("已交换 ① 与 ② 的路径、SFTP 参数与过滤规则");
     }
 
-    private async void BtnSync_Click(object sender, RoutedEventArgs e) =>
-        await StartSyncAsync(ChkDryRun.IsChecked == true);
+    private async void BtnScan_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(false);
 
-    private async Task StartSyncAsync(bool preview)
+    private async void BtnSync_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(true);
+
+    /// <summary>扫描并弹出同步计划；execute 为 true 时确认后执行同步，否则确认只关闭窗口。</summary>
+    private async Task StartSyncAsync(bool execute)
     {
         if (_busy)
         {
@@ -1113,19 +1115,25 @@ public partial class MainWindow : Window
 
         var config = _current;
 
-        // 试运行先展示计划，用户确认后再真正执行同步
-        if (preview && !await ConfirmPreviewAsync(config))
+        if (!await ConfirmPreviewAsync(config))
         {
+            return;
+        }
+
+        if (!execute)
+        {
+            AppendLog("已确认同步计划（未执行同步）");
             return;
         }
 
         await ExecuteSyncAsync(config);
     }
 
-    /// <summary>扫描两端并弹出计划预览；返回 true 表示用户确认执行。</summary>
+    /// <summary>扫描两端并弹出计划预览；返回 true 表示用户确认。</summary>
     private async Task<bool> ConfirmPreviewAsync(SyncConfig config)
     {
         _busy = true;
+        BtnScan.IsEnabled = false;
         BtnSync.IsEnabled = false;
         BtnSave.IsEnabled = false;
         AppendLog(string.Empty);
@@ -1158,6 +1166,7 @@ public partial class MainWindow : Window
         finally
         {
             _busy = false;
+            BtnScan.IsEnabled = true;
             BtnSync.IsEnabled = true;
             BtnSave.IsEnabled = true;
         }
@@ -1166,6 +1175,7 @@ public partial class MainWindow : Window
     private async Task ExecuteSyncAsync(SyncConfig config)
     {
         _busy = true;
+        BtnScan.IsEnabled = false;
         BtnSync.IsEnabled = false;
         BtnSave.IsEnabled = false;
         AppendLog(string.Empty);
@@ -1198,10 +1208,12 @@ public partial class MainWindow : Window
         {
             dialog.Close();
             _busy = false;
+            BtnScan.IsEnabled = true;
             BtnSync.IsEnabled = true;
             BtnSave.IsEnabled = true;
         }
     }
+
     private void AppendLog(string line)
     {
         if (!Dispatcher.CheckAccess())

@@ -286,9 +286,11 @@
                 <GroupBox Header="执行" Padding="8" Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="功能" Width="76" VerticalAlignment="Center"/>
-                        <Button x:Name="BtnSync" Content="立即同步" Click="BtnSync_Click" Padding="14,5"/>
-                        <CheckBox x:Name="ChkDryRun" Content="试运行（预览后执行）"
-                                  Margin="16,0,0,0" VerticalAlignment="Center"/>
+                        <Button x:Name="BtnScan" Content="开始扫描" Click="BtnScan_Click" Padding="14,5"
+                                Margin="0,0,8,0"
+                                ToolTip="扫描两端并显示同步计划，确认后只关闭窗口，不执行同步"/>
+                        <Button x:Name="BtnSync" Content="立即同步" Click="BtnSync_Click" Padding="14,5"
+                                ToolTip="先显示同步计划，确认后执行同步"/>
                     </StackPanel>
                 </GroupBox>
 
