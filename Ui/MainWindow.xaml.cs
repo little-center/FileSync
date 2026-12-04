@@ -1185,9 +1185,10 @@ public partial class MainWindow : Window
         var progress = new Progress<SyncProgress>(dialog.UpdateProgress);
         dialog.Show();
 
+        SyncReport? report = null;
         try
         {
-            var report = await Task.Run(() => SyncEngine.RunAsync(config, false, AppendLog, progress));
+            report = await Task.Run(() => SyncEngine.RunAsync(config, false, AppendLog, progress));
             foreach (var warning in report.Warnings)
             {
                 AppendLog("警告：" + warning);
@@ -1211,6 +1212,13 @@ public partial class MainWindow : Window
             BtnScan.IsEnabled = true;
             BtnSync.IsEnabled = true;
             BtnSave.IsEnabled = true;
+        }
+
+        if (report is { Aborted: true })
+        {
+            MessageBox.Show(this,
+                $"存在 {report.ConflictFiles.Count} 个冲突文件，两端内容不同且修改时间相近，已中断本次同步。\n请点击「开始扫描」查看计划，在预览窗口中右键「对比」处理冲突后再同步。",
+                "存在冲突", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

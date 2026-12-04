@@ -65,6 +65,10 @@
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsConflict}" Value="True">
+                                                <Setter Property="Foreground" Value="#C00000"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
                                             <DataTrigger Binding="{Binding LeftDeleted}" Value="True">
                                                 <Setter Property="TextDecorations" Value="Strikethrough"/>
                                             </DataTrigger>
@@ -77,13 +81,29 @@
                             </TextBlock>
 
                             <TextBlock Grid.Column="1" Text="{Binding Arrow}" HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" FontSize="15" Foreground="#2A6FD6"/>
+                                       VerticalAlignment="Center" FontSize="15">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#2A6FD6"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsConflict}" Value="True">
+                                                <Setter Property="Foreground" Value="#C00000"/>
+                                                <Setter Property="FontSize" Value="12"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
                             <TextBlock Grid.Column="2" Text="{Binding Right}" TextTrimming="CharacterEllipsis"
                                        VerticalAlignment="Center">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsConflict}" Value="True">
+                                                <Setter Property="Foreground" Value="#C00000"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                            </DataTrigger>
                                             <DataTrigger Binding="{Binding RightDeleted}" Value="True">
                                                 <Setter Property="TextDecorations" Value="Strikethrough"/>
                                             </DataTrigger>

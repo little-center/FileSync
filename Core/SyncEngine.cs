@@ -9,7 +9,10 @@ public enum SyncActionKind
     CopyLeftToRight,
     CopyRightToLeft,
     DeleteRight,
-    DeleteLeft
+    DeleteLeft,
+
+    /// <summary>双向同步中两端内容不同且修改时间相近，无法判断方向，需要用户手工处理。</summary>
+    Conflict
 }
 
 public sealed record SyncAction(SyncActionKind Kind, string RelativePath, string Note = "");
@@ -38,10 +41,17 @@ public sealed class SyncReport
 
     public int Conflicts { get; set; }
 
+    /// <summary>因存在冲突而中断，未执行任何操作。</summary>
+    public bool Aborted { get; set; }
+
+    /// <summary>导致中断的冲突文件（相对路径）。</summary>
+    public List<string> ConflictFiles { get; } = new();
+
     public TimeSpan Duration { get; set; }
 
-    public string Summary =>
-        $"{(DryRun ? "试运行" : "同步完成")}：复制 {Copied} 个文件，删除 {Deleted} 个，新建目录 {DirectoriesCreated} 个，冲突 {Conflicts} 个，失败 {Errors.Count} 个，用时 {Duration.TotalSeconds:0.0} 秒";
+    public string Summary => Aborted
+        ? $"同步已中断：存在 {ConflictFiles.Count} 个冲突文件，请先处理冲突"
+        : $"{(DryRun ? "试运行" : "同步完成")}：复制 {Copied} 个文件，删除 {Deleted} 个，新建目录 {DirectoriesCreated} 个，冲突 {Conflicts} 个，失败 {Errors.Count} 个，用时 {Duration.TotalSeconds:0.0} 秒";
 }
 
 public static class SyncEngine
@@ -97,6 +107,23 @@ public static class SyncEngine
         var plan = BuildPlan(config, leftEntries, rightEntries);
         await DropIdenticalCopiesAsync(config, plan, left, right, ct);
         report.Conflicts = plan.Conflicts.Count;
+
+        // 存在冲突时中断整份计划，避免在无法判断方向的情况下互相覆盖
+        if (plan.Conflicts.Count > 0)
+        {
+            report.Aborted = true;
+            foreach (var conflict in plan.Conflicts)
+            {
+                report.ConflictFiles.Add(conflict);
+                report.Errors.Add($"冲突：{conflict}（两端内容不同且修改时间相近，无法判断方向）");
+                log?.Invoke($"冲突：{conflict}（两端内容不同且修改时间相近，无法判断方向，已中断同步）");
+            }
+
+            Report("存在冲突，已中断同步", 0, 0);
+            report.Duration = stopwatch.Elapsed;
+            return report;
+        }
+
         log?.Invoke(
             $"计划：复制 {plan.Copies.Count} 个文件，删除 {plan.Deletes.Count} 个，新建目录 {plan.CreateLeftDirs.Count + plan.CreateRightDirs.Count} 个");
 
@@ -229,10 +256,6 @@ public static class SyncEngine
         await DeleteDirectoriesAsync(left, plan.DeleteLeftDirs, "①");
         await DeleteDirectoriesAsync(right, plan.DeleteRightDirs, "②");
 
-        foreach (var conflict in plan.Conflicts)
-        {
-            log?.Invoke($"冲突：{conflict}（两端修改时间相同但大小不同，已以 ① 为准）");
-        }
 
         Report(dryRun ? "试运行完成" : "同步完成", total, total);
         report.Duration = stopwatch.Elapsed;
@@ -276,6 +299,11 @@ public static class SyncEngine
                 leftToRight ? SyncActionKind.CopyLeftToRight : SyncActionKind.CopyRightToLeft,
                 relative,
                 targetExists));
+        }
+
+        foreach (var relative in plan.Conflicts)
+        {
+            items.Add(new SyncPreviewItem(SyncActionKind.Conflict, relative, true));
         }
 
         foreach (var (relative, onRight) in plan.Deletes)
@@ -402,7 +430,6 @@ public static class SyncEngine
                         else
                         {
                             plan.Conflicts.Add(file);
-                            plan.Copies.Add((file, true, leftFile.LastWriteUtc));
                         }
                     }
 

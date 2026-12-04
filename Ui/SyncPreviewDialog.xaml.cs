@@ -37,9 +37,12 @@ public partial class SyncPreviewDialog : Window
     {
         var copies = items.Count(i => i.Kind is SyncActionKind.CopyLeftToRight or SyncActionKind.CopyRightToLeft);
         var deletes = items.Count(i => i.Kind is SyncActionKind.DeleteLeft or SyncActionKind.DeleteRight);
+        var conflicts = items.Count(i => i.Kind is SyncActionKind.Conflict);
         TxtSummary.Text = items.Count == 0
             ? "没有需要同步的文件"
-            : $"共复制 {copies} 个文件，删除 {deletes} 个";
+            : conflicts > 0
+                ? $"共复制 {copies} 个文件，删除 {deletes} 个，冲突 {conflicts} 个（需先用右键「对比」处理）"
+                : $"共复制 {copies} 个文件，删除 {deletes} 个";
 
         Positions = items.Select(i => BuildRow(i, _config)).ToList();
         LstRows.ItemsSource = Positions;
@@ -95,6 +98,9 @@ public partial class SyncPreviewDialog : Window
         public bool LeftMuted { get; init; }
 
         public bool RightMuted { get; init; }
+
+        /// <summary>两端内容不同且修改时间相近，无法自动判断方向。</summary>
+        public bool IsConflict { get; init; }
     }
 
     private static SyncPreviewRow BuildRow(SyncPreviewItem item, SyncConfig config) => item.Kind switch
@@ -139,6 +145,18 @@ public partial class SyncPreviewDialog : Window
             RelativePath = item.RelativePath,
             RightDeleted = true
         },
+        SyncActionKind.Conflict => new SyncPreviewRow
+        {
+            Left = item.RelativePath,
+            LeftFullPath = FullPath(config.Left, item.RelativePath),
+            LeftExists = true,
+            Arrow = "冲突",
+            Right = item.RelativePath,
+            RightFullPath = FullPath(config.Right, item.RelativePath),
+            RightExists = true,
+            RelativePath = item.RelativePath,
+            IsConflict = true
+        },
         _ => new SyncPreviewRow { Left = item.RelativePath }
     };
 
@@ -148,7 +166,19 @@ public partial class SyncPreviewDialog : Window
             ? Path.Combine(endpoint.Root, relativePath.Replace('/', Path.DirectorySeparatorChar))
             : string.Empty;
 
-    private void Confirm_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+    private void Confirm_Click(object sender, RoutedEventArgs e)
+    {
+        var conflicts = Positions.Count(p => p.IsConflict);
+        if (conflicts > 0)
+        {
+            MessageBox.Show(this,
+                $"存在 {conflicts} 个冲突文件：两端内容不同且修改时间相近，无法自动判断同步方向。\n请先在列表中右键选择「对比」处理冲突，再点击确认。",
+                "存在冲突", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        DialogResult = true;
+    }
 
     /// <summary>右键时先选中光标所在行，避免菜单作用在上一次选中的行上。</summary>
     private void LstRows_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
