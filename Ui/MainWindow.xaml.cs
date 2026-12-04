@@ -1093,7 +1093,7 @@ public partial class MainWindow : Window
     private async void BtnSync_Click(object sender, RoutedEventArgs e) =>
         await StartSyncAsync(ChkDryRun.IsChecked == true);
 
-    private async Task StartSyncAsync(bool dryRun)
+    private async Task StartSyncAsync(bool preview)
     {
         if (_busy)
         {
@@ -1113,11 +1113,63 @@ public partial class MainWindow : Window
 
         var config = _current;
 
+        // 试运行先展示计划，用户确认后再真正执行同步
+        if (preview && !await ConfirmPreviewAsync(config))
+        {
+            return;
+        }
+
+        await ExecuteSyncAsync(config);
+    }
+
+    /// <summary>扫描两端并弹出计划预览；返回 true 表示用户确认执行。</summary>
+    private async Task<bool> ConfirmPreviewAsync(SyncConfig config)
+    {
         _busy = true;
         BtnSync.IsEnabled = false;
         BtnSave.IsEnabled = false;
         AppendLog(string.Empty);
-        AppendLog($"===== {(dryRun ? "试运行" : "开始同步")}：{config.Name} =====");
+        AppendLog($"===== 预览计划：{config.Name} =====");
+
+        try
+        {
+            var items = await Task.Run(() => SyncEngine.PreviewAsync(config));
+            if (items.Count == 0)
+            {
+                MessageBox.Show(this, "没有需要同步的文件", "同步计划", MessageBoxButton.OK, MessageBoxImage.Information);
+                return false;
+            }
+
+            var preview = new SyncPreviewDialog(config, items) { Owner = this };
+            if (preview.ShowDialog() != true)
+            {
+                AppendLog("已取消同步");
+                return false;
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AppendLog("预览失败：" + ex.Message);
+            MessageBox.Show(this, ex.Message, "预览失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+            BtnSync.IsEnabled = true;
+            BtnSave.IsEnabled = true;
+        }
+    }
+
+    private async Task ExecuteSyncAsync(SyncConfig config)
+    {
+        _busy = true;
+        BtnSync.IsEnabled = false;
+        BtnSave.IsEnabled = false;
+        AppendLog(string.Empty);
+        AppendLog($"===== 开始同步：{config.Name} =====");
 
         var dialog = new SyncProgressDialog { Owner = this };
         var progress = new Progress<SyncProgress>(dialog.UpdateProgress);
@@ -1125,7 +1177,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var report = await Task.Run(() => SyncEngine.RunAsync(config, dryRun, AppendLog, progress));
+            var report = await Task.Run(() => SyncEngine.RunAsync(config, false, AppendLog, progress));
             foreach (var warning in report.Warnings)
             {
                 AppendLog("警告：" + warning);
@@ -1150,7 +1202,6 @@ public partial class MainWindow : Window
             BtnSave.IsEnabled = true;
         }
     }
-
     private void AppendLog(string line)
     {
         if (!Dispatcher.CheckAccess())

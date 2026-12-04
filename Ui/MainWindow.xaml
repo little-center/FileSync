@@ -287,7 +287,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="功能" Width="76" VerticalAlignment="Center"/>
                         <Button x:Name="BtnSync" Content="立即同步" Click="BtnSync_Click" Padding="14,5"/>
-                        <CheckBox x:Name="ChkDryRun" Content="试运行（不修改文件）"
+                        <CheckBox x:Name="ChkDryRun" Content="试运行（预览后执行）"
                                   Margin="16,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                 </GroupBox>

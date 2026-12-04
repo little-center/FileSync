@@ -13,6 +13,9 @@ public enum SyncActionKind
 
 public sealed record SyncAction(SyncActionKind Kind, string RelativePath, string Note = "");
 
+/// <summary>同步计划中的一项：动作类型、相对路径，以及目标端是否已存在同名文件（复制时用于提示将被覆盖）。</summary>
+public sealed record SyncPreviewItem(SyncActionKind Kind, string RelativePath, bool TargetExists);
+
 /// <summary>同步过程中的进度：Total 小于 0 表示仍在扫描、总数未知。</summary>
 public sealed record SyncProgress(string Message, int Completed, int Total);
 
@@ -232,6 +235,55 @@ public static class SyncEngine
         Report(dryRun ? "试运行完成" : "同步完成", total, total);
         report.Duration = stopwatch.Elapsed;
         return report;
+    }
+
+    /// <summary>
+    /// 扫描两端并返回同步计划，不修改任何文件；用于试运行前展示即将执行的操作。
+    /// </summary>
+    public static async Task<IReadOnlyList<SyncPreviewItem>> PreviewAsync(
+        SyncConfig config,
+        CancellationToken ct = default)
+    {
+        Validate(config);
+
+        using var left = ProviderFactory.Create(config.Left);
+        using var right = ProviderFactory.Create(config.Right);
+
+        await left.EnsureRootAsync(ct);
+        await right.EnsureRootAsync(ct);
+
+        var filter = new PathFilter(config.Left.Excludes.Concat(config.Right.Excludes));
+        var leftEntries = await left.EnumerateAsync(filter, ct);
+        var rightEntries = await right.EnumerateAsync(filter, ct);
+
+        var leftFiles = leftEntries.Where(e => !e.IsDirectory)
+            .Select(e => e.RelativePath)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var rightFiles = rightEntries.Where(e => !e.IsDirectory)
+            .Select(e => e.RelativePath)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var plan = BuildPlan(config, leftEntries, rightEntries);
+        var items = new List<SyncPreviewItem>();
+
+        foreach (var (relative, leftToRight, _) in plan.Copies)
+        {
+            var targetExists = leftToRight ? rightFiles.Contains(relative) : leftFiles.Contains(relative);
+            items.Add(new SyncPreviewItem(
+                leftToRight ? SyncActionKind.CopyLeftToRight : SyncActionKind.CopyRightToLeft,
+                relative,
+                targetExists));
+        }
+
+        foreach (var (relative, onRight) in plan.Deletes)
+        {
+            items.Add(new SyncPreviewItem(
+                onRight ? SyncActionKind.DeleteRight : SyncActionKind.DeleteLeft,
+                relative,
+                false));
+        }
+
+        return items.OrderBy(i => i.RelativePath, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     private sealed class Plan
