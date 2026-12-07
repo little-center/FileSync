@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -11,6 +11,12 @@ public sealed class AppSettings
 
     /// <summary>上一次在界面中选中的配置名称，便于下次启动直接定位。</summary>
     public string? LastConfigName { get; set; }
+
+    /// <summary>上次关闭时的窗口宽度，0 表示尚未记录。</summary>
+    public double WindowWidth { get; set; }
+
+    /// <summary>上次关闭时的窗口高度，0 表示尚未记录。</summary>
+    public double WindowHeight { get; set; }
 }
 
 public sealed class ConfigIndexEntry

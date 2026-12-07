@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         HookDirtyTracking();
         Closing += OnWindowClosing;
         _store.Load();
+        ApplySavedWindowSize();
         ReloadList(_store.Settings.LastConfigName);
 
         var timer = new DispatcherTimer { Interval = LogFlushInterval };
@@ -142,7 +143,36 @@ public partial class MainWindow : Window
             return;
         }
 
+        SaveWindowSize();
         FlushLog();
+    }
+
+    /// <summary>启动时把窗口调整为上次关闭时的大小。</summary>
+    private void ApplySavedWindowSize()
+    {
+        var width = _store.Settings.WindowWidth;
+        var height = _store.Settings.WindowHeight;
+        if (width > 0 && height > 0)
+        {
+            Width = width;
+            Height = height;
+        }
+    }
+
+    /// <summary>关闭时记录当前窗口大小；最大化时取还原后的尺寸。</summary>
+    private void SaveWindowSize()
+    {
+        var bounds = WindowState == WindowState.Normal
+            ? new Rect(Left, Top, Width, Height)
+            : RestoreBounds;
+        if (bounds.Width <= 0 || bounds.Height <= 0)
+        {
+            return;
+        }
+
+        _store.Settings.WindowWidth = bounds.Width;
+        _store.Settings.WindowHeight = bounds.Height;
+        _store.SaveSettings();
     }
 
     private void ReloadList(string? selectName)

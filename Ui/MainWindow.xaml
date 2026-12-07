@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="FileSync 文件同步" Height="780" Width="1120" WindowStartupLocation="CenterScreen">
     <DockPanel>
-        <Menu DockPanel.Dock="Top" Margin="0,0,0,6">
+        <Menu DockPanel.Dock="Top" Margin="0,0,0,3">
             <MenuItem Header="文件(_F)">
                 <MenuItem Header="新建配置文件" Click="BtnNew_Click"/>
                 <MenuItem Header="加载配置文件…" Click="BtnAddFile_Click"/>
@@ -22,7 +22,7 @@
                 <MenuItem Header="关于 FileSync" Click="MenuAbout_Click"/>
             </MenuItem>
         </Menu>
-    <Grid Margin="12">
+    <Grid Margin="12,6,12,12">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="270"/>
             <ColumnDefinition Width="*"/>
