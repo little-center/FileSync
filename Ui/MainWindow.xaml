@@ -24,8 +24,9 @@
         </Menu>
     <Grid Margin="12,6,12,12">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="270"/>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition x:Name="ColConfigs" Width="270" MinWidth="180"/>
+            <ColumnDefinition Width="5"/>
+            <ColumnDefinition Width="*" MinWidth="420"/>
         </Grid.ColumnDefinitions>
 
         <DockPanel Grid.Column="0">
@@ -69,7 +70,11 @@
             </Border>
         </DockPanel>
 
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Hidden" Margin="12,0,0,0">
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      MinWidth="5" Background="Transparent" ShowsPreview="False"
+                      ResizeBehavior="PreviousAndNext" ResizeDirection="Columns"/>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Hidden" Margin="8,0,0,0">
             <StackPanel>
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>

@@ -157,6 +157,12 @@ public partial class MainWindow : Window
             Width = width;
             Height = height;
         }
+
+        var configWidth = _store.Settings.ConfigListWidth;
+        if (configWidth > 0)
+        {
+            ColConfigs.Width = new GridLength(configWidth);
+        }
     }
 
     /// <summary>关闭时记录当前窗口大小；最大化时取还原后的尺寸。</summary>
@@ -168,6 +174,11 @@ public partial class MainWindow : Window
         if (bounds.Width <= 0 || bounds.Height <= 0)
         {
             return;
+        }
+
+        if (ColConfigs.ActualWidth > 0)
+        {
+            _store.Settings.ConfigListWidth = ColConfigs.ActualWidth;
         }
 
         _store.Settings.WindowWidth = bounds.Width;

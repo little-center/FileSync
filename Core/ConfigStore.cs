@@ -17,6 +17,9 @@ public sealed class AppSettings
 
     /// <summary>上次关闭时的窗口高度，0 表示尚未记录。</summary>
     public double WindowHeight { get; set; }
+
+    /// <summary>配置列表的宽度，0 表示尚未记录。</summary>
+    public double ConfigListWidth { get; set; }
 }
 
 public sealed class ConfigIndexEntry
