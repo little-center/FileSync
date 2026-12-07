@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -532,6 +532,33 @@ public partial class MainWindow : Window
         {
             ShowProperties(summary);
         }
+    }
+
+    private void MenuExit_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void MenuOpenDataDir_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(ConfigStore.AppDirectory);
+        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{ConfigStore.AppDirectory}\"") { UseShellExecute = true });
+    }
+
+    private void MenuOpenLogDir_Click(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(ConfigStore.LogDirectory);
+        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{ConfigStore.LogDirectory}\"") { UseShellExecute = true });
+    }
+
+    private void MenuAbout_Click(object sender, RoutedEventArgs e)
+    {
+        var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+        var message = new StringBuilder()
+            .AppendLine("FileSync 文件同步")
+            .AppendLine("版本：" + version)
+            .AppendLine()
+            .AppendLine("数据目录：" + ConfigStore.AppDirectory)
+            .AppendLine("日志目录：" + ConfigStore.LogDirectory)
+            .ToString();
+        MessageBox.Show(this, message, "关于 FileSync", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void ShowProperties(ConfigSummary summary)

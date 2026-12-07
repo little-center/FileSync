@@ -2,6 +2,26 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="FileSync 文件同步" Height="780" Width="1120" WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top" Margin="0,0,0,6">
+            <MenuItem Header="文件(_F)">
+                <MenuItem Header="新建配置文件" Click="BtnNew_Click"/>
+                <MenuItem Header="加载配置文件…" Click="BtnAddFile_Click"/>
+                <MenuItem Header="从文件夹加载…" Click="BtnLoadFolder_Click"/>
+                <Separator/>
+                <MenuItem Header="退出" Click="MenuExit_Click"/>
+            </MenuItem>
+            <MenuItem Header="选项(_O)">
+                <MenuItem Header="开始扫描" Click="BtnScan_Click"/>
+                <MenuItem Header="立即同步" Click="BtnSync_Click"/>
+                <Separator/>
+                <MenuItem Header="打开数据目录" Click="MenuOpenDataDir_Click"/>
+                <MenuItem Header="打开日志目录" Click="MenuOpenLogDir_Click"/>
+            </MenuItem>
+            <MenuItem Header="帮助(_H)">
+                <MenuItem Header="关于 FileSync" Click="MenuAbout_Click"/>
+            </MenuItem>
+        </Menu>
     <Grid Margin="12">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="270"/>
@@ -334,4 +354,5 @@
             </StackPanel>
         </ScrollViewer>
     </Grid>
+    </DockPanel>
 </Window>
