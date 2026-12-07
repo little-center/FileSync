@@ -29,7 +29,6 @@
         </Grid.ColumnDefinitions>
 
         <DockPanel Grid.Column="0">
-            <TextBlock DockPanel.Dock="Top" Text="配置文件" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
             <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                 <Button Content="添加配置文件…" Click="BtnAddFile_Click" Padding="6,5" Margin="0,0,0,6"/>
                 <Button Content="从文件夹加载…" Click="BtnLoadFolder_Click" Padding="6,5" Margin="0,0,0,6"/>
