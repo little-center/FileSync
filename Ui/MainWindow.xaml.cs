@@ -1,9 +1,11 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using FileSync.Core;
 using Microsoft.Win32;
 
@@ -25,6 +27,12 @@ public partial class MainWindow : Window
     private EndpointConfig? _verifiedLeft;
     private EndpointConfig? _verifiedRight;
 
+    /// <summary>每隔 3 分钟把尚未落盘的日志写入 logs 目录。</summary>
+    private static readonly TimeSpan LogFlushInterval = TimeSpan.FromMinutes(3);
+
+    /// <summary>尚未写入日志文件的日志内容。</summary>
+    private readonly StringBuilder _pendingLog = new();
+
     public MainWindow()
     {
         InitializeComponent();
@@ -36,6 +44,10 @@ public partial class MainWindow : Window
         Closing += OnWindowClosing;
         _store.Load();
         ReloadList(_store.Settings.LastConfigName);
+
+        var timer = new DispatcherTimer { Interval = LogFlushInterval };
+        timer.Tick += (_, _) => FlushLog();
+        timer.Start();
     }
 
     /// <summary>表单任何一项内容变化都视为未保存的修改。</summary>
@@ -127,7 +139,10 @@ public partial class MainWindow : Window
         if (!ConfirmSaveChanges())
         {
             e.Cancel = true;
+            return;
         }
+
+        FlushLog();
     }
 
     private void ReloadList(string? selectName)
@@ -1230,7 +1245,31 @@ public partial class MainWindow : Window
             return;
         }
 
+        _pendingLog.AppendLine(line);
         TxtLog.AppendText(line + Environment.NewLine);
         TxtLog.ScrollToEnd();
+    }
+
+    /// <summary>把尚未落盘的日志写入 logs\yymmddHHMMSS.log；没有新日志时不生成文件。</summary>
+    private void FlushLog()
+    {
+        if (_pendingLog.Length == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            Directory.CreateDirectory(ConfigStore.LogDirectory);
+            var path = Path.Combine(ConfigStore.LogDirectory, DateTime.Now.ToString("yyMMddHHmmss") + ".log");
+            File.AppendAllText(path, _pendingLog.ToString(), new UTF8Encoding(false));
+            _pendingLog.Clear();
+        }
+        catch (Exception ex)
+        {
+            // 写日志失败不影响主流程，保留未落盘内容等待下次重试
+            TxtLog.AppendText("保存日志失败：" + ex.Message + Environment.NewLine);
+            TxtLog.ScrollToEnd();
+        }
     }
 }

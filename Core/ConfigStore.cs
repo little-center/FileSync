@@ -94,6 +94,9 @@ public sealed class ConfigStore
 
     public static string SettingsFile => Path.Combine(AppDirectory, "FileSync.settings.json");
 
+    /// <summary>日志目录，与配置文件索引位于同一目录下。</summary>
+    public static string LogDirectory => Path.Combine(AppDirectory, "logs");
+
     public static string DefaultConfigDirectory => Path.Combine(AppDirectory, "configs");
 
     public AppSettings Settings { get; private set; } = new();
@@ -103,6 +106,14 @@ public sealed class ConfigStore
     public void Load()
     {
         Directory.CreateDirectory(AppDirectory);
+        try
+        {
+            Directory.CreateDirectory(LogDirectory);
+        }
+        catch (Exception)
+        {
+            // 日志目录不可创建时不影响主流程，写日志时再尝试
+        }
 
         try
         {
