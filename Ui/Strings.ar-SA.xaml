@@ -115,7 +115,11 @@
     <sys:String x:Key="DiffCannotCompare">تعذّرت مقارنة الطرفين؛ راجع سبب ذلك في كل رأس</sys:String>
     <sys:String x:Key="DiffNeitherLoaded">تعذّر تحميل أي من الطرفين</sys:String>
     <sys:String x:Key="DiffIdentical">الطرفان متطابقان</sys:String>
-    <sys:String x:Key="DiffChangedLines">{0} سطرًا مختلفًا</sys:String>
+    <sys:String x:Key="DiffSummary">{0} كتل اختلاف، {1} سطرًا مختلفًا</sys:String>
+    <sys:String x:Key="DiffOnlyChanges">الاختلافات فقط</sys:String>
+    <sys:String x:Key="DiffShowAll">إظهار الكل</sys:String>
+    <sys:String x:Key="DiffPrev">الاختلاف السابق</sys:String>
+    <sys:String x:Key="DiffNext">الاختلاف التالي</sys:String>
     <sys:String x:Key="SideMissing">الملف غير موجود في هذا الطرف</sys:String>
     <sys:String x:Key="SideTooLarge">يتجاوز الملف 4 ميغابايت ولا يمكن تحميله</sys:String>
     <sys:String x:Key="SideNotText">ليس ملفًا نصيًا؛ لا يمكن تحميله</sys:String>

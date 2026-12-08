@@ -115,7 +115,11 @@
     <sys:String x:Key="DiffCannotCompare">无法比较两端内容，原因见各区域标题</sys:String>
     <sys:String x:Key="DiffNeitherLoaded">两端均无法加载</sys:String>
     <sys:String x:Key="DiffIdentical">两端内容一致</sys:String>
-    <sys:String x:Key="DiffChangedLines">共 {0} 行存在差异</sys:String>
+    <sys:String x:Key="DiffSummary">共 {0} 个差异块，{1} 行内容不同</sys:String>
+    <sys:String x:Key="DiffOnlyChanges">仅显示差异</sys:String>
+    <sys:String x:Key="DiffShowAll">显示全部</sys:String>
+    <sys:String x:Key="DiffPrev">上一个差异</sys:String>
+    <sys:String x:Key="DiffNext">下一个差异</sys:String>
     <sys:String x:Key="SideMissing">该端没有此文件</sys:String>
     <sys:String x:Key="SideTooLarge">文件超过 4 MB，无法加载</sys:String>
     <sys:String x:Key="SideNotText">非文本文件，无法加载</sys:String>

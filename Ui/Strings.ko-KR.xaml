@@ -115,7 +115,11 @@
     <sys:String x:Key="DiffCannotCompare">양쪽 내용을 비교할 수 없습니다. 이유는 각 제목을 참조하세요</sys:String>
     <sys:String x:Key="DiffNeitherLoaded">양쪽 모두 불러오지 못했습니다</sys:String>
     <sys:String x:Key="DiffIdentical">양쪽 내용이 같습니다</sys:String>
-    <sys:String x:Key="DiffChangedLines">총 {0}행에 차이가 있습니다</sys:String>
+    <sys:String x:Key="DiffSummary">차이 블록 {0}개, {1}개 줄이 다름</sys:String>
+    <sys:String x:Key="DiffOnlyChanges">차이만 표시</sys:String>
+    <sys:String x:Key="DiffShowAll">모두 표시</sys:String>
+    <sys:String x:Key="DiffPrev">이전 차이</sys:String>
+    <sys:String x:Key="DiffNext">다음 차이</sys:String>
     <sys:String x:Key="SideMissing">이 측에 파일이 없습니다</sys:String>
     <sys:String x:Key="SideTooLarge">파일이 4 MB를 넘어 불러올 수 없습니다</sys:String>
     <sys:String x:Key="SideNotText">텍스트 파일이 아니어서 불러올 수 없습니다</sys:String>

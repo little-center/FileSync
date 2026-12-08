@@ -115,7 +115,11 @@
     <sys:String x:Key="DiffCannotCompare">Cannot compare the two sides; see each header for the reason</sys:String>
     <sys:String x:Key="DiffNeitherLoaded">Neither side could be loaded</sys:String>
     <sys:String x:Key="DiffIdentical">Both sides are identical</sys:String>
-    <sys:String x:Key="DiffChangedLines">{0} lines differ</sys:String>
+    <sys:String x:Key="DiffSummary">{0} diff blocks, {1} lines changed</sys:String>
+    <sys:String x:Key="DiffOnlyChanges">Only differences</sys:String>
+    <sys:String x:Key="DiffShowAll">Show all</sys:String>
+    <sys:String x:Key="DiffPrev">Previous difference</sys:String>
+    <sys:String x:Key="DiffNext">Next difference</sys:String>
     <sys:String x:Key="SideMissing">File not found on this side</sys:String>
     <sys:String x:Key="SideTooLarge">File exceeds 4 MB and cannot be loaded</sys:String>
     <sys:String x:Key="SideNotText">Not a text file; cannot be loaded</sys:String>

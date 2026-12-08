@@ -26,7 +26,18 @@ public partial class DiffDialog : Window
     private readonly string _relativePath;
     private readonly bool _leftExists;
     private readonly bool _rightExists;
+
+    /// <summary>两端全部行；保存与统计都基于它，不受「仅显示差异」影响。</summary>
+    private readonly List<DiffRow> _allRows = new();
+
+    /// <summary>当前显示在三个列表里的行。</summary>
     private readonly List<DiffRow> _rows = new();
+
+    /// <summary>差异块，按出现顺序排列，「上一个 / 下一个」在此基础上跳转。</summary>
+    private readonly List<DiffBlock> _blocks = new();
+
+    private bool _showOnlyChanges;
+    private int _currentBlockIndex = -1;
 
     private bool _leftLoaded;
     private bool _rightLoaded;
@@ -202,17 +213,89 @@ public partial class DiffDialog : Window
             TxtSummary.Text = L10n.Get("DiffNeitherLoaded");
         }
 
+        ApplyFilter();
+    }
+
+    /// <summary>按「仅显示差异」开关重建三个列表的数据源；差异块的首行仍然显示覆盖箭头。</summary>
+    private void ApplyFilter()
+    {
+        _rows.Clear();
+        foreach (var row in _allRows)
+        {
+            if (!_showOnlyChanges || row.LeftChanged || row.RightChanged)
+            {
+                _rows.Add(row);
+            }
+        }
+
+        _currentBlockIndex = -1;
+        LstLeft.ItemsSource = null;
+        LstMid.ItemsSource = null;
+        LstRight.ItemsSource = null;
         LstLeft.ItemsSource = _rows;
         LstMid.ItemsSource = _rows;
         LstRight.ItemsSource = _rows;
     }
 
-    /// <summary>滚动事件在三个列表之间同步垂直位置，避免互相触发的循环。</summary>
+    /// <summary>在「显示全部」与「仅显示差异」之间切换。</summary>
+    private void BtnToggleChanges_Click(object sender, RoutedEventArgs e)
+    {
+        _showOnlyChanges = !_showOnlyChanges;
+        BtnToggleChanges.Content = L10n.Get(_showOnlyChanges ? "DiffShowAll" : "DiffOnlyChanges");
+        ApplyFilter();
+    }
+
+    private void BtnPrevDiff_Click(object sender, RoutedEventArgs e) => NavigateDiff(-1);
+
+    private void BtnNextDiff_Click(object sender, RoutedEventArgs e) => NavigateDiff(1);
+
+    /// <summary>跳到上一个 / 下一个差异块，把块首行滚到顶部；到头后回绕。</summary>
+    private void NavigateDiff(int delta)
+    {
+        var blocks = ActiveBlocks();
+        if (blocks.Count == 0)
+        {
+            return;
+        }
+
+        _currentBlockIndex = _currentBlockIndex < 0
+            ? (delta > 0 ? 0 : blocks.Count - 1)
+            : (_currentBlockIndex + delta + blocks.Count) % blocks.Count;
+
+        var index = _rows.IndexOf(blocks[_currentBlockIndex].Rows[0]);
+        if (index >= 0)
+        {
+            // 列表按行滚动，VerticalOffset 的单位就是行号。
+            FindScrollViewer(LstLeft)?.ScrollToVerticalOffset(index);
+        }
+    }
+
+    /// <summary>仍然存在差异的块；覆盖后整块变为一致的不再计入。</summary>
+    private List<DiffBlock> ActiveBlocks() =>
+        _blocks.Where(block => block.Rows.Any(row => row.LeftChanged || row.RightChanged)).ToList();
+
+    /// <summary>滚动事件在三个列表与整体滚动条之间同步位置，避免互相触发的循环。</summary>
     private bool _syncingScroll;
 
     private void Pane_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
-        if (_syncingScroll || sender is not ListBox source || e.VerticalChange == 0)
+        if (sender is not ListBox source)
+        {
+            return;
+        }
+
+        // 行内 TextBox 的滚动也会冒泡到这里，只处理列表自身的垂直滚动。
+        if (e.OriginalSource is not ScrollViewer selfViewer || !ReferenceEquals(selfViewer, FindScrollViewer(source)))
+        {
+            return;
+        }
+
+        if (!_syncingScroll)
+        {
+            UpdateOverallScrollbar(e);
+        }
+
+        if (_syncingScroll || e.VerticalChange == 0)
         {
             return;
         }
@@ -232,6 +315,54 @@ public partial class DiffDialog : Window
                 {
                     viewer.ScrollToVerticalOffset(e.VerticalOffset);
                 }
+            }
+        }
+        finally
+        {
+            _syncingScroll = false;
+        }
+    }
+
+    /// <summary>让整体滚动条的范围、视口与位置跟随内容高度。</summary>
+    private void UpdateOverallScrollbar(ScrollChangedEventArgs e)
+    {
+        var maximum = Math.Max(e.ExtentHeight, e.ViewportHeight);
+        if (ScrollRows.Maximum != maximum)
+        {
+            ScrollRows.Maximum = maximum;
+        }
+
+        if (ScrollRows.ViewportSize != e.ViewportHeight)
+        {
+            ScrollRows.ViewportSize = e.ViewportHeight;
+        }
+
+        if (ScrollRows.LargeChange != e.ViewportHeight)
+        {
+            ScrollRows.LargeChange = e.ViewportHeight;
+        }
+
+        ScrollRows.SmallChange = 1;
+
+        if (!_syncingScroll && Math.Abs(ScrollRows.Value - e.VerticalOffset) > 0.5)
+        {
+            ScrollRows.Value = e.VerticalOffset;
+        }
+    }
+
+    private void ScrollRows_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_syncingScroll)
+        {
+            return;
+        }
+
+        _syncingScroll = true;
+        try
+        {
+            foreach (var pane in new[] { LstLeft, LstMid, LstRight })
+            {
+                FindScrollViewer(pane)?.ScrollToVerticalOffset(e.NewValue);
             }
         }
         finally
@@ -290,6 +421,7 @@ public partial class DiffDialog : Window
                 {
                     current = new DiffBlock();
                     blockStart = true;
+                    _blocks.Add(current);
                 }
 
                 block = current;
@@ -312,7 +444,7 @@ public partial class DiffDialog : Window
             };
 
             block?.Rows.Add(row);
-            _rows.Add(row);
+            _allRows.Add(row);
         }
     }
 
@@ -322,7 +454,7 @@ public partial class DiffDialog : Window
         for (var i = 0; i < lines.Count; i++)
         {
             var number = (i + 1).ToString();
-            _rows.Add(new DiffRow
+            _allRows.Add(new DiffRow
             {
                 LeftNumber = left ? number : string.Empty,
                 RightNumber = left ? string.Empty : number,
@@ -336,8 +468,14 @@ public partial class DiffDialog : Window
 
     private void UpdateSummary()
     {
-        var changes = _rows.Count(r => r.LeftChanged || r.RightChanged);
-        TxtSummary.Text = changes == 0 ? L10n.Get("DiffIdentical") : string.Format(L10n.Get("DiffChangedLines"), changes);
+        var blocks = ActiveBlocks();
+        var changed = _allRows.Count(r => r.LeftChanged || r.RightChanged);
+        TxtSummary.Text = blocks.Count == 0
+            ? L10n.Get("DiffIdentical")
+            : string.Format(L10n.Get("DiffSummary"), blocks.Count, changed);
+
+        BtnPrevDiff.IsEnabled = blocks.Count > 0;
+        BtnNextDiff.IsEnabled = blocks.Count > 0;
     }
 
     private static string JoinLines(IReadOnlyList<string> lines) => string.Join("\n", lines);
@@ -502,7 +640,7 @@ public partial class DiffDialog : Window
         var status = left ? TxtLeftStatus : TxtRightStatus;
         var button = left ? BtnSaveLeft : BtnSaveRight;
 
-        var text = string.Join("\r\n", _rows.Select(r => left ? r.LeftLine : r.RightLine));
+        var text = string.Join("\r\n", _allRows.Select(r => left ? r.LeftLine : r.RightLine));
         if (left ? _leftEndsWithNewline : _rightEndsWithNewline)
         {
             text += "\r\n";
@@ -567,6 +705,12 @@ public partial class DiffDialog : Window
 
         row.Block.Rows[0].HideArrows();
         UpdateSummary();
+
+        // 仅显示差异时，被覆盖为一致的行应立刻从视图中消失。
+        if (_showOnlyChanges)
+        {
+            ApplyFilter();
+        }
     }
 
     private sealed record SideContent(IReadOnlyList<string>? Lines, string? Error, Encoding? Encoding = null,

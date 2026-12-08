@@ -115,7 +115,11 @@
     <sys:String x:Key="DiffCannotCompare">Die beiden Seiten können nicht verglichen werden; den Grund finden Sie in der jeweiligen Überschrift</sys:String>
     <sys:String x:Key="DiffNeitherLoaded">Keine der beiden Seiten konnte geladen werden</sys:String>
     <sys:String x:Key="DiffIdentical">Beide Seiten sind identisch</sys:String>
-    <sys:String x:Key="DiffChangedLines">{0} Zeilen unterscheiden sich</sys:String>
+    <sys:String x:Key="DiffSummary">{0} Unterschiedsblöcke, {1} Zeilen abweichend</sys:String>
+    <sys:String x:Key="DiffOnlyChanges">Nur Unterschiede</sys:String>
+    <sys:String x:Key="DiffShowAll">Alle anzeigen</sys:String>
+    <sys:String x:Key="DiffPrev">Vorheriger Unterschied</sys:String>
+    <sys:String x:Key="DiffNext">Nächster Unterschied</sys:String>
     <sys:String x:Key="SideMissing">Datei auf dieser Seite nicht vorhanden</sys:String>
     <sys:String x:Key="SideTooLarge">Datei überschreitet 4 MB und kann nicht geladen werden</sys:String>
     <sys:String x:Key="SideNotText">Keine Textdatei und kann nicht geladen werden</sys:String>

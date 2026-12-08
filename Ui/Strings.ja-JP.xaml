@@ -115,7 +115,11 @@
     <sys:String x:Key="DiffCannotCompare">両側の内容を比較できません。理由は各見出しを参照してください</sys:String>
     <sys:String x:Key="DiffNeitherLoaded">両側とも読み込めませんでした</sys:String>
     <sys:String x:Key="DiffIdentical">両側の内容は一致しています</sys:String>
-    <sys:String x:Key="DiffChangedLines">合計 {0} 行に差異があります</sys:String>
+    <sys:String x:Key="DiffSummary">{0} 個の差分ブロック、{1} 行が異なります</sys:String>
+    <sys:String x:Key="DiffOnlyChanges">差分のみ表示</sys:String>
+    <sys:String x:Key="DiffShowAll">すべて表示</sys:String>
+    <sys:String x:Key="DiffPrev">前の差分</sys:String>
+    <sys:String x:Key="DiffNext">次の差分</sys:String>
     <sys:String x:Key="SideMissing">この側にファイルがありません</sys:String>
     <sys:String x:Key="SideTooLarge">ファイルが 4 MB を超えるため読み込めません</sys:String>
     <sys:String x:Key="SideNotText">テキストファイルではないため読み込めません</sys:String>

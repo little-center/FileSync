@@ -14,61 +14,79 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- 概要 -->
-        <StackPanel Grid.Row="0">
-            <TextBlock x:Name="TxtTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-            <TextBlock x:Name="TxtSummary" Foreground="#666666" Margin="0,4,0,0"/>
-        </StackPanel>
+        <!-- 概要 + 工具条 -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock x:Name="TxtTitle" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="TxtSummary" Foreground="#666666" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button x:Name="BtnToggleChanges" Content="{DynamicResource DiffOnlyChanges}"
+                        Padding="12,3" Click="BtnToggleChanges_Click"/>
+                <Button x:Name="BtnPrevDiff" Content="{DynamicResource DiffPrev}" Margin="8,0,0,0"
+                        Padding="12,3" IsEnabled="False" Click="BtnPrevDiff_Click"/>
+                <Button x:Name="BtnNextDiff" Content="{DynamicResource DiffNext}" Margin="8,0,0,0"
+                        Padding="12,3" IsEnabled="False" Click="BtnNextDiff_Click"/>
+            </StackPanel>
+        </Grid>
 
-        <!-- 左右内容放在同一个列表里，逐行对齐；中间一列按差异块显示覆盖箭头 -->
+        <!-- 左右内容逐行对齐；中间一列按差异块显示覆盖箭头；最右侧是整体垂直滚动条 -->
         <Border Grid.Row="1" Margin="0,10,0,0" BorderBrush="#DDDDDD" BorderThickness="1">
-            <DockPanel>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="64"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
                 <!-- 列标题 -->
-                <Grid DockPanel.Dock="Top" Background="#F5F5F5">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="64"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="0,0,1,1" Padding="8,4">
-                        <DockPanel FlowDirection="LeftToRight">
-                            <Button x:Name="BtnSaveLeft" DockPanel.Dock="Right" Content="{DynamicResource BtnSaveSide}" Margin="8,0,0,0"
-                                    Padding="10,1" Visibility="Collapsed" Click="BtnSaveLeft_Click"
-                                    ToolTip="{DynamicResource TipSaveLeft}"/>
-                            <TextBlock x:Name="TxtLeftStatus" DockPanel.Dock="Right" Foreground="#666666"
-                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtLeftTitle" FontWeight="SemiBold" Foreground="#333333"
-                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-                    <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="0,0,1,1"/>
-                    <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="0,0,0,1" Padding="8,4">
-                        <DockPanel FlowDirection="LeftToRight">
-                            <Button x:Name="BtnSaveRight" DockPanel.Dock="Right" Content="{DynamicResource BtnSaveSide}" Margin="8,0,0,0"
-                                    Padding="10,1" Visibility="Collapsed" Click="BtnSaveRight_Click"
-                                    ToolTip="{DynamicResource TipSaveRight}"/>
-                            <TextBlock x:Name="TxtRightStatus" DockPanel.Dock="Right" Foreground="#666666"
-                                       FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtRightTitle" FontWeight="SemiBold" Foreground="#333333"
-                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                        </DockPanel>
-                    </Border>
-                </Grid>
+                <Border Grid.Row="0" Grid.Column="0" Background="#F5F5F5"
+                        BorderBrush="#DDDDDD" BorderThickness="0,0,1,1" Padding="8,4">
+                    <DockPanel FlowDirection="LeftToRight">
+                        <Button x:Name="BtnSaveLeft" DockPanel.Dock="Right" Content="{DynamicResource BtnSaveSide}" Margin="8,0,0,0"
+                                Padding="10,1" Visibility="Collapsed" Click="BtnSaveLeft_Click"
+                                ToolTip="{DynamicResource TipSaveLeft}"/>
+                        <TextBlock x:Name="TxtLeftStatus" DockPanel.Dock="Right" Foreground="#666666"
+                                   FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtLeftTitle" FontWeight="SemiBold" Foreground="#333333"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="0" Grid.Column="1" Background="#F5F5F5"
+                        BorderBrush="#DDDDDD" BorderThickness="0,0,1,1"/>
+                <Border Grid.Row="0" Grid.Column="2" Background="#F5F5F5"
+                        BorderBrush="#DDDDDD" BorderThickness="0,0,0,1" Padding="8,4">
+                    <DockPanel FlowDirection="LeftToRight">
+                        <Button x:Name="BtnSaveRight" DockPanel.Dock="Right" Content="{DynamicResource BtnSaveSide}" Margin="8,0,0,0"
+                                Padding="10,1" Visibility="Collapsed" Click="BtnSaveRight_Click"
+                                ToolTip="{DynamicResource TipSaveRight}"/>
+                        <TextBlock x:Name="TxtRightStatus" DockPanel.Dock="Right" Foreground="#666666"
+                                   FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtRightTitle" FontWeight="SemiBold" Foreground="#333333"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="0" Grid.Column="3" Background="#F5F5F5" BorderBrush="#DDDDDD" BorderThickness="0,0,0,1"/>
+
+                <!-- 整体垂直滚动条：三个列表的垂直位置都跟随它 -->
+                <ScrollBar x:Name="ScrollRows" Grid.Row="1" Grid.Column="3" Orientation="Vertical"
+                           Minimum="0" Margin="2,0,2,0" ValueChanged="ScrollRows_ValueChanged"/>
 
                 <!-- 行内容：左右两栏各自独立滚动，中间一栏只放差异块的覆盖箭头 -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="64"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- ① 端，内容过长时单独横向滚动 -->
-                    <ListBox x:Name="LstLeft" Grid.Column="0" BorderThickness="0"
-                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                             ScrollViewer.VerticalScrollBarVisibility="Hidden"
-                             ScrollViewer.ScrollChanged="Pane_ScrollChanged"
-                             FontFamily="Consolas" FontSize="12">
+                <ListBox x:Name="LstLeft" Grid.Row="1" Grid.Column="0" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                         ScrollViewer.ScrollChanged="Pane_ScrollChanged"
+                         FontFamily="Consolas" FontSize="12">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
                                 <Setter Property="Padding" Value="0"/>
@@ -112,7 +130,7 @@
                     </ListBox>
 
                     <!-- 中间：每块差异的首行显示一对覆盖箭头，垂直位置跟随左右两栏 -->
-                    <ListBox x:Name="LstMid" Grid.Column="1" BorderThickness="0"
+                    <ListBox x:Name="LstMid" Grid.Row="1" Grid.Column="1" BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ScrollViewer.VerticalScrollBarVisibility="Hidden"
                              ScrollViewer.ScrollChanged="Pane_ScrollChanged"
@@ -152,7 +170,7 @@
                     </ListBox>
 
                     <!-- ② 端，内容过长时单独横向滚动 -->
-                    <ListBox x:Name="LstRight" Grid.Column="2" BorderThickness="0"
+                    <ListBox x:Name="LstRight" Grid.Row="1" Grid.Column="2" BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
                              ScrollViewer.VerticalScrollBarVisibility="Hidden"
                              ScrollViewer.ScrollChanged="Pane_ScrollChanged"
@@ -200,16 +218,15 @@
                     </ListBox>
 
                     <!-- 该端无法加载时盖住这一侧，只显示原因 -->
-                    <Border x:Name="LeftErrorHost" Grid.Column="0" Background="White" Visibility="Collapsed">
+                    <Border x:Name="LeftErrorHost" Grid.Row="1" Grid.Column="0" Background="White" Visibility="Collapsed">
                         <TextBlock x:Name="TxtLeftError" Foreground="#B00020" TextWrapping="Wrap"
                                    Margin="12" VerticalAlignment="Top"/>
                     </Border>
-                    <Border x:Name="RightErrorHost" Grid.Column="2" Background="White" Visibility="Collapsed">
+                    <Border x:Name="RightErrorHost" Grid.Row="1" Grid.Column="2" Background="White" Visibility="Collapsed">
                         <TextBlock x:Name="TxtRightError" Foreground="#B00020" TextWrapping="Wrap"
                                    Margin="12" VerticalAlignment="Top"/>
                     </Border>
                 </Grid>
-            </DockPanel>
         </Border>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">

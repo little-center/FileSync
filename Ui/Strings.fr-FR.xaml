@@ -115,7 +115,11 @@
     <sys:String x:Key="DiffCannotCompare">Impossible de comparer les deux côtés ; voir la raison dans chaque en-tête</sys:String>
     <sys:String x:Key="DiffNeitherLoaded">Aucun des deux côtés n’a pu être chargé</sys:String>
     <sys:String x:Key="DiffIdentical">Les deux côtés sont identiques</sys:String>
-    <sys:String x:Key="DiffChangedLines">{0} lignes diffèrent</sys:String>
+    <sys:String x:Key="DiffSummary">{0} blocs de différences, {1} lignes modifiées</sys:String>
+    <sys:String x:Key="DiffOnlyChanges">Différences seulement</sys:String>
+    <sys:String x:Key="DiffShowAll">Tout afficher</sys:String>
+    <sys:String x:Key="DiffPrev">Différence précédente</sys:String>
+    <sys:String x:Key="DiffNext">Différence suivante</sys:String>
     <sys:String x:Key="SideMissing">Fichier absent de ce côté</sys:String>
     <sys:String x:Key="SideTooLarge">Le fichier dépasse 4 Mo et ne peut pas être chargé</sys:String>
     <sys:String x:Key="SideNotText">Fichier non texte ; impossible à charger</sys:String>
