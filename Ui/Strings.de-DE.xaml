@@ -16,12 +16,15 @@
     <sys:String x:Key="ActionSyncNow">Jetzt synchronisieren</sys:String>
     <sys:String x:Key="MnuBrowseLeft">Pfad ① durchsuchen</sys:String>
     <sys:String x:Key="MnuBrowseRight">Pfad ② durchsuchen</sys:String>
+    <sys:String x:Key="MnuConnectLeft">Mit ① verbinden…</sys:String>
+    <sys:String x:Key="MnuConnectRight">Mit ② verbinden…</sys:String>
     <sys:String x:Key="MnuDirection">Synchronisierungsrichtung</sys:String>
     <sys:String x:Key="DirTwoWay">Beidseitig (nach Änderungszeit)</sys:String>
     <sys:String x:Key="DirLeftToRight">Spiegeln ① → ②</sys:String>
     <sys:String x:Key="DirRightToLeft">Spiegeln ② → ①</sys:String>
     <sys:String x:Key="MnuLanguage">Sprache</sys:String>
     <sys:String x:Key="MnuTheme">Design</sys:String>
+    <sys:String x:Key="MnuClearSftpServers">SFTP-Einträge löschen</sys:String>
     <sys:String x:Key="MnuOpenDataDir">Datenordner öffnen</sys:String>
     <sys:String x:Key="MnuOpenLogDir">Protokollordner öffnen</sys:String>
     <sys:String x:Key="MnuAbout">Über FileSync</sys:String>
@@ -202,6 +205,10 @@
     <sys:String x:Key="LogSyncHeader">===== Synchronisierung gestartet: {0} =====</sys:String>
     <sys:String x:Key="LogSyncFailed">Synchronisierung fehlgeschlagen: {0}</sys:String>
     <sys:String x:Key="LogLogSaveFailed">Protokoll konnte nicht gespeichert werden: {0}</sys:String>
+    <sys:String x:Key="ClearSftpServersTitle">SFTP-Einträge löschen</sys:String>
+    <sys:String x:Key="ClearSftpServersEmpty">Es sind keine SFTP-Server gespeichert</sys:String>
+    <sys:String x:Key="ClearSftpServersConfirm">Alle gespeicherten SFTP-Server-Einträge löschen? Danach müssen Sie die Daten erneut eingeben und verbinden.</sys:String>
+    <sys:String x:Key="LogSftpServersCleared">Alle gespeicherten SFTP-Server-Einträge gelöscht</sys:String>
     <sys:String x:Key="PreviewFailedTitle">Vorschau fehlgeschlagen</sys:String>
     <sys:String x:Key="SyncAbortedMessage">{0} Konfliktdateien gefunden; beide Seiten unterscheiden sich bei ähnlicher Änderungszeit, daher wurde diese Synchronisierung abgebrochen.{1}Klicken Sie auf „Scannen“, um den Plan anzuzeigen, wählen Sie im Vorschaufenster per Rechtsklick „Vergleichen“, um die Konflikte zu bearbeiten, und synchronisieren Sie dann erneut.</sys:String>
 </ResourceDictionary>

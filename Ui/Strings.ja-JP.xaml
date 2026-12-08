@@ -16,12 +16,15 @@
     <sys:String x:Key="ActionSyncNow">今すぐ同期</sys:String>
     <sys:String x:Key="MnuBrowseLeft">パス①を参照</sys:String>
     <sys:String x:Key="MnuBrowseRight">パス②を参照</sys:String>
+    <sys:String x:Key="MnuConnectLeft">①に接続…</sys:String>
+    <sys:String x:Key="MnuConnectRight">②に接続…</sys:String>
     <sys:String x:Key="MnuDirection">同期方法を選択</sys:String>
     <sys:String x:Key="DirTwoWay">双方向（更新日時による）</sys:String>
     <sys:String x:Key="DirLeftToRight">① → ② ミラー</sys:String>
     <sys:String x:Key="DirRightToLeft">② → ① ミラー</sys:String>
     <sys:String x:Key="MnuLanguage">言語の切り替え</sys:String>
     <sys:String x:Key="MnuTheme">テーマの切り替え</sys:String>
+    <sys:String x:Key="MnuClearSftpServers">SFTP 記録を消去</sys:String>
     <sys:String x:Key="MnuOpenDataDir">データフォルダーを開く</sys:String>
     <sys:String x:Key="MnuOpenLogDir">ログフォルダーを開く</sys:String>
     <sys:String x:Key="MnuAbout">FileSync について</sys:String>
@@ -202,6 +205,10 @@
     <sys:String x:Key="LogSyncHeader">===== 同期を開始：{0} =====</sys:String>
     <sys:String x:Key="LogSyncFailed">同期に失敗しました：{0}</sys:String>
     <sys:String x:Key="LogLogSaveFailed">ログの保存に失敗しました：{0}</sys:String>
+    <sys:String x:Key="ClearSftpServersTitle">SFTP 記録を消去</sys:String>
+    <sys:String x:Key="ClearSftpServersEmpty">保存された SFTP サーバーの記録はありません</sys:String>
+    <sys:String x:Key="ClearSftpServersConfirm">保存された SFTP サーバーの記録をすべて削除しますか？今後は再度入力して接続する必要があります。</sys:String>
+    <sys:String x:Key="LogSftpServersCleared">SFTP サーバーの記録をすべて消去しました</sys:String>
     <sys:String x:Key="PreviewFailedTitle">プレビューに失敗しました</sys:String>
     <sys:String x:Key="SyncAbortedMessage">{0} 個の競合ファイルがあります。両側の内容が異なり更新日時も近いため、今回の同期を中断しました。{1}「スキャン開始」をクリックして計画を表示し、プレビューウィンドウで右クリックの「比較」から競合を処理してから、再度同期してください。</sys:String>
 </ResourceDictionary>

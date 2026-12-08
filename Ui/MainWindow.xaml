@@ -19,6 +19,9 @@
                 <Separator/>
                 <MenuItem x:Name="MenuBrowseLeft" Header="{DynamicResource MnuBrowseLeft}" Click="MenuBrowseLeft_Click"/>
                 <MenuItem x:Name="MenuBrowseRight" Header="{DynamicResource MnuBrowseRight}" Click="MenuBrowseRight_Click"/>
+                <Separator x:Name="SepSftpConnect" Visibility="Collapsed"/>
+                <MenuItem x:Name="MenuConnectLeft" Header="{DynamicResource MnuConnectLeft}" Visibility="Collapsed"/>
+                <MenuItem x:Name="MenuConnectRight" Header="{DynamicResource MnuConnectRight}" Visibility="Collapsed"/>
                 <Separator/>
                 <MenuItem Header="{DynamicResource MnuDirection}">
                     <MenuItem x:Name="MenuDirTwoWay" Header="{DynamicResource DirTwoWay}" Tag="0"
@@ -47,6 +50,8 @@
                               Click="MenuLanguage_Click"/>
                 </MenuItem>
                 <MenuItem Header="{DynamicResource MnuTheme}" IsEnabled="False"/>
+                <Separator/>
+                <MenuItem Header="{DynamicResource MnuClearSftpServers}" Click="MenuClearSftpServers_Click"/>
                 <Separator/>
                 <MenuItem Header="{DynamicResource MnuOpenDataDir}" Click="MenuOpenDataDir_Click"/>
                 <MenuItem Header="{DynamicResource MnuOpenLogDir}" Click="MenuOpenLogDir_Click"/>

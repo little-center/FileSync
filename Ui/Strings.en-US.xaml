@@ -16,12 +16,15 @@
     <sys:String x:Key="ActionSyncNow">Sync now</sys:String>
     <sys:String x:Key="MnuBrowseLeft">Browse path ①</sys:String>
     <sys:String x:Key="MnuBrowseRight">Browse path ②</sys:String>
+    <sys:String x:Key="MnuConnectLeft">Connect ① to…</sys:String>
+    <sys:String x:Key="MnuConnectRight">Connect ② to…</sys:String>
     <sys:String x:Key="MnuDirection">Sync direction</sys:String>
     <sys:String x:Key="DirTwoWay">Two-way (by modified time)</sys:String>
     <sys:String x:Key="DirLeftToRight">Mirror ① → ②</sys:String>
     <sys:String x:Key="DirRightToLeft">Mirror ② → ①</sys:String>
     <sys:String x:Key="MnuLanguage">Language</sys:String>
     <sys:String x:Key="MnuTheme">Theme</sys:String>
+    <sys:String x:Key="MnuClearSftpServers">Clear SFTP records</sys:String>
     <sys:String x:Key="MnuOpenDataDir">Open data folder</sys:String>
     <sys:String x:Key="MnuOpenLogDir">Open log folder</sys:String>
     <sys:String x:Key="MnuAbout">About FileSync</sys:String>
@@ -202,6 +205,10 @@
     <sys:String x:Key="LogSyncHeader">===== Sync started: {0} =====</sys:String>
     <sys:String x:Key="LogSyncFailed">Sync failed: {0}</sys:String>
     <sys:String x:Key="LogLogSaveFailed">Failed to save the log: {0}</sys:String>
+    <sys:String x:Key="ClearSftpServersTitle">Clear SFTP records</sys:String>
+    <sys:String x:Key="ClearSftpServersEmpty">No saved SFTP servers yet</sys:String>
+    <sys:String x:Key="ClearSftpServersConfirm">Delete all saved SFTP server records? You will need to enter and connect again afterwards.</sys:String>
+    <sys:String x:Key="LogSftpServersCleared">Cleared all saved SFTP server records</sys:String>
     <sys:String x:Key="PreviewFailedTitle">Preview failed</sys:String>
     <sys:String x:Key="SyncAbortedMessage">{0} conflict files were found; both sides differ with close modified times, so this sync was aborted.{1}Click "Scan" to view the plan, right-click "Compare" in the preview window to resolve conflicts, and then sync again.</sys:String>
 </ResourceDictionary>

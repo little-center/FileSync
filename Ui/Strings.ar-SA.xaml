@@ -16,12 +16,15 @@
     <sys:String x:Key="ActionSyncNow">مزامنة الآن</sys:String>
     <sys:String x:Key="MnuBrowseLeft">استعراض المسار ①</sys:String>
     <sys:String x:Key="MnuBrowseRight">استعراض المسار ②</sys:String>
+    <sys:String x:Key="MnuConnectLeft">الاتصال بـ ①…</sys:String>
+    <sys:String x:Key="MnuConnectRight">الاتصال بـ ②…</sys:String>
     <sys:String x:Key="MnuDirection">اتجاه المزامنة</sys:String>
     <sys:String x:Key="DirTwoWay">ثنائي الاتجاه (حسب وقت التعديل)</sys:String>
     <sys:String x:Key="DirLeftToRight">نسخ مطابق ① → ②</sys:String>
     <sys:String x:Key="DirRightToLeft">نسخ مطابق ② → ①</sys:String>
     <sys:String x:Key="MnuLanguage">اللغة</sys:String>
     <sys:String x:Key="MnuTheme">المظهر</sys:String>
+    <sys:String x:Key="MnuClearSftpServers">مسح سجلات SFTP</sys:String>
     <sys:String x:Key="MnuOpenDataDir">فتح مجلد البيانات</sys:String>
     <sys:String x:Key="MnuOpenLogDir">فتح مجلد السجلات</sys:String>
     <sys:String x:Key="MnuAbout">حول FileSync</sys:String>
@@ -202,6 +205,10 @@
     <sys:String x:Key="LogSyncHeader">===== بدأت المزامنة: {0} =====</sys:String>
     <sys:String x:Key="LogSyncFailed">فشلت المزامنة: {0}</sys:String>
     <sys:String x:Key="LogLogSaveFailed">فشل حفظ السجل: {0}</sys:String>
+    <sys:String x:Key="ClearSftpServersTitle">مسح سجلات SFTP</sys:String>
+    <sys:String x:Key="ClearSftpServersEmpty">لا توجد سجلات خوادم SFTP محفوظة</sys:String>
+    <sys:String x:Key="ClearSftpServersConfirm">هل تريد حذف جميع سجلات خوادم SFTP المحفوظة؟ ستحتاج بعد ذلك إلى إدخال البيانات والاتصال من جديد.</sys:String>
+    <sys:String x:Key="LogSftpServersCleared">تم مسح جميع سجلات خوادم SFTP</sys:String>
     <sys:String x:Key="PreviewFailedTitle">فشلت المعاينة</sys:String>
     <sys:String x:Key="SyncAbortedMessage">تم العثور على {0} ملفات متعارضة؛ يختلف الطرفان مع أوقات تعديل متقاربة، لذلك تم إيقاف هذه المزامنة.{1}انقر على «فحص» لعرض الخطة، واستخدم «مقارنة» بالنقر بزر الماوس الأيمن في نافذة المعاينة لحل التعارضات، ثم أعد المزامنة.</sys:String>
 </ResourceDictionary>

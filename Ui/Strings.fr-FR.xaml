@@ -16,12 +16,15 @@
     <sys:String x:Key="ActionSyncNow">Synchroniser maintenant</sys:String>
     <sys:String x:Key="MnuBrowseLeft">Parcourir le chemin ①</sys:String>
     <sys:String x:Key="MnuBrowseRight">Parcourir le chemin ②</sys:String>
+    <sys:String x:Key="MnuConnectLeft">Connecter ① à…</sys:String>
+    <sys:String x:Key="MnuConnectRight">Connecter ② à…</sys:String>
     <sys:String x:Key="MnuDirection">Sens de synchronisation</sys:String>
     <sys:String x:Key="DirTwoWay">Bidirectionnel (selon la date de modification)</sys:String>
     <sys:String x:Key="DirLeftToRight">Miroir ① → ②</sys:String>
     <sys:String x:Key="DirRightToLeft">Miroir ② → ①</sys:String>
     <sys:String x:Key="MnuLanguage">Langue</sys:String>
     <sys:String x:Key="MnuTheme">Thème</sys:String>
+    <sys:String x:Key="MnuClearSftpServers">Effacer les enregistrements SFTP</sys:String>
     <sys:String x:Key="MnuOpenDataDir">Ouvrir le dossier de données</sys:String>
     <sys:String x:Key="MnuOpenLogDir">Ouvrir le dossier des journaux</sys:String>
     <sys:String x:Key="MnuAbout">À propos de FileSync</sys:String>
@@ -202,6 +205,10 @@
     <sys:String x:Key="LogSyncHeader">===== Synchronisation démarrée : {0} =====</sys:String>
     <sys:String x:Key="LogSyncFailed">Échec de la synchronisation : {0}</sys:String>
     <sys:String x:Key="LogLogSaveFailed">Échec de l’enregistrement du journal : {0}</sys:String>
+    <sys:String x:Key="ClearSftpServersTitle">Effacer les enregistrements SFTP</sys:String>
+    <sys:String x:Key="ClearSftpServersEmpty">Aucun serveur SFTP enregistré</sys:String>
+    <sys:String x:Key="ClearSftpServersConfirm">Supprimer tous les enregistrements de serveurs SFTP ? Vous devrez ensuite saisir et vous connecter à nouveau.</sys:String>
+    <sys:String x:Key="LogSftpServersCleared">Tous les enregistrements de serveurs SFTP ont été effacés</sys:String>
     <sys:String x:Key="PreviewFailedTitle">Échec de l’aperçu</sys:String>
     <sys:String x:Key="SyncAbortedMessage">{0} fichiers en conflit ont été détectés ; les deux côtés diffèrent avec des dates de modification proches, cette synchronisation a donc été interrompue.{1}Cliquez sur « Analyser » pour voir le plan, utilisez « Comparer » par clic droit dans la fenêtre d’aperçu pour résoudre les conflits, puis synchronisez à nouveau.</sys:String>
 </ResourceDictionary>

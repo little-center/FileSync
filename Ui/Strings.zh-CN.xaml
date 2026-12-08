@@ -16,12 +16,15 @@
     <sys:String x:Key="ActionSyncNow">立即同步</sys:String>
     <sys:String x:Key="MnuBrowseLeft">浏览①路径</sys:String>
     <sys:String x:Key="MnuBrowseRight">浏览②路径</sys:String>
+    <sys:String x:Key="MnuConnectLeft">①连接到…</sys:String>
+    <sys:String x:Key="MnuConnectRight">②连接到…</sys:String>
     <sys:String x:Key="MnuDirection">选择同步方式</sys:String>
     <sys:String x:Key="DirTwoWay">双向同步（按修改时间）</sys:String>
     <sys:String x:Key="DirLeftToRight">① → ② 镜像</sys:String>
     <sys:String x:Key="DirRightToLeft">② → ① 镜像</sys:String>
     <sys:String x:Key="MnuLanguage">切换语言</sys:String>
     <sys:String x:Key="MnuTheme">切换主题</sys:String>
+    <sys:String x:Key="MnuClearSftpServers">清除 SFTP 记录</sys:String>
     <sys:String x:Key="MnuOpenDataDir">打开数据目录</sys:String>
     <sys:String x:Key="MnuOpenLogDir">打开日志目录</sys:String>
     <sys:String x:Key="MnuAbout">关于 FileSync</sys:String>
@@ -202,6 +205,10 @@
     <sys:String x:Key="LogSyncHeader">===== 开始同步：{0} =====</sys:String>
     <sys:String x:Key="LogSyncFailed">同步失败：{0}</sys:String>
     <sys:String x:Key="LogLogSaveFailed">保存日志失败：{0}</sys:String>
+    <sys:String x:Key="ClearSftpServersTitle">清除 SFTP 记录</sys:String>
+    <sys:String x:Key="ClearSftpServersEmpty">当前没有已保存的 SFTP 服务端记录</sys:String>
+    <sys:String x:Key="ClearSftpServersConfirm">确定删除全部已保存的 SFTP 服务端记录？此后需要重新填写并连接。</sys:String>
+    <sys:String x:Key="LogSftpServersCleared">已清除全部 SFTP 服务端记录</sys:String>
     <sys:String x:Key="PreviewFailedTitle">预览失败</sys:String>
     <sys:String x:Key="SyncAbortedMessage">存在 {0} 个冲突文件，两端内容不同且修改时间相近，已中断本次同步。{1}请点击「开始扫描」查看计划，在预览窗口中右键「对比」处理冲突后再同步。</sys:String>
 </ResourceDictionary>

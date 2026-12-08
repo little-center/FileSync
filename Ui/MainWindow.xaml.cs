@@ -15,6 +15,7 @@ public partial class MainWindow : Window
 {
 
     private readonly ConfigStore _store = new();
+    private readonly SftpServerStore _sftpServers = new();
     private SyncConfig? _current;
     private string _currentName = string.Empty;
     private string _activeName = string.Empty;
@@ -43,6 +44,7 @@ public partial class MainWindow : Window
         CmbDirection.SelectionChanged += (_, _) => UpdateDirectionChecks();
         Closing += OnWindowClosing;
         _store.Load();
+        _sftpServers.Load();
         L10n.Apply(_store.Settings.Language);
         FlowDirection = L10n.LayoutDirection;
         ApplySavedWindowSize();
@@ -625,6 +627,27 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{ConfigStore.LogDirectory}\"") { UseShellExecute = true });
     }
 
+    /// <summary>删除全部已保存的 SFTP 服务端记录。</summary>
+    private void MenuClearSftpServers_Click(object sender, RoutedEventArgs e)
+    {
+        if (_sftpServers.Entries.Count == 0)
+        {
+            MessageBox.Show(this, L10n.Get("ClearSftpServersEmpty"), L10n.Get("ClearSftpServersTitle"),
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (MessageBox.Show(this, L10n.Get("ClearSftpServersConfirm"), L10n.Get("ClearSftpServersTitle"),
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        _sftpServers.Clear();
+        UpdateSftpConnectMenus();
+        AppendLog(L10n.Get("LogSftpServersCleared"));
+    }
+
     private void MenuAbout_Click(object sender, RoutedEventArgs e)
     {
         var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
@@ -754,7 +777,57 @@ public partial class MainWindow : Window
             _verifiedRight = null;
         }
 
+        UpdateSftpConnectMenus();
         UpdateConnectionStatus();
+    }
+
+    /// <summary>按已保存的 SFTP 服务端重建「①连接到… / ②连接到…」子菜单，只在对应端为 SFTP 时显示。</summary>
+    private void UpdateSftpConnectMenus()
+    {
+        if (MenuConnectLeft is null || MenuConnectRight is null || SepSftpConnect is null)
+        {
+            return;
+        }
+
+        var entries = _sftpServers.Entries
+            .OrderByDescending(e => e.LastUsedUtc)
+            .ThenBy(e => e.Label, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        MenuConnectLeft.Items.Clear();
+        MenuConnectRight.Items.Clear();
+        foreach (var entry in entries)
+        {
+            MenuConnectLeft.Items.Add(CreateSftpServerMenuItem(true, entry));
+            MenuConnectRight.Items.Add(CreateSftpServerMenuItem(false, entry));
+        }
+
+        var showLeft = CmbLeftType.SelectedIndex == 1 && entries.Count > 0;
+        var showRight = CmbRightType.SelectedIndex == 1 && entries.Count > 0;
+        MenuConnectLeft.Visibility = showLeft ? Visibility.Visible : Visibility.Collapsed;
+        MenuConnectRight.Visibility = showRight ? Visibility.Visible : Visibility.Collapsed;
+        SepSftpConnect.Visibility = showLeft || showRight ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private MenuItem CreateSftpServerMenuItem(bool left, SftpServerEntry entry)
+    {
+        var item = new MenuItem { Header = entry.Label, Tag = entry };
+        item.Click += async (_, _) => await ConnectSftpServerAsync(left, entry);
+        return item;
+    }
+
+    /// <summary>把已保存的服务端参数填到对应一端的输入框，并立即执行一次连接检查。</summary>
+    private async Task ConnectSftpServerAsync(bool left, SftpServerEntry entry)
+    {
+        (left ? CmbLeftType : CmbRightType).SelectedIndex = 1;
+        (left ? TxtLeftHost : TxtRightHost).Text = entry.Host;
+        (left ? TxtLeftPort : TxtRightPort).Text = (entry.Port <= 0 ? 22 : entry.Port).ToString();
+        (left ? TxtLeftUser : TxtRightUser).Text = entry.Username;
+        (left ? TxtLeftPass : TxtRightPass).Password = entry.Password ?? string.Empty;
+        (left ? TxtLeftKey : TxtRightKey).Text = entry.PrivateKeyPath ?? string.Empty;
+        (left ? TxtLeftKeyPass : TxtRightKeyPass).Password = entry.PrivateKeyPassphrase ?? string.Empty;
+
+        await TestConnectionAsync(left);
     }
 
     private void ResetConnectionState()
@@ -1045,6 +1118,10 @@ public partial class MainWindow : Window
             {
                 _verifiedRight = endpoint;
             }
+
+            // 连接成功即记下该服务端，之后可从「①/② 连接到…」菜单直接选用
+            _sftpServers.Remember(endpoint);
+            UpdateSftpConnectMenus();
 
             AppendLog(string.Format(L10n.Get("LogConnected"), side, workingDirectory));
         }
