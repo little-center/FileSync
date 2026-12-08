@@ -9,6 +9,8 @@
                 <MenuItem Header="加载配置文件…" Click="BtnAddFile_Click"/>
                 <MenuItem Header="从文件夹加载…" Click="BtnLoadFolder_Click"/>
                 <Separator/>
+                <MenuItem Header="保存配置文件" Click="MenuSave_Click"/>
+                <Separator/>
                 <MenuItem Header="退出" Click="MenuExit_Click"/>
             </MenuItem>
             <MenuItem Header="操作(_A)">
