@@ -111,7 +111,7 @@
                         <ColumnDefinition Width="*" MinWidth="120"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{DynamicResource LblConfigName}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="{DynamicResource LblConfigName}" VerticalAlignment="Center" Margin="10,0,8,0"/>
                     <TextBox Grid.Column="1" x:Name="TxtName" Padding="4" VerticalContentAlignment="Center"/>
                     <Button Grid.Column="2" x:Name="BtnSave" Content="{DynamicResource BtnSaveConfig}" Click="BtnSave_Click"
                             Padding="14,3" Margin="8,0,8,0"/>
@@ -125,7 +125,7 @@
                     <GroupBox Grid.Row="0" Header="{DynamicResource HeaderSide1}" Padding="8" Margin="0,0,0,6">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="76"/>
+                            <ColumnDefinition x:Name="ColLeftLabel" Width="Auto" MinWidth="76"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
@@ -149,7 +149,7 @@
                                     Visibility="Collapsed" Margin="0,4,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="76"/>
+                                    <ColumnDefinition x:Name="ColLeftSftpLabel" Width="Auto" MinWidth="76"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="96"/>
                                     <ColumnDefinition Width="50"/>
@@ -176,7 +176,7 @@
                             <StackPanel x:Name="PnlLeftSftpDetail" Visibility="Collapsed">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="76"/>
+                                        <ColumnDefinition x:Name="ColLeftDetailLabel" Width="Auto" MinWidth="76"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="96"/>
                                         <ColumnDefinition Width="50"/>
@@ -211,7 +211,7 @@
                                 </Grid>
                             </StackPanel>
                             <Button x:Name="BtnLeftSftpToggle" Content="{DynamicResource SftpDetailExpand}" Click="BtnLeftSftpToggle_Click"
-                                    HorizontalAlignment="Left" Padding="8,1" Margin="0,4,0,0" FontSize="11"
+                                    HorizontalAlignment="Left" Padding="8,1" Margin="0,10,0,0" FontSize="11"
                                     Foreground="#555555" BorderThickness="0" Background="Transparent"/>
                         </StackPanel>
                     </Grid>
@@ -220,7 +220,7 @@
                     <GroupBox Grid.Row="1" Header="{DynamicResource HeaderSide2}" Padding="8" Margin="0,6,0,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="76"/>
+                            <ColumnDefinition x:Name="ColRightLabel" Width="Auto" MinWidth="76"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
@@ -244,7 +244,7 @@
                                     Visibility="Collapsed" Margin="0,4,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="76"/>
+                                    <ColumnDefinition x:Name="ColRightSftpLabel" Width="Auto" MinWidth="76"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="96"/>
                                     <ColumnDefinition Width="50"/>
@@ -271,7 +271,7 @@
                             <StackPanel x:Name="PnlRightSftpDetail" Visibility="Collapsed">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="76"/>
+                                        <ColumnDefinition x:Name="ColRightDetailLabel" Width="Auto" MinWidth="76"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="96"/>
                                         <ColumnDefinition Width="50"/>
@@ -306,7 +306,7 @@
                                 </Grid>
                             </StackPanel>
                             <Button x:Name="BtnRightSftpToggle" Content="{DynamicResource SftpDetailExpand}" Click="BtnRightSftpToggle_Click"
-                                    HorizontalAlignment="Left" Padding="8,1" Margin="0,4,0,0" FontSize="11"
+                                    HorizontalAlignment="Left" Padding="8,1" Margin="0,10,0,0" FontSize="11"
                                     Foreground="#555555" BorderThickness="0" Background="Transparent"/>
                         </StackPanel>
                     </Grid>

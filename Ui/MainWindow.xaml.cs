@@ -45,6 +45,7 @@ public partial class MainWindow : Window
         _store.Load();
         L10n.Apply(_store.Settings.Language);
         ApplySavedWindowSize();
+        UpdateEndpointLabelWidth();
         ReloadList(_store.Settings.LastConfigName);
         UpdateDirectionChecks();
 
@@ -882,9 +883,9 @@ public partial class MainWindow : Window
     private void ToggleSftpDetail(bool left)
     {
         var detail = left ? PnlLeftSftpDetail : PnlRightSftpDetail;
-        var toggle = left ? BtnLeftSftpToggle : BtnRightSftpToggle;
         var expand = detail.Visibility != Visibility.Visible;
         detail.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
+        UpdateEndpointLabelWidth();
         UpdateSftpToggleText(left);
     }
 
@@ -900,10 +901,48 @@ public partial class MainWindow : Window
     private void UpdateConfigDirText() =>
         TxtConfigDir.Text = $"{L10n.Get("ConfigDirNew")}{_store.ConfigDirectory}{Environment.NewLine}{L10n.Get("ConfigDirIndex")}{ConfigStore.IndexFile}";
 
+    /// <summary>按当前语言与 SFTP 明细的展开状态调整端点标签列宽，展开时放宽、折叠时收窄。</summary>
+    private void UpdateEndpointLabelWidth()
+    {
+        if (ColLeftLabel is null)
+        {
+            return;
+        }
+
+        var expanded = PnlLeftSftpDetail.Visibility == Visibility.Visible
+                       || PnlRightSftpDetail.Visibility == Visibility.Visible;
+
+        var keys = expanded
+            ? new[] { "LblType", "LblRootPath", "LblHost", "LblUser", "LblPassword", "LblPrivateKey", "LblKeyPassphrase" }
+            : new[] { "LblType", "LblRootPath", "LblHost", "LblUser" };
+
+        var widest = 0.0;
+        foreach (var key in keys)
+        {
+            var probe = new TextBlock { Text = L10n.Get(key), FontSize = FontSize };
+            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            widest = Math.Max(widest, probe.DesiredSize.Width);
+        }
+
+        var width = new GridLength(Math.Max(76, Math.Ceiling(widest) + 2));
+        foreach (var column in new[]
+                 {
+                     ColLeftLabel, ColLeftSftpLabel, ColLeftDetailLabel,
+                     ColRightLabel, ColRightSftpLabel, ColRightDetailLabel
+                 })
+        {
+            if (column is not null)
+            {
+                column.Width = width;
+            }
+        }
+    }
+
     /// <summary>切换语言后刷新代码中设置的文本。</summary>
     private void RefreshLocalizedTexts()
     {
         UpdateTitle();
+        UpdateEndpointLabelWidth();
         UpdateConnectionStatus();
         BtnFilterToggle.Content = L10n.Get(GrpFilter.Visibility == Visibility.Visible ? "FilterToggleCollapse" : "FilterToggleExpand");
         UpdateSftpToggleText(true);
