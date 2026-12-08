@@ -1,0 +1,203 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:String x:Key="AppTitle">FileSync ファイル同期</sys:String>
+
+    <sys:String x:Key="MnuFile">ファイル(_F)</sys:String>
+    <sys:String x:Key="MnuActions">操作(_A)</sys:String>
+    <sys:String x:Key="MnuOptions">オプション(_O)</sys:String>
+    <sys:String x:Key="MnuHelp">ヘルプ(_H)</sys:String>
+    <sys:String x:Key="MnuNewConfig">新しい構成ファイル</sys:String>
+    <sys:String x:Key="MnuLoadConfig">構成ファイルを読み込む…</sys:String>
+    <sys:String x:Key="MnuLoadFolder">フォルダーから読み込む…</sys:String>
+    <sys:String x:Key="MnuSaveConfig">構成ファイルを保存</sys:String>
+    <sys:String x:Key="MnuExit">終了</sys:String>
+    <sys:String x:Key="ActionScan">スキャン開始</sys:String>
+    <sys:String x:Key="ActionSyncNow">今すぐ同期</sys:String>
+    <sys:String x:Key="MnuBrowseLeft">パス①を参照</sys:String>
+    <sys:String x:Key="MnuBrowseRight">パス②を参照</sys:String>
+    <sys:String x:Key="MnuDirection">同期方法を選択</sys:String>
+    <sys:String x:Key="DirTwoWay">双方向（更新日時による）</sys:String>
+    <sys:String x:Key="DirLeftToRight">① → ② ミラー</sys:String>
+    <sys:String x:Key="DirRightToLeft">② → ① ミラー</sys:String>
+    <sys:String x:Key="MnuLanguage">言語の切り替え</sys:String>
+    <sys:String x:Key="MnuTheme">テーマの切り替え</sys:String>
+    <sys:String x:Key="MnuOpenDataDir">データフォルダーを開く</sys:String>
+    <sys:String x:Key="MnuOpenLogDir">ログフォルダーを開く</sys:String>
+    <sys:String x:Key="MnuAbout">FileSync について</sys:String>
+
+    <sys:String x:Key="CtxSync">同期</sys:String>
+    <sys:String x:Key="CtxSyncDryRun">同期（試行）</sys:String>
+    <sys:String x:Key="CtxSave">保存</sys:String>
+    <sys:String x:Key="CtxDuplicate">複製</sys:String>
+    <sys:String x:Key="CtxOpenLeft">パス①を開く</sys:String>
+    <sys:String x:Key="CtxOpenRight">パス②を開く</sys:String>
+    <sys:String x:Key="CtxProperties">プロパティ</sys:String>
+
+    <sys:String x:Key="BtnAddFile">構成ファイルを追加…</sys:String>
+    <sys:String x:Key="BtnLoadFolder">フォルダーから読み込む…</sys:String>
+    <sys:String x:Key="BtnNewConfig">新規構成</sys:String>
+    <sys:String x:Key="BtnRemoveConfig">構成を削除</sys:String>
+    <sys:String x:Key="LblConfigName">構成名</sys:String>
+    <sys:String x:Key="BtnSaveConfig">構成を保存</sys:String>
+
+    <sys:String x:Key="HeaderSide1">① 側</sys:String>
+    <sys:String x:Key="HeaderSide2">② 側</sys:String>
+    <sys:String x:Key="LblType">種類</sys:String>
+    <sys:String x:Key="TypeLocal">ローカルフォルダー</sys:String>
+    <sys:String x:Key="TypeSftp">SFTP リモート</sys:String>
+    <sys:String x:Key="LblRootPath">ルートパス</sys:String>
+    <sys:String x:Key="BtnBrowse">参照…</sys:String>
+    <sys:String x:Key="LblHost">ホスト</sys:String>
+    <sys:String x:Key="LblPort">ポート</sys:String>
+    <sys:String x:Key="LblUser">ユーザー名</sys:String>
+    <sys:String x:Key="StatusDisconnected">未接続</sys:String>
+    <sys:String x:Key="StatusConnecting">接続中…</sys:String>
+    <sys:String x:Key="StatusConnected">接続済み</sys:String>
+    <sys:String x:Key="LblPassword">パスワード</sys:String>
+    <sys:String x:Key="BtnTestConnection">接続テスト</sys:String>
+    <sys:String x:Key="LblPrivateKey">秘密鍵ファイル</sys:String>
+    <sys:String x:Key="LblKeyPassphrase">秘密鍵のパスフレーズ</sys:String>
+    <sys:String x:Key="SftpDetailExpand">▾ パスワードと秘密鍵を展開</sys:String>
+    <sys:String x:Key="SftpDetailCollapse">▴ パスワードと秘密鍵を折りたたむ</sys:String>
+
+    <sys:String x:Key="HeaderSyncSettings">同期設定</sys:String>
+    <sys:String x:Key="LblDirection">同期方向</sys:String>
+    <sys:String x:Key="BtnSwap">⇅ ① と ② を入れ替え</sys:String>
+    <sys:String x:Key="TipSwap">① と ② のパス、SFTP 設定、フィルタールールを入れ替えます</sys:String>
+    <sys:String x:Key="ChkDeleteExtraneous">ミラー時に同期先の余分なファイルとフォルダーを削除</sys:String>
+
+    <sys:String x:Key="HeaderRun">実行</sys:String>
+    <sys:String x:Key="LblFunction">機能</sys:String>
+    <sys:String x:Key="TipScan">両側をスキャンして同期計画を表示します。確認してもウィンドウを閉じるだけで、同期は実行しません</sys:String>
+    <sys:String x:Key="TipSyncNow">先に同期計画を表示し、確認後に同期を実行します</sys:String>
+
+    <sys:String x:Key="FilterToggleExpand">▸ ファイルフィルター</sys:String>
+    <sys:String x:Key="FilterToggleCollapse">▾ ファイルフィルター</sys:String>
+    <sys:String x:Key="TipFilterToggle">フィルタールールを展開または折りたたむ</sys:String>
+    <sys:String x:Key="HeaderFilter">ファイルフィルター（一致したファイルとフォルダーは同期対象外。① と ② のルールは統合されます）</sys:String>
+    <sys:String x:Key="LblExcludes1">① のフィルタールール</sys:String>
+    <sys:String x:Key="LblExcludes2">② のフィルタールール</sys:String>
+    <sys:String x:Key="BtnFilterSettings">フィルター設定…</sys:String>
+    <sys:String x:Key="HeaderLog">ログ</sys:String>
+
+    <sys:String x:Key="ConfigDirNew">新規ディレクトリ：</sys:String>
+    <sys:String x:Key="ConfigDirIndex">インデックスファイル：</sys:String>
+
+    <sys:String x:Key="PreviewTitle">同期計画</sys:String>
+    <sys:String x:Key="LblDirectionColumn">方向</sys:String>
+    <sys:String x:Key="CtxCompare">比較</sys:String>
+    <sys:String x:Key="BtnConfirm">確認</sys:String>
+    <sys:String x:Key="BtnCancel">キャンセル</sys:String>
+    <sys:String x:Key="BtnOk">OK</sys:String>
+    <sys:String x:Key="BtnClose">閉じる</sys:String>
+    <sys:String x:Key="PreviewEmpty">同期するファイルはありません</sys:String>
+    <sys:String x:Key="PreviewSummaryCopies">{0} 個のファイルをコピー、{1} 個を削除</sys:String>
+    <sys:String x:Key="PreviewSummaryConflicts">{0} 個のファイルをコピー、{1} 個を削除、競合 {2} 個（先に右クリックの「比較」で処理してください）</sys:String>
+    <sys:String x:Key="PreviewRefreshFailed">同期計画の更新に失敗しました：</sys:String>
+    <sys:String x:Key="ArrowConflict">競合</sys:String>
+    <sys:String x:Key="ConflictTitle">競合があります</sys:String>
+    <sys:String x:Key="ConflictMessage">{0} 個の競合ファイルがあります：両側の内容が異なり更新日時も近いため、同期方向を自動判定できません。{1}確認する前に、一覧で右クリックして「比較」を選び、競合を処理してください。</sys:String>
+    <sys:String x:Key="PathNotFound">パスが存在しません</sys:String>
+    <sys:String x:Key="OpenPathTitle">パスを開く</sys:String>
+
+    <sys:String x:Key="ProgressTitle">同期の進行状況</sys:String>
+    <sys:String x:Key="ProgressPreparing">同期を準備中…</sys:String>
+    <sys:String x:Key="ProgressCounting">ファイルを集計中…</sys:String>
+    <sys:String x:Key="ProgressCount">残り {0} / 全体 {1}</sys:String>
+
+    <sys:String x:Key="DiffTitle">ファイル比較</sys:String>
+    <sys:String x:Key="BtnSaveSide">保存</sys:String>
+    <sys:String x:Key="TipSaveLeft">編集内容を ① 側のファイルに書き戻す</sys:String>
+    <sys:String x:Key="TipSaveRight">編集内容を ② 側のファイルに書き戻す</sys:String>
+    <sys:String x:Key="DiffReading">ファイルを読み込み中…</sys:String>
+    <sys:String x:Key="DiffLineCount">{0} 行</sys:String>
+    <sys:String x:Key="DiffCannotCompare">両側の内容を比較できません。理由は各見出しを参照してください</sys:String>
+    <sys:String x:Key="DiffNeitherLoaded">両側とも読み込めませんでした</sys:String>
+    <sys:String x:Key="DiffIdentical">両側の内容は一致しています</sys:String>
+    <sys:String x:Key="DiffChangedLines">合計 {0} 行に差異があります</sys:String>
+    <sys:String x:Key="SideMissing">この側にファイルがありません</sys:String>
+    <sys:String x:Key="SideTooLarge">ファイルが 4 MB を超えるため読み込めません</sys:String>
+    <sys:String x:Key="SideNotText">テキストファイルではないため読み込めません</sys:String>
+    <sys:String x:Key="SideUnknownEncoding">テキストのエンコーディングを判別できないため読み込めません</sys:String>
+    <sys:String x:Key="SideReadFailed">読み取りに失敗しました：</sys:String>
+    <sys:String x:Key="SaveTitle">保存</sys:String>
+    <sys:String x:Key="SaveFailed">保存に失敗しました：</sys:String>
+    <sys:String x:Key="SavedAt">{0} に保存しました</sys:String>
+
+    <sys:String x:Key="FilterTitle">ファイルフィルタールール</sys:String>
+    <sys:String x:Key="FilterHelp">1 行に 1 つのルール。ワイルドカード * と ? に対応し、** は任意の階層を表します。末尾の / はフォルダー、先頭の regex: は正規表現を表します。一致したファイルとフォルダーは同期対象外になります。</sys:String>
+    <sys:String x:Key="BtnAdd">追加</sys:String>
+    <sys:String x:Key="BtnRemoveSelected">選択を削除</sys:String>
+
+    <sys:String x:Key="RemoteBrowseTitle">リモートフォルダーの選択</sys:String>
+    <sys:String x:Key="LblCurrentPath">現在のパス</sys:String>
+    <sys:String x:Key="BtnGo">移動</sys:String>
+    <sys:String x:Key="RemoteDirCount">合計 {0} 個のディレクトリ</sys:String>
+    <sys:String x:Key="RemoteReadFailed">ディレクトリを読み取れません：</sys:String>
+
+    <sys:String x:Key="EndpointLocalPrefix">ローカル </sys:String>
+
+    <sys:String x:Key="NewConfigName">新しい構成</sys:String>
+    <sys:String x:Key="ConfirmSaveTitle">変更を保存</sys:String>
+    <sys:String x:Key="ConfirmSaveMessage">構成「{0}」に保存されていない変更があります。保存しますか？</sys:String>
+    <sys:String x:Key="HintTitle">お知らせ</sys:String>
+    <sys:String x:Key="CannotSaveTitle">保存できません</sys:String>
+    <sys:String x:Key="SaveFailedTitle">保存に失敗しました</sys:String>
+    <sys:String x:Key="SelectConfigSaveLocation">構成ファイルの保存先を選択</sys:String>
+    <sys:String x:Key="SelectConfigFileTitle">構成ファイルの選択</sys:String>
+    <sys:String x:Key="ConfigFileFilter">構成ファイル (*.json)|*.json|すべてのファイル (*.*)|*.*</sys:String>
+    <sys:String x:Key="SelectConfigFolderTitle">構成ファイルを格納するフォルダーを選択</sys:String>
+    <sys:String x:Key="SelectFolderTitle">フォルダーの選択</sys:String>
+    <sys:String x:Key="SelectKeyFileTitle">秘密鍵ファイルの選択</sys:String>
+    <sys:String x:Key="AllFilesFilter">すべてのファイル|*.*</sys:String>
+    <sys:String x:Key="AddFailedTitle">追加に失敗しました</sys:String>
+    <sys:String x:Key="LoadFailedTitle">読み込みに失敗しました</sys:String>
+    <sys:String x:Key="RemoveFailedTitle">削除に失敗しました</sys:String>
+    <sys:String x:Key="DuplicateConfigTitle">構成の複製</sys:String>
+    <sys:String x:Key="RemoveConfigTitle">構成の削除</sys:String>
+    <sys:String x:Key="RemoveConfirmMessage">構成「{0}」を一覧から削除しますか？{1}構成ファイル自体は削除されません。</sys:String>
+    <sys:String x:Key="PropertiesTitle">構成のプロパティ</sys:String>
+    <sys:String x:Key="PropName">構成名</sys:String>
+    <sys:String x:Key="PropPath">保存先パス</sys:String>
+    <sys:String x:Key="PropCreated">作成日時</sys:String>
+    <sys:String x:Key="PropModified">更新日時</sys:String>
+    <sys:String x:Key="AboutVersion">バージョン：{0}</sys:String>
+    <sys:String x:Key="AboutDataDir">データフォルダー：{0}</sys:String>
+    <sys:String x:Key="AboutLogDir">ログフォルダー：{0}</sys:String>
+    <sys:String x:Key="ConnectFailedTitle">接続に失敗しました</sys:String>
+    <sys:String x:Key="ConnectFailedMessage">{0} の接続に失敗しました：{1}</sys:String>
+    <sys:String x:Key="TestLocalNotNeeded">{0} はローカルフォルダーのため、接続テストは不要です</sys:String>
+    <sys:String x:Key="TestNeedHostUser">{0} にはホストとユーザー名が必要です</sys:String>
+    <sys:String x:Key="TestNeedCredential">{0} にはパスワードまたは秘密鍵ファイルが必要です</sys:String>
+    <sys:String x:Key="RemoteConnectFailedMessage">リモートサーバーに接続できません：{0}</sys:String>
+    <sys:String x:Key="ValidationNameEmpty">構成名を入力してください</sys:String>
+    <sys:String x:Key="ValidationLeftRootEmpty">① 側のローカルパスを入力してください</sys:String>
+    <sys:String x:Key="ValidationRightRootEmpty">② 側のローカルパスを入力してください</sys:String>
+    <sys:String x:Key="ValidationLeftSftpIncomplete">① 側の SFTP にはホストとユーザー名が必要です</sys:String>
+    <sys:String x:Key="ValidationRightSftpIncomplete">② 側の SFTP にはホストとユーザー名が必要です</sys:String>
+    <sys:String x:Key="SelectConfigFirstHint">先に構成を選択してください</sys:String>
+    <sys:String x:Key="LogWarningPrefix">警告：</sys:String>
+    <sys:String x:Key="LogErrorPrefix">エラー：</sys:String>
+    <sys:String x:Key="LogSaved">保存しました：{0}</sys:String>
+    <sys:String x:Key="LogSelectConfigFirst">先に構成を選択または作成してください</sys:String>
+    <sys:String x:Key="LogDuplicated">複製しました：{0} → {1}</sys:String>
+    <sys:String x:Key="LogAddedConfig">構成を追加しました：{0}</sys:String>
+    <sys:String x:Key="LogFolderLoaded">フォルダーから {0} 個の構成を読み込みました：{1}</sys:String>
+    <sys:String x:Key="LogNewDraft">新しい構成の下書きを作成しました。パスを入力し、「構成を保存」をクリックして保存先を選択してください</sys:String>
+    <sys:String x:Key="LogDiscardedDraft">保存されていない新しい構成を破棄しました</sys:String>
+    <sys:String x:Key="LogRemoved">一覧から削除しました：{0}（構成ファイルは元の場所に残ります）</sys:String>
+    <sys:String x:Key="LogConnecting">{0} に接続中：{1}:{2}…</sys:String>
+    <sys:String x:Key="LogConnected">{0} に接続しました（ホーム：{1}）</sys:String>
+    <sys:String x:Key="LogOpenRemoteFailed">リモートディレクトリを開けませんでした：{0}</sys:String>
+    <sys:String x:Key="LogSwapped">① と ② のパス、SFTP 設定、フィルタールールを入れ替えました</sys:String>
+    <sys:String x:Key="LogPreviewHeader">===== 同期計画のプレビュー：{0} =====</sys:String>
+    <sys:String x:Key="LogPreviewConfirmed">同期計画を確認しました（同期は実行していません）</sys:String>
+    <sys:String x:Key="LogPreviewCancelled">同期をキャンセルしました</sys:String>
+    <sys:String x:Key="LogPreviewFailed">プレビューに失敗しました：{0}</sys:String>
+    <sys:String x:Key="LogSyncHeader">===== 同期を開始：{0} =====</sys:String>
+    <sys:String x:Key="LogSyncFailed">同期に失敗しました：{0}</sys:String>
+    <sys:String x:Key="LogLogSaveFailed">ログの保存に失敗しました：{0}</sys:String>
+    <sys:String x:Key="PreviewFailedTitle">プレビューに失敗しました</sys:String>
+    <sys:String x:Key="SyncAbortedMessage">{0} 個の競合ファイルがあります。両側の内容が異なり更新日時も近いため、今回の同期を中断しました。{1}「スキャン開始」をクリックして計画を表示し、プレビューウィンドウで右クリックの「比較」から競合を処理してから、再度同期してください。</sys:String>
+</ResourceDictionary>

@@ -14,6 +14,18 @@ internal static class L10n
 
     public const string English = "en-US";
 
+    public const string Japanese = "ja-JP";
+
+    public const string Korean = "ko-KR";
+
+    public const string German = "de-DE";
+
+    /// <summary>支持的语言，顺序决定语言菜单中的排列。</summary>
+    public static readonly string[] SupportedLanguages =
+    {
+        Chinese, English, Japanese, Korean, German
+    };
+
     private const string ResourcePrefix = "Strings.";
 
     /// <summary>当前语言代码。</summary>
@@ -22,7 +34,15 @@ internal static class L10n
     /// <summary>切换语言；传入无法识别的值时回退为中文。</summary>
     public static void Apply(string? language)
     {
-        Current = string.Equals(language, English, StringComparison.OrdinalIgnoreCase) ? English : Chinese;
+        Current = Chinese;
+        foreach (var supported in SupportedLanguages)
+        {
+            if (string.Equals(supported, language, StringComparison.OrdinalIgnoreCase))
+            {
+                Current = supported;
+                break;
+            }
+        }
 
         var resources = Application.Current?.Resources;
         if (resources is null)
@@ -56,6 +76,6 @@ internal static class L10n
             return $"SFTP {endpoint.Username}@{endpoint.Host}:{endpoint.Port}{endpoint.Root}";
         }
 
-        return (Current == English ? "Local " : "本地 ") + endpoint.Root;
+        return Get("EndpointLocalPrefix") + endpoint.Root;
     }
 }

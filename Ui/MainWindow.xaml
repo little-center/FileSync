@@ -30,10 +30,16 @@
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="{DynamicResource MnuOptions}">
-                <MenuItem Header="{DynamicResource MnuLanguage}">
+                <MenuItem x:Name="MenuLanguage" Header="{DynamicResource MnuLanguage}">
                     <MenuItem x:Name="MenuLangChinese" Header="中文" Tag="zh-CN" IsCheckable="True"
                               Click="MenuLanguage_Click"/>
                     <MenuItem x:Name="MenuLangEnglish" Header="English" Tag="en-US" IsCheckable="True"
+                              Click="MenuLanguage_Click"/>
+                    <MenuItem x:Name="MenuLangJapanese" Header="日本語" Tag="ja-JP" IsCheckable="True"
+                              Click="MenuLanguage_Click"/>
+                    <MenuItem x:Name="MenuLangKorean" Header="한국어" Tag="ko-KR" IsCheckable="True"
+                              Click="MenuLanguage_Click"/>
+                    <MenuItem x:Name="MenuLangGerman" Header="Deutsch" Tag="de-DE" IsCheckable="True"
                               Click="MenuLanguage_Click"/>
                 </MenuItem>
                 <MenuItem Header="{DynamicResource MnuTheme}" IsEnabled="False"/>
@@ -101,11 +107,11 @@
             <StackPanel>
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="76"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto" MinWidth="76"/>
+                        <ColumnDefinition Width="*" MinWidth="120"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{DynamicResource LblConfigName}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource LblConfigName}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox Grid.Column="1" x:Name="TxtName" Padding="4" VerticalContentAlignment="Center"/>
                     <Button Grid.Column="2" x:Name="BtnSave" Content="{DynamicResource BtnSaveConfig}" Click="BtnSave_Click"
                             Padding="14,3" Margin="8,0,8,0"/>

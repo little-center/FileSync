@@ -102,7 +102,7 @@ public partial class MainWindow : Window
             var name = TxtName.Text.Trim();
             if (name.Length == 0)
             {
-                name = _isNew ? "新配置" : _currentName;
+                name = _isNew ? L10n.Get("NewConfigName") : _currentName;
             }
 
             return name;
@@ -128,8 +128,8 @@ public partial class MainWindow : Window
             return true;
         }
 
-        var result = MessageBox.Show(this, $"配置“{DisplayName}”有未保存的修改，是否保存？", "保存修改",
-            MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        var result = MessageBox.Show(this, string.Format(L10n.Get("ConfirmSaveMessage"), DisplayName),
+            L10n.Get("ConfirmSaveTitle"), MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return result switch
         {
             MessageBoxResult.Yes => SaveCurrent(),
@@ -213,7 +213,7 @@ public partial class MainWindow : Window
 
         foreach (var warning in warnings)
         {
-            AppendLog("警告：" + warning);
+            AppendLog(L10n.Get("LogWarningPrefix") + warning);
         }
     }
 
@@ -304,7 +304,7 @@ public partial class MainWindow : Window
         var name = TxtName.Text.Trim();
         if (name.Length == 0)
         {
-            error = "配置名称不能为空";
+            error = L10n.Get("ValidationNameEmpty");
             return false;
         }
 
@@ -316,27 +316,27 @@ public partial class MainWindow : Window
 
         if (config.Left.Type == EndpointType.Local && config.Left.Root.Length == 0)
         {
-            error = "请填写 ① 端本地路径";
+            error = L10n.Get("ValidationLeftRootEmpty");
             return false;
         }
 
         if (config.Right.Type == EndpointType.Local && config.Right.Root.Length == 0)
         {
-            error = "请填写 ② 端本地路径";
+            error = L10n.Get("ValidationRightRootEmpty");
             return false;
         }
 
         if (config.Left.Type == EndpointType.Sftp &&
             (string.IsNullOrEmpty(config.Left.Host) || string.IsNullOrEmpty(config.Left.Username)))
         {
-            error = "① 端 SFTP 需要主机和用户名";
+            error = L10n.Get("ValidationLeftSftpIncomplete");
             return false;
         }
 
         if (config.Right.Type == EndpointType.Sftp &&
             (string.IsNullOrEmpty(config.Right.Host) || string.IsNullOrEmpty(config.Right.Username)))
         {
-            error = "② 端 SFTP 需要主机和用户名";
+            error = L10n.Get("ValidationRightSftpIncomplete");
             return false;
         }
 
@@ -392,7 +392,7 @@ public partial class MainWindow : Window
 
         if (!ReadInto(_current, out var error))
         {
-            MessageBox.Show(this, error, "无法保存", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, error, L10n.Get("CannotSaveTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
 
@@ -401,7 +401,7 @@ public partial class MainWindow : Window
         {
             var dialog = new OpenFolderDialog
             {
-                Title = "选择配置文件的保存位置",
+                Title = L10n.Get("SelectConfigSaveLocation"),
                 InitialDirectory = _store.ConfigDirectory
             };
             if (dialog.ShowDialog(this) != true)
@@ -418,7 +418,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "保存失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, L10n.Get("SaveFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
 
@@ -427,7 +427,7 @@ public partial class MainWindow : Window
         var savedName = _current.Name;
         _dirty = false;
         ReloadList(savedName);
-        AppendLog($"已保存：{savedName}");
+        AppendLog(string.Format(L10n.Get("LogSaved"), savedName));
         return true;
     }
 
@@ -527,7 +527,7 @@ public partial class MainWindow : Window
     {
         if (_current is null)
         {
-            AppendLog("请先选择或新建配置");
+            AppendLog(L10n.Get("LogSelectConfigFirst"));
             return;
         }
 
@@ -545,11 +545,11 @@ public partial class MainWindow : Window
         {
             var copy = _store.Duplicate(summary.Name);
             ReloadList(copy.Name);
-            AppendLog($"已复制：{summary.Name} → {copy.Name}");
+            AppendLog(string.Format(L10n.Get("LogDuplicated"), summary.Name, copy.Name));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "复制配置", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ex.Message, L10n.Get("DuplicateConfigTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -563,7 +563,7 @@ public partial class MainWindow : Window
         var root = left ? config?.Left.Root : config?.Right.Root;
         if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root))
         {
-            MessageBox.Show(this, "路径不存在", "打开路径", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L10n.Get("PathNotFound"), L10n.Get("OpenPathTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -627,19 +627,19 @@ public partial class MainWindow : Window
     {
         var version = typeof(MainWindow).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
         var message = new StringBuilder()
-            .AppendLine("FileSync 文件同步")
-            .AppendLine("版本：" + version)
+            .AppendLine(L10n.Get("AppTitle"))
+            .AppendLine(string.Format(L10n.Get("AboutVersion"), version))
             .AppendLine()
-            .AppendLine("数据目录：" + ConfigStore.AppDirectory)
-            .AppendLine("日志目录：" + ConfigStore.LogDirectory)
+            .AppendLine(string.Format(L10n.Get("AboutDataDir"), ConfigStore.AppDirectory))
+            .AppendLine(string.Format(L10n.Get("AboutLogDir"), ConfigStore.LogDirectory))
             .ToString();
-        MessageBox.Show(this, message, "关于 FileSync", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(this, message, L10n.Get("MnuAbout"), MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void ShowProperties(ConfigSummary summary)
     {
         var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(88) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 88 });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         void AddRow(string label, string value, bool copyable = false)
@@ -689,14 +689,14 @@ public partial class MainWindow : Window
             grid.Children.Add(content);
         }
 
-        AddRow("配置名", summary.Name);
-        AddRow("存储路径", summary.Path, true);
-        AddRow("创建时间", summary.CreatedText);
-        AddRow("修改时间", summary.ModifiedText);
+        AddRow(L10n.Get("PropName"), summary.Name);
+        AddRow(L10n.Get("PropPath"), summary.Path, true);
+        AddRow(L10n.Get("PropCreated"), summary.CreatedText);
+        AddRow(L10n.Get("PropModified"), summary.ModifiedText);
 
         var closeButton = new Button
         {
-            Content = "关闭",
+            Content = L10n.Get("BtnClose"),
             Width = 84,
             Padding = new Thickness(0, 4, 0, 4),
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -711,7 +711,7 @@ public partial class MainWindow : Window
 
         var dialog = new Window
         {
-            Title = "配置属性",
+            Title = L10n.Get("PropertiesTitle"),
             Owner = this,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             SizeToContent = SizeToContent.Height,
@@ -914,13 +914,13 @@ public partial class MainWindow : Window
     /// <summary>让语言子菜单的勾选状态与当前语言一致。</summary>
     private void UpdateLanguageChecks()
     {
-        if (MenuLangChinese is null || MenuLangEnglish is null)
+        foreach (var item in MenuLanguage.Items)
         {
-            return;
+            if (item is MenuItem { Tag: string language } menuItem)
+            {
+                menuItem.IsChecked = string.Equals(language, L10n.Current, StringComparison.OrdinalIgnoreCase);
+            }
         }
-
-        MenuLangChinese.IsChecked = L10n.Current == L10n.Chinese;
-        MenuLangEnglish.IsChecked = L10n.Current == L10n.English;
     }
 
     /// <summary>切换界面语言，并把选择写入全局设置。</summary>
@@ -958,27 +958,27 @@ public partial class MainWindow : Window
             left ? TxtLeftKey : TxtRightKey,
             left ? TxtLeftKeyPass : TxtRightKeyPass);
 
-        var side = left ? "① 端" : "② 端";
+        var side = L10n.Get(left ? "HeaderSide1" : "HeaderSide2");
         var button = left ? BtnTestLeft : BtnTestRight;
         var status = left ? TxtLeftStatus : TxtRightStatus;
 
         if (endpoint.Type != EndpointType.Sftp)
         {
-            MessageBox.Show(this, $"{side}当前为本地文件夹，无需测试连接", "提示",
+            MessageBox.Show(this, string.Format(L10n.Get("TestLocalNotNeeded"), side), L10n.Get("HintTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(endpoint.Host) || string.IsNullOrWhiteSpace(endpoint.Username))
         {
-            MessageBox.Show(this, $"{side}需要填写主机和用户名", "提示",
+            MessageBox.Show(this, string.Format(L10n.Get("TestNeedHostUser"), side), L10n.Get("HintTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         if (string.IsNullOrEmpty(endpoint.Password) && string.IsNullOrWhiteSpace(endpoint.PrivateKeyPath))
         {
-            MessageBox.Show(this, $"{side}需要填写密码或私钥文件", "提示",
+            MessageBox.Show(this, string.Format(L10n.Get("TestNeedCredential"), side), L10n.Get("HintTitle"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -986,7 +986,7 @@ public partial class MainWindow : Window
         button.IsEnabled = false;
         status.Text = L10n.Get("StatusConnecting");
         status.Foreground = new SolidColorBrush(Color.FromRgb(0x99, 0x99, 0x99));
-        AppendLog($"正在连接{side}：{endpoint.Host}:{endpoint.Port}…");
+        AppendLog(string.Format(L10n.Get("LogConnecting"), side, endpoint.Host, endpoint.Port));
 
         try
         {
@@ -1006,7 +1006,7 @@ public partial class MainWindow : Window
                 _verifiedRight = endpoint;
             }
 
-            AppendLog($"{side}连接成功（主目录：{workingDirectory}）");
+            AppendLog(string.Format(L10n.Get("LogConnected"), side, workingDirectory));
         }
         catch (Exception ex)
         {
@@ -1019,9 +1019,9 @@ public partial class MainWindow : Window
                 _verifiedRight = null;
             }
 
-            AppendLog($"{side}连接失败：{ex.Message}");
-            MessageBox.Show(this, $"{side}连接失败：{ex.Message}", "连接失败",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            AppendLog(string.Format(L10n.Get("ConnectFailedMessage"), side, ex.Message));
+            MessageBox.Show(this, string.Format(L10n.Get("ConnectFailedMessage"), side, ex.Message),
+                L10n.Get("ConnectFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -1034,8 +1034,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "选择配置文件",
-            Filter = "配置文件 (*.json)|*.json|所有文件 (*.*)|*.*"
+            Title = L10n.Get("SelectConfigFileTitle"),
+            Filter = L10n.Get("ConfigFileFilter")
         };
         if (dialog.ShowDialog(this) != true)
         {
@@ -1048,17 +1048,17 @@ public partial class MainWindow : Window
             _current = null;
             _currentName = string.Empty;
             ReloadList(summary.Name);
-            AppendLog($"已添加配置：{summary.Name}");
+            AppendLog(string.Format(L10n.Get("LogAddedConfig"), summary.Name));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "添加失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, L10n.Get("AddFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
     private void BtnLoadFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFolderDialog { Title = "选择存放配置文件的文件夹" };
+        var dialog = new OpenFolderDialog { Title = L10n.Get("SelectConfigFolderTitle") };
         if (dialog.ShowDialog(this) != true)
         {
             return;
@@ -1072,14 +1072,14 @@ public partial class MainWindow : Window
             ReloadList(_store.Settings.LastConfigName);
             foreach (var warning in warnings)
             {
-                AppendLog("警告：" + warning);
+                AppendLog(L10n.Get("LogWarningPrefix") + warning);
             }
 
-            AppendLog($"从文件夹加载了 {added} 个配置：{dialog.FolderName}");
+            AppendLog(string.Format(L10n.Get("LogFolderLoaded"), added, dialog.FolderName));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "加载失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, L10n.Get("LoadFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1087,14 +1087,14 @@ public partial class MainWindow : Window
     {
         // 新建配置先只存在于内存中，点击“保存配置”时再选择存放位置并写入索引。
         ClearForm();
-        var name = UniqueName("新配置");
+        var name = UniqueName(L10n.Get("NewConfigName"));
         _current = SyncConfig.CreateDefault(name);
         _currentName = string.Empty;
         _isNew = true;
         TxtName.Text = name;
         TxtName.Focus();
         TxtName.SelectAll();
-        AppendLog("已新建配置草稿，填写路径后点击“保存配置”选择保存位置");
+        AppendLog(L10n.Get("LogNewDraft"));
     }
 
     private string UniqueName(string baseName)
@@ -1121,11 +1121,12 @@ public partial class MainWindow : Window
         {
             ClearForm();
             LstConfigs.SelectedItem = null;
-            AppendLog("已放弃未保存的新配置");
+            AppendLog(L10n.Get("LogDiscardedDraft"));
             return;
         }
 
-        if (MessageBox.Show(this, $"确定从列表移除配置“{_current.Name}”？\n配置文件本身不会被删除。", "移除配置", MessageBoxButton.YesNo,
+        if (MessageBox.Show(this, string.Format(L10n.Get("RemoveConfirmMessage"), _current.Name, Environment.NewLine),
+                L10n.Get("RemoveConfigTitle"), MessageBoxButton.YesNo,
                 MessageBoxImage.Question) != MessageBoxResult.Yes)
         {
             return;
@@ -1134,7 +1135,7 @@ public partial class MainWindow : Window
         try
         {
             _store.Delete(_current.Name);
-            AppendLog($"已从列表移除：{_current.Name}（配置文件保留在原位置）");
+            AppendLog(string.Format(L10n.Get("LogRemoved"), _current.Name));
             _store.Settings.LastConfigName = null;
             _store.SaveSettings();
             _current = null;
@@ -1143,7 +1144,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "移除失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, L10n.Get("RemoveFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1151,7 +1152,7 @@ public partial class MainWindow : Window
     {
         if (_current is null)
         {
-            AppendLog("请先选择或新建配置");
+            AppendLog(L10n.Get("LogSelectConfigFirst"));
             return;
         }
 
@@ -1202,9 +1203,9 @@ public partial class MainWindow : Window
             }
 
             UpdateConnectionStatus();
-            AppendLog($"打开远程目录失败：{ex.Message}");
-            MessageBox.Show(this, $"无法连接远程服务器：{ex.Message}", "连接失败",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            AppendLog(string.Format(L10n.Get("LogOpenRemoteFailed"), ex.Message));
+            MessageBox.Show(this, string.Format(L10n.Get("RemoteConnectFailedMessage"), ex.Message),
+                L10n.Get("ConnectFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1212,7 +1213,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "选择文件夹",
+            Title = L10n.Get("SelectFolderTitle"),
             InitialDirectory = Directory.Exists(target.Text) ? target.Text : string.Empty
         };
         if (dialog.ShowDialog(this) == true)
@@ -1227,7 +1228,7 @@ public partial class MainWindow : Window
 
     private void BrowseKeyInto(System.Windows.Controls.TextBox target)
     {
-        var dialog = new OpenFileDialog { Title = "选择私钥文件", Filter = "所有文件|*.*" };
+        var dialog = new OpenFileDialog { Title = L10n.Get("SelectKeyFileTitle"), Filter = L10n.Get("AllFilesFilter") };
         if (dialog.ShowDialog(this) == true)
         {
             target.Text = dialog.FileName;
@@ -1267,7 +1268,7 @@ public partial class MainWindow : Window
 
         ResetConnectionState();
         UpdateSftpPanels();
-        AppendLog("已交换 ① 与 ② 的路径、SFTP 参数与过滤规则");
+        AppendLog(L10n.Get("LogSwapped"));
     }
 
     private async void BtnScan_Click(object sender, RoutedEventArgs e) => await StartSyncAsync(false);
@@ -1284,7 +1285,7 @@ public partial class MainWindow : Window
 
         if (_current is null)
         {
-            MessageBox.Show(this, "请先选择配置", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, L10n.Get("SelectConfigFirstHint"), L10n.Get("HintTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -1302,7 +1303,7 @@ public partial class MainWindow : Window
 
         if (!execute)
         {
-            AppendLog("已确认同步计划（未执行同步）");
+            AppendLog(L10n.Get("LogPreviewConfirmed"));
             return;
         }
 
@@ -1317,21 +1318,21 @@ public partial class MainWindow : Window
         BtnSync.IsEnabled = false;
         BtnSave.IsEnabled = false;
         AppendLog(string.Empty);
-        AppendLog($"===== 预览计划：{config.Name} =====");
+        AppendLog(string.Format(L10n.Get("LogPreviewHeader"), config.Name));
 
         try
         {
             var items = await Task.Run(() => SyncEngine.PreviewAsync(config));
             if (items.Count == 0)
             {
-                MessageBox.Show(this, "没有需要同步的文件", "同步计划", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, L10n.Get("PreviewEmpty"), L10n.Get("PreviewTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return false;
             }
 
             var preview = new SyncPreviewDialog(config, items) { Owner = this };
             if (preview.ShowDialog() != true)
             {
-                AppendLog("已取消同步");
+                AppendLog(L10n.Get("LogPreviewCancelled"));
                 return false;
             }
 
@@ -1339,8 +1340,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            AppendLog("预览失败：" + ex.Message);
-            MessageBox.Show(this, ex.Message, "预览失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            AppendLog(string.Format(L10n.Get("LogPreviewFailed"), ex.Message));
+            MessageBox.Show(this, ex.Message, L10n.Get("PreviewFailedTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             return false;
         }
         finally
@@ -1359,7 +1360,7 @@ public partial class MainWindow : Window
         BtnSync.IsEnabled = false;
         BtnSave.IsEnabled = false;
         AppendLog(string.Empty);
-        AppendLog($"===== 开始同步：{config.Name} =====");
+        AppendLog(string.Format(L10n.Get("LogSyncHeader"), config.Name));
 
         var dialog = new SyncProgressDialog { Owner = this };
         var progress = new Progress<SyncProgress>(dialog.UpdateProgress);
@@ -1371,19 +1372,19 @@ public partial class MainWindow : Window
             report = await Task.Run(() => SyncEngine.RunAsync(config, false, AppendLog, progress));
             foreach (var warning in report.Warnings)
             {
-                AppendLog("警告：" + warning);
+                AppendLog(L10n.Get("LogWarningPrefix") + warning);
             }
 
             foreach (var error in report.Errors)
             {
-                AppendLog("错误：" + error);
+                AppendLog(L10n.Get("LogErrorPrefix") + error);
             }
 
             AppendLog(report.Summary);
         }
         catch (Exception ex)
         {
-            AppendLog("同步失败：" + ex.Message);
+            AppendLog(string.Format(L10n.Get("LogSyncFailed"), ex.Message));
         }
         finally
         {
@@ -1397,8 +1398,8 @@ public partial class MainWindow : Window
         if (report is { Aborted: true })
         {
             MessageBox.Show(this,
-                $"存在 {report.ConflictFiles.Count} 个冲突文件，两端内容不同且修改时间相近，已中断本次同步。\n请点击「开始扫描」查看计划，在预览窗口中右键「对比」处理冲突后再同步。",
-                "存在冲突", MessageBoxButton.OK, MessageBoxImage.Warning);
+                string.Format(L10n.Get("SyncAbortedMessage"), report.ConflictFiles.Count, Environment.NewLine),
+                L10n.Get("ConflictTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -1433,7 +1434,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             // 写日志失败不影响主流程，保留未落盘内容等待下次重试
-            TxtLog.AppendText("保存日志失败：" + ex.Message + Environment.NewLine);
+            TxtLog.AppendText(string.Format(L10n.Get("LogLogSaveFailed"), ex.Message) + Environment.NewLine);
             TxtLog.ScrollToEnd();
         }
     }

@@ -135,4 +135,69 @@
     <sys:String x:Key="BtnGo">转到</sys:String>
     <sys:String x:Key="RemoteDirCount">共 {0} 个目录</sys:String>
     <sys:String x:Key="RemoteReadFailed">无法读取目录：</sys:String>
-</ResourceDictionary>
+
+    <sys:String x:Key="EndpointLocalPrefix">本地 </sys:String>
+
+    <sys:String x:Key="NewConfigName">新配置</sys:String>
+    <sys:String x:Key="ConfirmSaveTitle">保存修改</sys:String>
+    <sys:String x:Key="ConfirmSaveMessage">配置“{0}”有未保存的修改，是否保存？</sys:String>
+    <sys:String x:Key="HintTitle">提示</sys:String>
+    <sys:String x:Key="CannotSaveTitle">无法保存</sys:String>
+    <sys:String x:Key="SaveFailedTitle">保存失败</sys:String>
+    <sys:String x:Key="SelectConfigSaveLocation">选择配置文件的保存位置</sys:String>
+    <sys:String x:Key="SelectConfigFileTitle">选择配置文件</sys:String>
+    <sys:String x:Key="ConfigFileFilter">配置文件 (*.json)|*.json|所有文件 (*.*)|*.*</sys:String>
+    <sys:String x:Key="SelectConfigFolderTitle">选择存放配置文件的文件夹</sys:String>
+    <sys:String x:Key="SelectFolderTitle">选择文件夹</sys:String>
+    <sys:String x:Key="SelectKeyFileTitle">选择私钥文件</sys:String>
+    <sys:String x:Key="AllFilesFilter">所有文件|*.*</sys:String>
+    <sys:String x:Key="AddFailedTitle">添加失败</sys:String>
+    <sys:String x:Key="LoadFailedTitle">加载失败</sys:String>
+    <sys:String x:Key="RemoveFailedTitle">移除失败</sys:String>
+    <sys:String x:Key="DuplicateConfigTitle">复制配置</sys:String>
+    <sys:String x:Key="RemoveConfigTitle">移除配置</sys:String>
+    <sys:String x:Key="RemoveConfirmMessage">确定从列表移除配置“{0}”？{1}配置文件本身不会被删除。</sys:String>
+    <sys:String x:Key="PropertiesTitle">配置属性</sys:String>
+    <sys:String x:Key="PropName">配置名</sys:String>
+    <sys:String x:Key="PropPath">存储路径</sys:String>
+    <sys:String x:Key="PropCreated">创建时间</sys:String>
+    <sys:String x:Key="PropModified">修改时间</sys:String>
+    <sys:String x:Key="AboutVersion">版本：{0}</sys:String>
+    <sys:String x:Key="AboutDataDir">数据目录：{0}</sys:String>
+    <sys:String x:Key="AboutLogDir">日志目录：{0}</sys:String>
+    <sys:String x:Key="ConnectFailedTitle">连接失败</sys:String>
+    <sys:String x:Key="ConnectFailedMessage">{0}连接失败：{1}</sys:String>
+    <sys:String x:Key="TestLocalNotNeeded">{0}当前为本地文件夹，无需测试连接</sys:String>
+    <sys:String x:Key="TestNeedHostUser">{0}需要填写主机和用户名</sys:String>
+    <sys:String x:Key="TestNeedCredential">{0}需要填写密码或私钥文件</sys:String>
+    <sys:String x:Key="RemoteConnectFailedMessage">无法连接远程服务器：{0}</sys:String>
+    <sys:String x:Key="ValidationNameEmpty">配置名称不能为空</sys:String>
+    <sys:String x:Key="ValidationLeftRootEmpty">请填写 ① 端本地路径</sys:String>
+    <sys:String x:Key="ValidationRightRootEmpty">请填写 ② 端本地路径</sys:String>
+    <sys:String x:Key="ValidationLeftSftpIncomplete">① 端 SFTP 需要主机和用户名</sys:String>
+    <sys:String x:Key="ValidationRightSftpIncomplete">② 端 SFTP 需要主机和用户名</sys:String>
+    <sys:String x:Key="SelectConfigFirstHint">请先选择配置</sys:String>
+    <sys:String x:Key="LogWarningPrefix">警告：</sys:String>
+    <sys:String x:Key="LogErrorPrefix">错误：</sys:String>
+    <sys:String x:Key="LogSaved">已保存：{0}</sys:String>
+    <sys:String x:Key="LogSelectConfigFirst">请先选择或新建配置</sys:String>
+    <sys:String x:Key="LogDuplicated">已复制：{0} → {1}</sys:String>
+    <sys:String x:Key="LogAddedConfig">已添加配置：{0}</sys:String>
+    <sys:String x:Key="LogFolderLoaded">从文件夹加载了 {0} 个配置：{1}</sys:String>
+    <sys:String x:Key="LogNewDraft">已新建配置草稿，填写路径后点击“保存配置”选择保存位置</sys:String>
+    <sys:String x:Key="LogDiscardedDraft">已放弃未保存的新配置</sys:String>
+    <sys:String x:Key="LogRemoved">已从列表移除：{0}（配置文件保留在原位置）</sys:String>
+    <sys:String x:Key="LogConnecting">正在连接{0}：{1}:{2}…</sys:String>
+    <sys:String x:Key="LogConnected">{0}连接成功（主目录：{1}）</sys:String>
+    <sys:String x:Key="LogOpenRemoteFailed">打开远程目录失败：{0}</sys:String>
+    <sys:String x:Key="LogSwapped">已交换 ① 与 ② 的路径、SFTP 参数与过滤规则</sys:String>
+    <sys:String x:Key="LogPreviewHeader">===== 预览计划：{0} =====</sys:String>
+    <sys:String x:Key="LogPreviewConfirmed">已确认同步计划（未执行同步）</sys:String>
+    <sys:String x:Key="LogPreviewCancelled">已取消同步</sys:String>
+    <sys:String x:Key="LogPreviewFailed">预览失败：{0}</sys:String>
+    <sys:String x:Key="LogSyncHeader">===== 开始同步：{0} =====</sys:String>
+    <sys:String x:Key="LogSyncFailed">同步失败：{0}</sys:String>
+    <sys:String x:Key="LogLogSaveFailed">保存日志失败：{0}</sys:String>
+    <sys:String x:Key="PreviewFailedTitle">预览失败</sys:String>
+    <sys:String x:Key="SyncAbortedMessage">存在 {0} 个冲突文件，两端内容不同且修改时间相近，已中断本次同步。{1}请点击「开始扫描」查看计划，在预览窗口中右键「对比」处理冲突后再同步。</sys:String>
+</ResourceDictionary>

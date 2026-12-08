@@ -1,0 +1,203 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:String x:Key="AppTitle">FileSync Dateisynchronisierung</sys:String>
+
+    <sys:String x:Key="MnuFile">Datei(_F)</sys:String>
+    <sys:String x:Key="MnuActions">Aktionen(_A)</sys:String>
+    <sys:String x:Key="MnuOptions">Optionen(_O)</sys:String>
+    <sys:String x:Key="MnuHelp">Hilfe(_H)</sys:String>
+    <sys:String x:Key="MnuNewConfig">Neue Konfigurationsdatei</sys:String>
+    <sys:String x:Key="MnuLoadConfig">Konfigurationsdatei laden…</sys:String>
+    <sys:String x:Key="MnuLoadFolder">Aus Ordner laden…</sys:String>
+    <sys:String x:Key="MnuSaveConfig">Konfigurationsdatei speichern</sys:String>
+    <sys:String x:Key="MnuExit">Beenden</sys:String>
+    <sys:String x:Key="ActionScan">Scannen</sys:String>
+    <sys:String x:Key="ActionSyncNow">Jetzt synchronisieren</sys:String>
+    <sys:String x:Key="MnuBrowseLeft">Pfad ① durchsuchen</sys:String>
+    <sys:String x:Key="MnuBrowseRight">Pfad ② durchsuchen</sys:String>
+    <sys:String x:Key="MnuDirection">Synchronisierungsrichtung</sys:String>
+    <sys:String x:Key="DirTwoWay">Beidseitig (nach Änderungszeit)</sys:String>
+    <sys:String x:Key="DirLeftToRight">Spiegeln ① → ②</sys:String>
+    <sys:String x:Key="DirRightToLeft">Spiegeln ② → ①</sys:String>
+    <sys:String x:Key="MnuLanguage">Sprache</sys:String>
+    <sys:String x:Key="MnuTheme">Design</sys:String>
+    <sys:String x:Key="MnuOpenDataDir">Datenordner öffnen</sys:String>
+    <sys:String x:Key="MnuOpenLogDir">Protokollordner öffnen</sys:String>
+    <sys:String x:Key="MnuAbout">Über FileSync</sys:String>
+
+    <sys:String x:Key="CtxSync">Synchronisieren</sys:String>
+    <sys:String x:Key="CtxSyncDryRun">Synchronisieren (Testlauf)</sys:String>
+    <sys:String x:Key="CtxSave">Speichern</sys:String>
+    <sys:String x:Key="CtxDuplicate">Duplizieren</sys:String>
+    <sys:String x:Key="CtxOpenLeft">Pfad ① öffnen</sys:String>
+    <sys:String x:Key="CtxOpenRight">Pfad ② öffnen</sys:String>
+    <sys:String x:Key="CtxProperties">Eigenschaften</sys:String>
+
+    <sys:String x:Key="BtnAddFile">Konfigurationsdatei hinzufügen…</sys:String>
+    <sys:String x:Key="BtnLoadFolder">Aus Ordner laden…</sys:String>
+    <sys:String x:Key="BtnNewConfig">Neue Konfiguration</sys:String>
+    <sys:String x:Key="BtnRemoveConfig">Konfiguration entfernen</sys:String>
+    <sys:String x:Key="LblConfigName">Konfigurationsname</sys:String>
+    <sys:String x:Key="BtnSaveConfig">Konfiguration speichern</sys:String>
+
+    <sys:String x:Key="HeaderSide1">Seite ①</sys:String>
+    <sys:String x:Key="HeaderSide2">Seite ②</sys:String>
+    <sys:String x:Key="LblType">Typ</sys:String>
+    <sys:String x:Key="TypeLocal">Lokaler Ordner</sys:String>
+    <sys:String x:Key="TypeSftp">SFTP-Remote</sys:String>
+    <sys:String x:Key="LblRootPath">Stammpfad</sys:String>
+    <sys:String x:Key="BtnBrowse">Durchsuchen…</sys:String>
+    <sys:String x:Key="LblHost">Host</sys:String>
+    <sys:String x:Key="LblPort">Port</sys:String>
+    <sys:String x:Key="LblUser">Benutzername</sys:String>
+    <sys:String x:Key="StatusDisconnected">Nicht verbunden</sys:String>
+    <sys:String x:Key="StatusConnecting">Verbinden…</sys:String>
+    <sys:String x:Key="StatusConnected">Verbunden</sys:String>
+    <sys:String x:Key="LblPassword">Passwort</sys:String>
+    <sys:String x:Key="BtnTestConnection">Testen</sys:String>
+    <sys:String x:Key="LblPrivateKey">Privater Schlüssel</sys:String>
+    <sys:String x:Key="LblKeyPassphrase">Schlüssel-Passphrase</sys:String>
+    <sys:String x:Key="SftpDetailExpand">▾ Passwort und Schlüssel anzeigen</sys:String>
+    <sys:String x:Key="SftpDetailCollapse">▴ Passwort und Schlüssel ausblenden</sys:String>
+
+    <sys:String x:Key="HeaderSyncSettings">Synchronisierungseinstellungen</sys:String>
+    <sys:String x:Key="LblDirection">Richtung</sys:String>
+    <sys:String x:Key="BtnSwap">⇅ ① und ② tauschen</sys:String>
+    <sys:String x:Key="TipSwap">Pfade, SFTP-Einstellungen und Filterregeln von ① und ② tauschen</sys:String>
+    <sys:String x:Key="ChkDeleteExtraneous">Beim Spiegeln überzählige Dateien und Ordner im Ziel löschen</sys:String>
+
+    <sys:String x:Key="HeaderRun">Ausführen</sys:String>
+    <sys:String x:Key="LblFunction">Aktion</sys:String>
+    <sys:String x:Key="TipScan">Beide Seiten scannen und den Plan anzeigen; Bestätigen schließt nur das Fenster und synchronisiert nicht</sys:String>
+    <sys:String x:Key="TipSyncNow">Zuerst den Plan anzeigen, nach Bestätigung synchronisieren</sys:String>
+
+    <sys:String x:Key="FilterToggleExpand">▸ Dateifilter</sys:String>
+    <sys:String x:Key="FilterToggleCollapse">▾ Dateifilter</sys:String>
+    <sys:String x:Key="TipFilterToggle">Filterregeln ein- oder ausblenden</sys:String>
+    <sys:String x:Key="HeaderFilter">Dateifilter (treffende Dateien und Ordner werden übersprungen; die Regeln von ① und ② werden zusammengeführt)</sys:String>
+    <sys:String x:Key="LblExcludes1">Filter für ①</sys:String>
+    <sys:String x:Key="LblExcludes2">Filter für ②</sys:String>
+    <sys:String x:Key="BtnFilterSettings">Filtereinstellungen…</sys:String>
+    <sys:String x:Key="HeaderLog">Protokoll</sys:String>
+
+    <sys:String x:Key="ConfigDirNew">Neues Verzeichnis: </sys:String>
+    <sys:String x:Key="ConfigDirIndex">Indexdatei: </sys:String>
+
+    <sys:String x:Key="PreviewTitle">Synchronisierungsplan</sys:String>
+    <sys:String x:Key="LblDirectionColumn">Richtung</sys:String>
+    <sys:String x:Key="CtxCompare">Vergleichen</sys:String>
+    <sys:String x:Key="BtnConfirm">Bestätigen</sys:String>
+    <sys:String x:Key="BtnCancel">Abbrechen</sys:String>
+    <sys:String x:Key="BtnOk">OK</sys:String>
+    <sys:String x:Key="BtnClose">Schließen</sys:String>
+    <sys:String x:Key="PreviewEmpty">Nichts zu synchronisieren</sys:String>
+    <sys:String x:Key="PreviewSummaryCopies">{0} Dateien kopieren, {1} löschen</sys:String>
+    <sys:String x:Key="PreviewSummaryConflicts">{0} Dateien kopieren, {1} löschen, {2} Konflikte (zuerst per Rechtsklick „Vergleichen“ bearbeiten)</sys:String>
+    <sys:String x:Key="PreviewRefreshFailed">Plan konnte nicht aktualisiert werden: </sys:String>
+    <sys:String x:Key="ArrowConflict">Konflikt</sys:String>
+    <sys:String x:Key="ConflictTitle">Konflikte vorhanden</sys:String>
+    <sys:String x:Key="ConflictMessage">{0} Konfliktdateien: Beide Seiten unterscheiden sich bei ähnlicher Änderungszeit, daher ist die Richtung unklar.{1}Wählen Sie vor dem Bestätigen in der Liste per Rechtsklick „Vergleichen“, um die Konflikte zu bearbeiten.</sys:String>
+    <sys:String x:Key="PathNotFound">Pfad nicht gefunden</sys:String>
+    <sys:String x:Key="OpenPathTitle">Pfad öffnen</sys:String>
+
+    <sys:String x:Key="ProgressTitle">Synchronisierungsfortschritt</sys:String>
+    <sys:String x:Key="ProgressPreparing">Synchronisierung wird vorbereitet…</sys:String>
+    <sys:String x:Key="ProgressCounting">Dateien werden gezählt…</sys:String>
+    <sys:String x:Key="ProgressCount">Verbleibend {0} / gesamt {1}</sys:String>
+
+    <sys:String x:Key="DiffTitle">Dateien vergleichen</sys:String>
+    <sys:String x:Key="BtnSaveSide">Speichern</sys:String>
+    <sys:String x:Key="TipSaveLeft">Änderungen in die Datei auf Seite ① zurückschreiben</sys:String>
+    <sys:String x:Key="TipSaveRight">Änderungen in die Datei auf Seite ② zurückschreiben</sys:String>
+    <sys:String x:Key="DiffReading">Dateien werden gelesen…</sys:String>
+    <sys:String x:Key="DiffLineCount">{0} Zeilen</sys:String>
+    <sys:String x:Key="DiffCannotCompare">Die beiden Seiten können nicht verglichen werden; den Grund finden Sie in der jeweiligen Überschrift</sys:String>
+    <sys:String x:Key="DiffNeitherLoaded">Keine der beiden Seiten konnte geladen werden</sys:String>
+    <sys:String x:Key="DiffIdentical">Beide Seiten sind identisch</sys:String>
+    <sys:String x:Key="DiffChangedLines">{0} Zeilen unterscheiden sich</sys:String>
+    <sys:String x:Key="SideMissing">Datei auf dieser Seite nicht vorhanden</sys:String>
+    <sys:String x:Key="SideTooLarge">Datei überschreitet 4 MB und kann nicht geladen werden</sys:String>
+    <sys:String x:Key="SideNotText">Keine Textdatei und kann nicht geladen werden</sys:String>
+    <sys:String x:Key="SideUnknownEncoding">Unbekannte Textkodierung und kann nicht geladen werden</sys:String>
+    <sys:String x:Key="SideReadFailed">Lesen fehlgeschlagen: </sys:String>
+    <sys:String x:Key="SaveTitle">Speichern</sys:String>
+    <sys:String x:Key="SaveFailed">Speichern fehlgeschlagen: </sys:String>
+    <sys:String x:Key="SavedAt">Gespeichert {0}</sys:String>
+
+    <sys:String x:Key="FilterTitle">Filterregeln</sys:String>
+    <sys:String x:Key="FilterHelp">Eine Regel pro Zeile. Platzhalter * und ? werden unterstützt, ** steht für beliebige Tiefe; ein abschließendes / bedeutet einen Ordner; das Präfix regex: bedeutet einen regulären Ausdruck. Treffende Dateien und Ordner werden beim Synchronisieren übersprungen.</sys:String>
+    <sys:String x:Key="BtnAdd">Hinzufügen</sys:String>
+    <sys:String x:Key="BtnRemoveSelected">Auswahl löschen</sys:String>
+
+    <sys:String x:Key="RemoteBrowseTitle">Remote-Ordner auswählen</sys:String>
+    <sys:String x:Key="LblCurrentPath">Aktueller Pfad</sys:String>
+    <sys:String x:Key="BtnGo">Gehe zu</sys:String>
+    <sys:String x:Key="RemoteDirCount">{0} Verzeichnisse</sys:String>
+    <sys:String x:Key="RemoteReadFailed">Verzeichnis konnte nicht gelesen werden: </sys:String>
+
+    <sys:String x:Key="EndpointLocalPrefix">Lokal </sys:String>
+
+    <sys:String x:Key="NewConfigName">Neue Konfiguration</sys:String>
+    <sys:String x:Key="ConfirmSaveTitle">Änderungen speichern</sys:String>
+    <sys:String x:Key="ConfirmSaveMessage">Die Konfiguration „{0}“ hat ungespeicherte Änderungen. Möchten Sie sie speichern?</sys:String>
+    <sys:String x:Key="HintTitle">Hinweis</sys:String>
+    <sys:String x:Key="CannotSaveTitle">Speichern nicht möglich</sys:String>
+    <sys:String x:Key="SaveFailedTitle">Speichern fehlgeschlagen</sys:String>
+    <sys:String x:Key="SelectConfigSaveLocation">Speicherort der Konfigurationsdatei wählen</sys:String>
+    <sys:String x:Key="SelectConfigFileTitle">Konfigurationsdatei auswählen</sys:String>
+    <sys:String x:Key="ConfigFileFilter">Konfigurationsdateien (*.json)|*.json|Alle Dateien (*.*)|*.*</sys:String>
+    <sys:String x:Key="SelectConfigFolderTitle">Ordner mit Konfigurationsdateien wählen</sys:String>
+    <sys:String x:Key="SelectFolderTitle">Ordner auswählen</sys:String>
+    <sys:String x:Key="SelectKeyFileTitle">Datei mit privatem Schlüssel auswählen</sys:String>
+    <sys:String x:Key="AllFilesFilter">Alle Dateien|*.*</sys:String>
+    <sys:String x:Key="AddFailedTitle">Hinzufügen fehlgeschlagen</sys:String>
+    <sys:String x:Key="LoadFailedTitle">Laden fehlgeschlagen</sys:String>
+    <sys:String x:Key="RemoveFailedTitle">Entfernen fehlgeschlagen</sys:String>
+    <sys:String x:Key="DuplicateConfigTitle">Konfiguration duplizieren</sys:String>
+    <sys:String x:Key="RemoveConfigTitle">Konfiguration entfernen</sys:String>
+    <sys:String x:Key="RemoveConfirmMessage">Konfiguration „{0}“ aus der Liste entfernen?{1}Die Konfigurationsdatei selbst wird nicht gelöscht.</sys:String>
+    <sys:String x:Key="PropertiesTitle">Konfigurationseigenschaften</sys:String>
+    <sys:String x:Key="PropName">Konfigurationsname</sys:String>
+    <sys:String x:Key="PropPath">Speicherpfad</sys:String>
+    <sys:String x:Key="PropCreated">Erstellt</sys:String>
+    <sys:String x:Key="PropModified">Geändert</sys:String>
+    <sys:String x:Key="AboutVersion">Version: {0}</sys:String>
+    <sys:String x:Key="AboutDataDir">Datenordner: {0}</sys:String>
+    <sys:String x:Key="AboutLogDir">Protokollordner: {0}</sys:String>
+    <sys:String x:Key="ConnectFailedTitle">Verbindung fehlgeschlagen</sys:String>
+    <sys:String x:Key="ConnectFailedMessage">{0} konnte keine Verbindung herstellen: {1}</sys:String>
+    <sys:String x:Key="TestLocalNotNeeded">{0} ist ein lokaler Ordner; kein Verbindungstest nötig</sys:String>
+    <sys:String x:Key="TestNeedHostUser">{0} erfordert Host und Benutzername</sys:String>
+    <sys:String x:Key="TestNeedCredential">{0} erfordert ein Passwort oder eine Schlüsseldatei</sys:String>
+    <sys:String x:Key="RemoteConnectFailedMessage">Verbindung zum Remoteserver nicht möglich: {0}</sys:String>
+    <sys:String x:Key="ValidationNameEmpty">Der Konfigurationsname darf nicht leer sein</sys:String>
+    <sys:String x:Key="ValidationLeftRootEmpty">Geben Sie den lokalen Pfad für Seite ① ein</sys:String>
+    <sys:String x:Key="ValidationRightRootEmpty">Geben Sie den lokalen Pfad für Seite ② ein</sys:String>
+    <sys:String x:Key="ValidationLeftSftpIncomplete">SFTP auf Seite ① erfordert Host und Benutzername</sys:String>
+    <sys:String x:Key="ValidationRightSftpIncomplete">SFTP auf Seite ② erfordert Host und Benutzername</sys:String>
+    <sys:String x:Key="SelectConfigFirstHint">Wählen Sie zuerst eine Konfiguration aus</sys:String>
+    <sys:String x:Key="LogWarningPrefix">Warnung: </sys:String>
+    <sys:String x:Key="LogErrorPrefix">Fehler: </sys:String>
+    <sys:String x:Key="LogSaved">Gespeichert: {0}</sys:String>
+    <sys:String x:Key="LogSelectConfigFirst">Wählen Sie zuerst eine Konfiguration aus oder erstellen Sie eine</sys:String>
+    <sys:String x:Key="LogDuplicated">Dupliziert: {0} → {1}</sys:String>
+    <sys:String x:Key="LogAddedConfig">Konfiguration hinzugefügt: {0}</sys:String>
+    <sys:String x:Key="LogFolderLoaded">{0} Konfigurationen aus dem Ordner geladen: {1}</sys:String>
+    <sys:String x:Key="LogNewDraft">Neuer Entwurf erstellt; tragen Sie die Pfade ein und klicken Sie auf „Konfiguration speichern“, um einen Speicherort zu wählen</sys:String>
+    <sys:String x:Key="LogDiscardedDraft">Ungespeicherte neue Konfiguration verworfen</sys:String>
+    <sys:String x:Key="LogRemoved">Aus der Liste entfernt: {0} (die Konfigurationsdatei bleibt am ursprünglichen Ort)</sys:String>
+    <sys:String x:Key="LogConnecting">Verbinde {0}: {1}:{2}…</sys:String>
+    <sys:String x:Key="LogConnected">{0} verbunden (Home: {1})</sys:String>
+    <sys:String x:Key="LogOpenRemoteFailed">Remote-Verzeichnis konnte nicht geöffnet werden: {0}</sys:String>
+    <sys:String x:Key="LogSwapped">Pfade, SFTP-Einstellungen und Filterregeln von ① und ② getauscht</sys:String>
+    <sys:String x:Key="LogPreviewHeader">===== Planvorschau: {0} =====</sys:String>
+    <sys:String x:Key="LogPreviewConfirmed">Synchronisierungsplan bestätigt (keine Synchronisierung ausgeführt)</sys:String>
+    <sys:String x:Key="LogPreviewCancelled">Synchronisierung abgebrochen</sys:String>
+    <sys:String x:Key="LogPreviewFailed">Vorschau fehlgeschlagen: {0}</sys:String>
+    <sys:String x:Key="LogSyncHeader">===== Synchronisierung gestartet: {0} =====</sys:String>
+    <sys:String x:Key="LogSyncFailed">Synchronisierung fehlgeschlagen: {0}</sys:String>
+    <sys:String x:Key="LogLogSaveFailed">Protokoll konnte nicht gespeichert werden: {0}</sys:String>
+    <sys:String x:Key="PreviewFailedTitle">Vorschau fehlgeschlagen</sys:String>
+    <sys:String x:Key="SyncAbortedMessage">{0} Konfliktdateien gefunden; beide Seiten unterscheiden sich bei ähnlicher Änderungszeit, daher wurde diese Synchronisierung abgebrochen.{1}Klicken Sie auf „Scannen“, um den Plan anzuzeigen, wählen Sie im Vorschaufenster per Rechtsklick „Vergleichen“, um die Konflikte zu bearbeiten, und synchronisieren Sie dann erneut.</sys:String>
+</ResourceDictionary>

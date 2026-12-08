@@ -18,7 +18,7 @@ public sealed class AppSettings
     /// <summary>上次关闭时的窗口高度，0 表示尚未记录。</summary>
     public double WindowHeight { get; set; }
 
-    /// <summary>界面语言：zh-CN 或 en-US。</summary>
+    /// <summary>界面语言：zh-CN、en-US、ja-JP、ko-KR 或 de-DE。</summary>
     public string Language { get; set; } = "zh-CN";
 
     /// <summary>配置列表的宽度，0 表示尚未记录。</summary>

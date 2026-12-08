@@ -135,4 +135,69 @@
     <sys:String x:Key="BtnGo">Go</sys:String>
     <sys:String x:Key="RemoteDirCount">{0} directories</sys:String>
     <sys:String x:Key="RemoteReadFailed">Failed to read the directory: </sys:String>
-</ResourceDictionary>
+
+    <sys:String x:Key="EndpointLocalPrefix">Local </sys:String>
+
+    <sys:String x:Key="NewConfigName">New config</sys:String>
+    <sys:String x:Key="ConfirmSaveTitle">Save changes</sys:String>
+    <sys:String x:Key="ConfirmSaveMessage">Config "{0}" has unsaved changes. Do you want to save them?</sys:String>
+    <sys:String x:Key="HintTitle">Notice</sys:String>
+    <sys:String x:Key="CannotSaveTitle">Cannot save</sys:String>
+    <sys:String x:Key="SaveFailedTitle">Save failed</sys:String>
+    <sys:String x:Key="SelectConfigSaveLocation">Choose where to save the config file</sys:String>
+    <sys:String x:Key="SelectConfigFileTitle">Select config file</sys:String>
+    <sys:String x:Key="ConfigFileFilter">Config files (*.json)|*.json|All files (*.*)|*.*</sys:String>
+    <sys:String x:Key="SelectConfigFolderTitle">Choose the folder that contains config files</sys:String>
+    <sys:String x:Key="SelectFolderTitle">Select folder</sys:String>
+    <sys:String x:Key="SelectKeyFileTitle">Select private key file</sys:String>
+    <sys:String x:Key="AllFilesFilter">All files|*.*</sys:String>
+    <sys:String x:Key="AddFailedTitle">Add failed</sys:String>
+    <sys:String x:Key="LoadFailedTitle">Load failed</sys:String>
+    <sys:String x:Key="RemoveFailedTitle">Remove failed</sys:String>
+    <sys:String x:Key="DuplicateConfigTitle">Duplicate config</sys:String>
+    <sys:String x:Key="RemoveConfigTitle">Remove config</sys:String>
+    <sys:String x:Key="RemoveConfirmMessage">Remove config "{0}" from the list?{1}The config file itself is not deleted.</sys:String>
+    <sys:String x:Key="PropertiesTitle">Config properties</sys:String>
+    <sys:String x:Key="PropName">Config name</sys:String>
+    <sys:String x:Key="PropPath">Storage path</sys:String>
+    <sys:String x:Key="PropCreated">Created</sys:String>
+    <sys:String x:Key="PropModified">Modified</sys:String>
+    <sys:String x:Key="AboutVersion">Version: {0}</sys:String>
+    <sys:String x:Key="AboutDataDir">Data folder: {0}</sys:String>
+    <sys:String x:Key="AboutLogDir">Log folder: {0}</sys:String>
+    <sys:String x:Key="ConnectFailedTitle">Connection failed</sys:String>
+    <sys:String x:Key="ConnectFailedMessage">{0} failed to connect: {1}</sys:String>
+    <sys:String x:Key="TestLocalNotNeeded">{0} is a local folder; no connection test needed</sys:String>
+    <sys:String x:Key="TestNeedHostUser">{0} requires a host and username</sys:String>
+    <sys:String x:Key="TestNeedCredential">{0} requires a password or private key file</sys:String>
+    <sys:String x:Key="RemoteConnectFailedMessage">Cannot connect to the remote server: {0}</sys:String>
+    <sys:String x:Key="ValidationNameEmpty">Config name cannot be empty</sys:String>
+    <sys:String x:Key="ValidationLeftRootEmpty">Enter the local path for side ①</sys:String>
+    <sys:String x:Key="ValidationRightRootEmpty">Enter the local path for side ②</sys:String>
+    <sys:String x:Key="ValidationLeftSftpIncomplete">SFTP on side ① requires a host and username</sys:String>
+    <sys:String x:Key="ValidationRightSftpIncomplete">SFTP on side ② requires a host and username</sys:String>
+    <sys:String x:Key="SelectConfigFirstHint">Select a config first</sys:String>
+    <sys:String x:Key="LogWarningPrefix">Warning: </sys:String>
+    <sys:String x:Key="LogErrorPrefix">Error: </sys:String>
+    <sys:String x:Key="LogSaved">Saved: {0}</sys:String>
+    <sys:String x:Key="LogSelectConfigFirst">Select or create a config first</sys:String>
+    <sys:String x:Key="LogDuplicated">Duplicated: {0} → {1}</sys:String>
+    <sys:String x:Key="LogAddedConfig">Config added: {0}</sys:String>
+    <sys:String x:Key="LogFolderLoaded">Loaded {0} configs from the folder: {1}</sys:String>
+    <sys:String x:Key="LogNewDraft">New draft created; fill in the paths and click "Save config" to choose a location</sys:String>
+    <sys:String x:Key="LogDiscardedDraft">Discarded the unsaved new config</sys:String>
+    <sys:String x:Key="LogRemoved">Removed from the list: {0} (the config file stays where it is)</sys:String>
+    <sys:String x:Key="LogConnecting">Connecting {0}: {1}:{2}…</sys:String>
+    <sys:String x:Key="LogConnected">{0} connected (home: {1})</sys:String>
+    <sys:String x:Key="LogOpenRemoteFailed">Failed to open the remote directory: {0}</sys:String>
+    <sys:String x:Key="LogSwapped">Swapped paths, SFTP settings and filter rules of ① and ②</sys:String>
+    <sys:String x:Key="LogPreviewHeader">===== Preview plan: {0} =====</sys:String>
+    <sys:String x:Key="LogPreviewConfirmed">Sync plan confirmed (no sync performed)</sys:String>
+    <sys:String x:Key="LogPreviewCancelled">Sync cancelled</sys:String>
+    <sys:String x:Key="LogPreviewFailed">Preview failed: {0}</sys:String>
+    <sys:String x:Key="LogSyncHeader">===== Sync started: {0} =====</sys:String>
+    <sys:String x:Key="LogSyncFailed">Sync failed: {0}</sys:String>
+    <sys:String x:Key="LogLogSaveFailed">Failed to save the log: {0}</sys:String>
+    <sys:String x:Key="PreviewFailedTitle">Preview failed</sys:String>
+    <sys:String x:Key="SyncAbortedMessage">{0} conflict files were found; both sides differ with close modified times, so this sync was aborted.{1}Click "Scan" to view the plan, right-click "Compare" in the preview window to resolve conflicts, and then sync again.</sys:String>
+</ResourceDictionary>
