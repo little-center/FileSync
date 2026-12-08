@@ -1,0 +1,138 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:String x:Key="AppTitle">FileSync 文件同步</sys:String>
+
+    <sys:String x:Key="MnuFile">文件(_F)</sys:String>
+    <sys:String x:Key="MnuActions">操作(_A)</sys:String>
+    <sys:String x:Key="MnuOptions">选项(_O)</sys:String>
+    <sys:String x:Key="MnuHelp">帮助(_H)</sys:String>
+    <sys:String x:Key="MnuNewConfig">新建配置文件</sys:String>
+    <sys:String x:Key="MnuLoadConfig">加载配置文件…</sys:String>
+    <sys:String x:Key="MnuLoadFolder">从文件夹加载…</sys:String>
+    <sys:String x:Key="MnuSaveConfig">保存配置文件</sys:String>
+    <sys:String x:Key="MnuExit">退出</sys:String>
+    <sys:String x:Key="ActionScan">开始扫描</sys:String>
+    <sys:String x:Key="ActionSyncNow">立即同步</sys:String>
+    <sys:String x:Key="MnuBrowseLeft">浏览①路径</sys:String>
+    <sys:String x:Key="MnuBrowseRight">浏览②路径</sys:String>
+    <sys:String x:Key="MnuDirection">选择同步方式</sys:String>
+    <sys:String x:Key="DirTwoWay">双向同步（按修改时间）</sys:String>
+    <sys:String x:Key="DirLeftToRight">① → ② 镜像</sys:String>
+    <sys:String x:Key="DirRightToLeft">② → ① 镜像</sys:String>
+    <sys:String x:Key="MnuLanguage">切换语言</sys:String>
+    <sys:String x:Key="MnuTheme">切换主题</sys:String>
+    <sys:String x:Key="MnuOpenDataDir">打开数据目录</sys:String>
+    <sys:String x:Key="MnuOpenLogDir">打开日志目录</sys:String>
+    <sys:String x:Key="MnuAbout">关于 FileSync</sys:String>
+
+    <sys:String x:Key="CtxSync">同步</sys:String>
+    <sys:String x:Key="CtxSyncDryRun">同步（试行）</sys:String>
+    <sys:String x:Key="CtxSave">保存</sys:String>
+    <sys:String x:Key="CtxDuplicate">复制</sys:String>
+    <sys:String x:Key="CtxOpenLeft">打开①路径</sys:String>
+    <sys:String x:Key="CtxOpenRight">打开②路径</sys:String>
+    <sys:String x:Key="CtxProperties">属性</sys:String>
+
+    <sys:String x:Key="BtnAddFile">添加配置文件…</sys:String>
+    <sys:String x:Key="BtnLoadFolder">从文件夹加载…</sys:String>
+    <sys:String x:Key="BtnNewConfig">新建配置</sys:String>
+    <sys:String x:Key="BtnRemoveConfig">移除配置</sys:String>
+    <sys:String x:Key="LblConfigName">配置名称</sys:String>
+    <sys:String x:Key="BtnSaveConfig">保存配置</sys:String>
+
+    <sys:String x:Key="HeaderSide1">① 端</sys:String>
+    <sys:String x:Key="HeaderSide2">② 端</sys:String>
+    <sys:String x:Key="LblType">类型</sys:String>
+    <sys:String x:Key="TypeLocal">本地文件夹</sys:String>
+    <sys:String x:Key="TypeSftp">SFTP 远程</sys:String>
+    <sys:String x:Key="LblRootPath">根路径</sys:String>
+    <sys:String x:Key="BtnBrowse">浏览…</sys:String>
+    <sys:String x:Key="LblHost">主机</sys:String>
+    <sys:String x:Key="LblPort">端口</sys:String>
+    <sys:String x:Key="LblUser">用户名</sys:String>
+    <sys:String x:Key="StatusDisconnected">未连接</sys:String>
+    <sys:String x:Key="StatusConnecting">连接中…</sys:String>
+    <sys:String x:Key="StatusConnected">已连接</sys:String>
+    <sys:String x:Key="LblPassword">密码</sys:String>
+    <sys:String x:Key="BtnTestConnection">测试连接</sys:String>
+    <sys:String x:Key="LblPrivateKey">私钥文件</sys:String>
+    <sys:String x:Key="LblKeyPassphrase">私钥密码</sys:String>
+    <sys:String x:Key="SftpDetailExpand">▾ 展开密码与私钥</sys:String>
+    <sys:String x:Key="SftpDetailCollapse">▴ 收起密码与私钥</sys:String>
+
+    <sys:String x:Key="HeaderSyncSettings">同步设置</sys:String>
+    <sys:String x:Key="LblDirection">同步方向</sys:String>
+    <sys:String x:Key="BtnSwap">⇅ 交换 ① 与 ②</sys:String>
+    <sys:String x:Key="TipSwap">交换 ① 与 ② 的路径、SFTP 参数与过滤规则</sys:String>
+    <sys:String x:Key="ChkDeleteExtraneous">镜像时删除目标端多余的文件和目录</sys:String>
+
+    <sys:String x:Key="HeaderRun">执行</sys:String>
+    <sys:String x:Key="LblFunction">功能</sys:String>
+    <sys:String x:Key="TipScan">扫描两端并显示同步计划，确认后只关闭窗口，不执行同步</sys:String>
+    <sys:String x:Key="TipSyncNow">先显示同步计划，确认后执行同步</sys:String>
+
+    <sys:String x:Key="FilterToggleExpand">▸ 文件过滤</sys:String>
+    <sys:String x:Key="FilterToggleCollapse">▾ 文件过滤</sys:String>
+    <sys:String x:Key="TipFilterToggle">展开或收起过滤规则</sys:String>
+    <sys:String x:Key="HeaderFilter">文件过滤（匹配的文件与目录不参与同步，① 与 ② 的规则合并生效）</sys:String>
+    <sys:String x:Key="LblExcludes1">① 的过滤规则</sys:String>
+    <sys:String x:Key="LblExcludes2">② 的过滤规则</sys:String>
+    <sys:String x:Key="BtnFilterSettings">过滤设置…</sys:String>
+    <sys:String x:Key="HeaderLog">日志</sys:String>
+
+    <sys:String x:Key="ConfigDirNew">新建目录：</sys:String>
+    <sys:String x:Key="ConfigDirIndex">索引文件：</sys:String>
+
+    <sys:String x:Key="PreviewTitle">同步计划</sys:String>
+    <sys:String x:Key="LblDirectionColumn">方向</sys:String>
+    <sys:String x:Key="CtxCompare">对比</sys:String>
+    <sys:String x:Key="BtnConfirm">确认</sys:String>
+    <sys:String x:Key="BtnCancel">取消</sys:String>
+    <sys:String x:Key="BtnOk">确定</sys:String>
+    <sys:String x:Key="BtnClose">关闭</sys:String>
+    <sys:String x:Key="PreviewEmpty">没有需要同步的文件</sys:String>
+    <sys:String x:Key="PreviewSummaryCopies">共复制 {0} 个文件，删除 {1} 个</sys:String>
+    <sys:String x:Key="PreviewSummaryConflicts">共复制 {0} 个文件，删除 {1} 个，冲突 {2} 个（需先用右键「对比」处理）</sys:String>
+    <sys:String x:Key="PreviewRefreshFailed">刷新同步计划失败：</sys:String>
+    <sys:String x:Key="ArrowConflict">冲突</sys:String>
+    <sys:String x:Key="ConflictTitle">存在冲突</sys:String>
+    <sys:String x:Key="ConflictMessage">存在 {0} 个冲突文件：两端内容不同且修改时间相近，无法自动判断同步方向。{1}请先在列表中右键选择「对比」处理冲突，再点击确认。</sys:String>
+    <sys:String x:Key="PathNotFound">路径不存在</sys:String>
+    <sys:String x:Key="OpenPathTitle">打开路径</sys:String>
+
+    <sys:String x:Key="ProgressTitle">同步进度</sys:String>
+    <sys:String x:Key="ProgressPreparing">准备同步…</sys:String>
+    <sys:String x:Key="ProgressCounting">正在统计文件…</sys:String>
+    <sys:String x:Key="ProgressCount">剩余 {0} / 共 {1}</sys:String>
+
+    <sys:String x:Key="DiffTitle">文件对比</sys:String>
+    <sys:String x:Key="BtnSaveSide">保存</sys:String>
+    <sys:String x:Key="TipSaveLeft">把当前编辑内容写回 ① 端文件</sys:String>
+    <sys:String x:Key="TipSaveRight">把当前编辑内容写回 ② 端文件</sys:String>
+    <sys:String x:Key="DiffReading">正在读取文件…</sys:String>
+    <sys:String x:Key="DiffLineCount">{0} 行</sys:String>
+    <sys:String x:Key="DiffCannotCompare">无法比较两端内容，原因见各区域标题</sys:String>
+    <sys:String x:Key="DiffNeitherLoaded">两端均无法加载</sys:String>
+    <sys:String x:Key="DiffIdentical">两端内容一致</sys:String>
+    <sys:String x:Key="DiffChangedLines">共 {0} 行存在差异</sys:String>
+    <sys:String x:Key="SideMissing">该端没有此文件</sys:String>
+    <sys:String x:Key="SideTooLarge">文件超过 4 MB，无法加载</sys:String>
+    <sys:String x:Key="SideNotText">非文本文件，无法加载</sys:String>
+    <sys:String x:Key="SideUnknownEncoding">无法识别文本编码，无法加载</sys:String>
+    <sys:String x:Key="SideReadFailed">读取失败：</sys:String>
+    <sys:String x:Key="SaveTitle">保存</sys:String>
+    <sys:String x:Key="SaveFailed">保存失败：</sys:String>
+    <sys:String x:Key="SavedAt">已保存 {0}</sys:String>
+
+    <sys:String x:Key="FilterTitle">文件过滤规则</sys:String>
+    <sys:String x:Key="FilterHelp">每行一条规则。支持通配符 * 与 ?，** 表示任意层级；以 / 结尾表示目录；以 regex: 开头表示正则表达式。匹配到的文件与目录不参与同步。</sys:String>
+    <sys:String x:Key="BtnAdd">添加</sys:String>
+    <sys:String x:Key="BtnRemoveSelected">删除选中</sys:String>
+
+    <sys:String x:Key="RemoteBrowseTitle">选择远程目录</sys:String>
+    <sys:String x:Key="LblCurrentPath">当前路径</sys:String>
+    <sys:String x:Key="BtnGo">转到</sys:String>
+    <sys:String x:Key="RemoteDirCount">共 {0} 个目录</sys:String>
+    <sys:String x:Key="RemoteReadFailed">无法读取目录：</sys:String>
+</ResourceDictionary>

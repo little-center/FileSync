@@ -1,0 +1,61 @@
+﻿using System;
+using System.Windows;
+using FileSync.Core;
+
+namespace FileSync.Ui;
+
+/// <summary>
+/// 界面多语言支持。语言字典合并到应用程序资源中，XAML 里的 DynamicResource 会在切换时自动刷新；
+/// 代码中动态设置的文本用 <see cref="Get"/> 取值。
+/// </summary>
+internal static class L10n
+{
+    public const string Chinese = "zh-CN";
+
+    public const string English = "en-US";
+
+    private const string ResourcePrefix = "Strings.";
+
+    /// <summary>当前语言代码。</summary>
+    public static string Current { get; private set; } = Chinese;
+
+    /// <summary>切换语言；传入无法识别的值时回退为中文。</summary>
+    public static void Apply(string? language)
+    {
+        Current = string.Equals(language, English, StringComparison.OrdinalIgnoreCase) ? English : Chinese;
+
+        var resources = Application.Current?.Resources;
+        if (resources is null)
+        {
+            return;
+        }
+
+        for (var i = resources.MergedDictionaries.Count - 1; i >= 0; i--)
+        {
+            var source = resources.MergedDictionaries[i].Source?.OriginalString ?? string.Empty;
+            if (source.Contains(ResourcePrefix, StringComparison.Ordinal))
+            {
+                resources.MergedDictionaries.RemoveAt(i);
+            }
+        }
+
+        resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri($"/FileSync;component/Ui/Strings.{Current}.xaml", UriKind.Relative)
+        });
+    }
+
+    /// <summary>读取当前语言的字符串。</summary>
+    public static string Get(string key) => Application.Current?.TryFindResource(key) as string ?? key;
+
+    /// <summary>描述一个端点，用于对话框标题；本地路径的类型名随语言切换。</summary>
+    public static string DescribeEndpoint(EndpointConfig endpoint)
+    {
+        if (endpoint.Type == EndpointType.Sftp)
+        {
+            return $"SFTP {endpoint.Username}@{endpoint.Host}:{endpoint.Port}{endpoint.Root}";
+        }
+
+        return (Current == English ? "Local " : "本地 ") + endpoint.Root;
+    }
+}

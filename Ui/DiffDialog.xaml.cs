@@ -49,11 +49,11 @@ public partial class DiffDialog : Window
         _rightExists = rightExists;
 
         TxtTitle.Text = relativePath;
-        TxtLeftTitle.Text = "① " + config.Left.Describe();
-        TxtRightTitle.Text = "② " + config.Right.Describe();
+        TxtLeftTitle.Text = "① " + L10n.DescribeEndpoint(config.Left);
+        TxtRightTitle.Text = "② " + L10n.DescribeEndpoint(config.Right);
         TxtLeftStatus.Text = string.Empty;
         TxtRightStatus.Text = string.Empty;
-        TxtSummary.Text = "正在读取文件…";
+        TxtSummary.Text = L10n.Get("DiffReading");
 
         Loaded += async (_, _) => await LoadAsync();
     }
@@ -169,8 +169,8 @@ public partial class DiffDialog : Window
             _rightEndsWithNewline = right.EndsWithNewline;
         }
 
-        TxtLeftStatus.Text = left.Error ?? $"{left.Lines!.Count} 行";
-        TxtRightStatus.Text = right.Error ?? $"{right.Lines!.Count} 行";
+        TxtLeftStatus.Text = left.Error ?? string.Format(L10n.Get("DiffLineCount"), left.Lines!.Count);
+        TxtRightStatus.Text = right.Error ?? string.Format(L10n.Get("DiffLineCount"), right.Lines!.Count);
         ApplySide(true, _leftLoaded, left.Error);
         ApplySide(false, _rightLoaded, right.Error);
 
@@ -182,16 +182,16 @@ public partial class DiffDialog : Window
         else if (_leftLoaded)
         {
             BuildSingleSideRows(left.Lines!, true);
-            TxtSummary.Text = "无法比较两端内容，原因见各区域标题";
+            TxtSummary.Text = L10n.Get("DiffCannotCompare");
         }
         else if (_rightLoaded)
         {
             BuildSingleSideRows(right.Lines!, false);
-            TxtSummary.Text = "无法比较两端内容，原因见各区域标题";
+            TxtSummary.Text = L10n.Get("DiffCannotCompare");
         }
         else
         {
-            TxtSummary.Text = "两端均无法加载";
+            TxtSummary.Text = L10n.Get("DiffNeitherLoaded");
         }
 
         LstRows.ItemsSource = _rows;
@@ -275,7 +275,7 @@ public partial class DiffDialog : Window
     private void UpdateSummary()
     {
         var changes = _rows.Count(r => r.LeftChanged || r.RightChanged);
-        TxtSummary.Text = changes == 0 ? "两端内容一致" : $"共 {changes} 行存在差异";
+        TxtSummary.Text = changes == 0 ? L10n.Get("DiffIdentical") : string.Format(L10n.Get("DiffChangedLines"), changes);
     }
 
     private static string JoinLines(IReadOnlyList<string> lines) => string.Join("\n", lines);
@@ -285,7 +285,7 @@ public partial class DiffDialog : Window
     {
         if (!exists)
         {
-            return new SideContent(null, "该端没有此文件");
+            return new SideContent(null, L10n.Get("SideMissing"));
         }
 
         try
@@ -299,7 +299,7 @@ public partial class DiffDialog : Window
             {
                 if (buffer.Length + read > MaxBytes)
                 {
-                    return new SideContent(null, "文件超过 4 MB，无法加载");
+                    return new SideContent(null, L10n.Get("SideTooLarge"));
                 }
 
                 buffer.Write(chunk, 0, read);
@@ -308,18 +308,18 @@ public partial class DiffDialog : Window
             var bytes = buffer.ToArray();
             if (!LooksLikeText(bytes))
             {
-                return new SideContent(null, "非文本文件，无法加载");
+                return new SideContent(null, L10n.Get("SideNotText"));
             }
 
             var decoded = DecodeText(bytes);
             return decoded.Text is null
-                ? new SideContent(null, "无法识别文本编码，无法加载")
+                ? new SideContent(null, L10n.Get("SideUnknownEncoding"))
                 : new SideContent(TextDiff.SplitLines(decoded.Text), null, decoded.Encoding, decoded.HasBom,
                     decoded.Text.EndsWith('\n'));
         }
         catch (Exception ex)
         {
-            return new SideContent(null, "读取失败：" + ex.Message);
+            return new SideContent(null, L10n.Get("SideReadFailed") + ex.Message);
         }
     }
 
@@ -463,11 +463,11 @@ public partial class DiffDialog : Window
 
             await provider.WriteAsync(_relativePath, buffer, DateTime.UtcNow);
             ContentChanged = true;
-            status.Text = $"已保存 {DateTime.Now:HH:mm:ss}";
+            status.Text = string.Format(L10n.Get("SavedAt"), DateTime.Now.ToString("HH:mm:ss"));
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "保存失败：" + ex.Message, "保存", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, L10n.Get("SaveFailed") + ex.Message, L10n.Get("SaveTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

@@ -18,8 +18,8 @@ public partial class SyncPreviewDialog : Window
 
         _config = config;
         TxtHeader.Text = config.Name;
-        TxtLeftTitle.Text = "① " + config.Left.Describe();
-        TxtRightTitle.Text = "② " + config.Right.Describe();
+        TxtLeftTitle.Text = "① " + L10n.DescribeEndpoint(config.Left);
+        TxtRightTitle.Text = "② " + L10n.DescribeEndpoint(config.Right);
 
         ApplyItems(items);
 
@@ -39,10 +39,10 @@ public partial class SyncPreviewDialog : Window
         var deletes = items.Count(i => i.Kind is SyncActionKind.DeleteLeft or SyncActionKind.DeleteRight);
         var conflicts = items.Count(i => i.Kind is SyncActionKind.Conflict);
         TxtSummary.Text = items.Count == 0
-            ? "没有需要同步的文件"
+            ? L10n.Get("PreviewEmpty")
             : conflicts > 0
-                ? $"共复制 {copies} 个文件，删除 {deletes} 个，冲突 {conflicts} 个（需先用右键「对比」处理）"
-                : $"共复制 {copies} 个文件，删除 {deletes} 个";
+                ? string.Format(L10n.Get("PreviewSummaryConflicts"), copies, deletes, conflicts)
+                : string.Format(L10n.Get("PreviewSummaryCopies"), copies, deletes);
 
         Positions = items.Select(i => BuildRow(i, _config)).ToList();
         LstRows.ItemsSource = Positions;
@@ -62,8 +62,8 @@ public partial class SyncPreviewDialog : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "刷新同步计划失败：" + ex.Message, "同步计划", MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            MessageBox.Show(this, L10n.Get("PreviewRefreshFailed") + ex.Message, L10n.Get("PreviewTitle"),
+                MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -150,7 +150,7 @@ public partial class SyncPreviewDialog : Window
             Left = item.RelativePath,
             LeftFullPath = FullPath(config.Left, item.RelativePath),
             LeftExists = true,
-            Arrow = "冲突",
+            Arrow = L10n.Get("ArrowConflict"),
             Right = item.RelativePath,
             RightFullPath = FullPath(config.Right, item.RelativePath),
             RightExists = true,
@@ -172,8 +172,8 @@ public partial class SyncPreviewDialog : Window
         if (conflicts > 0)
         {
             MessageBox.Show(this,
-                $"存在 {conflicts} 个冲突文件：两端内容不同且修改时间相近，无法自动判断同步方向。\n请先在列表中右键选择「对比」处理冲突，再点击确认。",
-                "存在冲突", MessageBoxButton.OK, MessageBoxImage.Warning);
+                string.Format(L10n.Get("ConflictMessage"), conflicts, Environment.NewLine),
+                L10n.Get("ConflictTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -222,7 +222,8 @@ public partial class SyncPreviewDialog : Window
     {
         if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath))
         {
-            MessageBox.Show(this, "路径不存在", "打开路径", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L10n.Get("PathNotFound"), L10n.Get("OpenPathTitle"),
+                MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

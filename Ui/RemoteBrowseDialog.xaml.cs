@@ -35,11 +35,11 @@ public partial class RemoteBrowseDialog : Window
             _currentPath = normalized;
             TxtPath.Text = normalized;
             LstDirs.ItemsSource = directories;
-            TxtStatus.Text = $"共 {directories.Count} 个目录";
+            TxtStatus.Text = string.Format(L10n.Get("RemoteDirCount"), directories.Count);
         }
         catch (Exception ex)
         {
-            TxtStatus.Text = $"无法读取目录：{ex.Message}";
+            TxtStatus.Text = L10n.Get("RemoteReadFailed") + ex.Message;
         }
     }
 

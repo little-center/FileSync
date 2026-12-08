@@ -13,7 +13,6 @@ namespace FileSync.Ui;
 
 public partial class MainWindow : Window
 {
-    private const string BaseTitle = "FileSync 文件同步";
 
     private readonly ConfigStore _store = new();
     private SyncConfig? _current;
@@ -44,6 +43,7 @@ public partial class MainWindow : Window
         CmbDirection.SelectionChanged += (_, _) => UpdateDirectionChecks();
         Closing += OnWindowClosing;
         _store.Load();
+        L10n.Apply(_store.Settings.Language);
         ApplySavedWindowSize();
         ReloadList(_store.Settings.LastConfigName);
         UpdateDirectionChecks();
@@ -112,7 +112,8 @@ public partial class MainWindow : Window
     private void UpdateTitle()
     {
         var name = DisplayName;
-        Title = name.Length == 0 ? BaseTitle : $"{BaseTitle} - {name}";
+        var baseTitle = L10n.Get("AppTitle");
+        Title = name.Length == 0 ? baseTitle : $"{baseTitle} - {name}";
         if (_dirty)
         {
             Title += " *";
@@ -198,7 +199,7 @@ public partial class MainWindow : Window
         LstConfigs.SelectedItem = target;
         _suppressSelection = false;
 
-        TxtConfigDir.Text = $"新建目录：{_store.ConfigDirectory}\n索引文件：{ConfigStore.IndexFile}";
+        UpdateConfigDirText();
         if (target is null)
         {
             ClearForm();
@@ -593,6 +594,7 @@ public partial class MainWindow : Window
 
         CmbDirection.SelectedIndex = index;
         UpdateDirectionChecks();
+        UpdateLanguageChecks();
     }
 
     /// <summary>让菜单中的勾选状态与当前同步方向一致。</summary>
@@ -789,8 +791,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        SetStatus(TxtLeftStatus, _verifiedLeft, "未连接");
-        SetStatus(TxtRightStatus, _verifiedRight, "未连接");
+        SetStatus(TxtLeftStatus, _verifiedLeft, L10n.Get("StatusDisconnected"));
+        SetStatus(TxtRightStatus, _verifiedRight, L10n.Get("StatusDisconnected"));
         UpdateBrowseState();
     }
 
@@ -803,7 +805,7 @@ public partial class MainWindow : Window
         }
         else
         {
-            target.Text = "已连接";
+            target.Text = L10n.Get("StatusConnected");
             target.Foreground = new SolidColorBrush(Color.FromRgb(0x2E, 0x7D, 0x32));
         }
     }
@@ -869,7 +871,7 @@ public partial class MainWindow : Window
     {
         var expand = GrpFilter.Visibility != Visibility.Visible;
         GrpFilter.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
-        BtnFilterToggle.Content = expand ? "▾ 文件过滤" : "▸ 文件过滤";
+        BtnFilterToggle.Content = L10n.Get(expand ? "FilterToggleCollapse" : "FilterToggleExpand");
     }
 
     private void BtnLeftSftpToggle_Click(object sender, RoutedEventArgs e) => ToggleSftpDetail(true);
@@ -883,7 +885,61 @@ public partial class MainWindow : Window
         var toggle = left ? BtnLeftSftpToggle : BtnRightSftpToggle;
         var expand = detail.Visibility != Visibility.Visible;
         detail.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
-        toggle.Content = expand ? "▴ 收起密码与私钥" : "▾ 展开密码与私钥";
+        UpdateSftpToggleText(left);
+    }
+
+    /// <summary>按展开状态设置「展开密码与私钥 / 收起密码与私钥」的文本。</summary>
+    private void UpdateSftpToggleText(bool left)
+    {
+        var detail = left ? PnlLeftSftpDetail : PnlRightSftpDetail;
+        var toggle = left ? BtnLeftSftpToggle : BtnRightSftpToggle;
+        toggle.Content = L10n.Get(detail.Visibility == Visibility.Visible ? "SftpDetailCollapse" : "SftpDetailExpand");
+    }
+
+    /// <summary>把配置目录提示按当前语言重写。</summary>
+    private void UpdateConfigDirText() =>
+        TxtConfigDir.Text = $"{L10n.Get("ConfigDirNew")}{_store.ConfigDirectory}{Environment.NewLine}{L10n.Get("ConfigDirIndex")}{ConfigStore.IndexFile}";
+
+    /// <summary>切换语言后刷新代码中设置的文本。</summary>
+    private void RefreshLocalizedTexts()
+    {
+        UpdateTitle();
+        UpdateConnectionStatus();
+        BtnFilterToggle.Content = L10n.Get(GrpFilter.Visibility == Visibility.Visible ? "FilterToggleCollapse" : "FilterToggleExpand");
+        UpdateSftpToggleText(true);
+        UpdateSftpToggleText(false);
+        UpdateConfigDirText();
+    }
+
+    /// <summary>让语言子菜单的勾选状态与当前语言一致。</summary>
+    private void UpdateLanguageChecks()
+    {
+        if (MenuLangChinese is null || MenuLangEnglish is null)
+        {
+            return;
+        }
+
+        MenuLangChinese.IsChecked = L10n.Current == L10n.Chinese;
+        MenuLangEnglish.IsChecked = L10n.Current == L10n.English;
+    }
+
+    /// <summary>切换界面语言，并把选择写入全局设置。</summary>
+    private void MenuLanguage_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string language })
+        {
+            return;
+        }
+
+        if (!string.Equals(L10n.Current, language, StringComparison.OrdinalIgnoreCase))
+        {
+            L10n.Apply(language);
+            _store.Settings.Language = L10n.Current;
+            _store.SaveSettings();
+        }
+
+        UpdateLanguageChecks();
+        RefreshLocalizedTexts();
     }
 
     private async void BtnTestLeft_Click(object sender, RoutedEventArgs e) => await TestConnectionAsync(true);
@@ -928,7 +984,7 @@ public partial class MainWindow : Window
         }
 
         button.IsEnabled = false;
-        status.Text = "连接中…";
+        status.Text = L10n.Get("StatusConnecting");
         status.Foreground = new SolidColorBrush(Color.FromRgb(0x99, 0x99, 0x99));
         AppendLog($"正在连接{side}：{endpoint.Host}:{endpoint.Port}…");
 

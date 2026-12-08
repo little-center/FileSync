@@ -1,0 +1,138 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:String x:Key="AppTitle">FileSync</sys:String>
+
+    <sys:String x:Key="MnuFile">File(_F)</sys:String>
+    <sys:String x:Key="MnuActions">Actions(_A)</sys:String>
+    <sys:String x:Key="MnuOptions">Options(_O)</sys:String>
+    <sys:String x:Key="MnuHelp">Help(_H)</sys:String>
+    <sys:String x:Key="MnuNewConfig">New config file</sys:String>
+    <sys:String x:Key="MnuLoadConfig">Load config file…</sys:String>
+    <sys:String x:Key="MnuLoadFolder">Load from folder…</sys:String>
+    <sys:String x:Key="MnuSaveConfig">Save config file</sys:String>
+    <sys:String x:Key="MnuExit">Exit</sys:String>
+    <sys:String x:Key="ActionScan">Scan</sys:String>
+    <sys:String x:Key="ActionSyncNow">Sync now</sys:String>
+    <sys:String x:Key="MnuBrowseLeft">Browse path ①</sys:String>
+    <sys:String x:Key="MnuBrowseRight">Browse path ②</sys:String>
+    <sys:String x:Key="MnuDirection">Sync direction</sys:String>
+    <sys:String x:Key="DirTwoWay">Two-way (by modified time)</sys:String>
+    <sys:String x:Key="DirLeftToRight">Mirror ① → ②</sys:String>
+    <sys:String x:Key="DirRightToLeft">Mirror ② → ①</sys:String>
+    <sys:String x:Key="MnuLanguage">Language</sys:String>
+    <sys:String x:Key="MnuTheme">Theme</sys:String>
+    <sys:String x:Key="MnuOpenDataDir">Open data folder</sys:String>
+    <sys:String x:Key="MnuOpenLogDir">Open log folder</sys:String>
+    <sys:String x:Key="MnuAbout">About FileSync</sys:String>
+
+    <sys:String x:Key="CtxSync">Sync</sys:String>
+    <sys:String x:Key="CtxSyncDryRun">Sync (dry run)</sys:String>
+    <sys:String x:Key="CtxSave">Save</sys:String>
+    <sys:String x:Key="CtxDuplicate">Duplicate</sys:String>
+    <sys:String x:Key="CtxOpenLeft">Open path ①</sys:String>
+    <sys:String x:Key="CtxOpenRight">Open path ②</sys:String>
+    <sys:String x:Key="CtxProperties">Properties</sys:String>
+
+    <sys:String x:Key="BtnAddFile">Add config file…</sys:String>
+    <sys:String x:Key="BtnLoadFolder">Load from folder…</sys:String>
+    <sys:String x:Key="BtnNewConfig">New config</sys:String>
+    <sys:String x:Key="BtnRemoveConfig">Remove config</sys:String>
+    <sys:String x:Key="LblConfigName">Config name</sys:String>
+    <sys:String x:Key="BtnSaveConfig">Save config</sys:String>
+
+    <sys:String x:Key="HeaderSide1">Side ①</sys:String>
+    <sys:String x:Key="HeaderSide2">Side ②</sys:String>
+    <sys:String x:Key="LblType">Type</sys:String>
+    <sys:String x:Key="TypeLocal">Local folder</sys:String>
+    <sys:String x:Key="TypeSftp">SFTP remote</sys:String>
+    <sys:String x:Key="LblRootPath">Root path</sys:String>
+    <sys:String x:Key="BtnBrowse">Browse…</sys:String>
+    <sys:String x:Key="LblHost">Host</sys:String>
+    <sys:String x:Key="LblPort">Port</sys:String>
+    <sys:String x:Key="LblUser">Username</sys:String>
+    <sys:String x:Key="StatusDisconnected">Not connected</sys:String>
+    <sys:String x:Key="StatusConnecting">Connecting…</sys:String>
+    <sys:String x:Key="StatusConnected">Connected</sys:String>
+    <sys:String x:Key="LblPassword">Password</sys:String>
+    <sys:String x:Key="BtnTestConnection">Test</sys:String>
+    <sys:String x:Key="LblPrivateKey">Private key</sys:String>
+    <sys:String x:Key="LblKeyPassphrase">Key passphrase</sys:String>
+    <sys:String x:Key="SftpDetailExpand">▾ Show password &amp; key</sys:String>
+    <sys:String x:Key="SftpDetailCollapse">▴ Hide password &amp; key</sys:String>
+
+    <sys:String x:Key="HeaderSyncSettings">Sync settings</sys:String>
+    <sys:String x:Key="LblDirection">Direction</sys:String>
+    <sys:String x:Key="BtnSwap">⇅ Swap ① and ②</sys:String>
+    <sys:String x:Key="TipSwap">Swap paths, SFTP settings and filters of ① and ②</sys:String>
+    <sys:String x:Key="ChkDeleteExtraneous">Delete extra files and folders on the target when mirroring</sys:String>
+
+    <sys:String x:Key="HeaderRun">Run</sys:String>
+    <sys:String x:Key="LblFunction">Action</sys:String>
+    <sys:String x:Key="TipScan">Scan both sides and show the plan; confirming only closes the window</sys:String>
+    <sys:String x:Key="TipSyncNow">Show the plan first, then sync after you confirm</sys:String>
+
+    <sys:String x:Key="FilterToggleExpand">▸ File filters</sys:String>
+    <sys:String x:Key="FilterToggleCollapse">▾ File filters</sys:String>
+    <sys:String x:Key="TipFilterToggle">Expand or collapse the filter rules</sys:String>
+    <sys:String x:Key="HeaderFilter">File filters (matched files and folders are skipped; rules of ① and ② are combined)</sys:String>
+    <sys:String x:Key="LblExcludes1">Filters for ①</sys:String>
+    <sys:String x:Key="LblExcludes2">Filters for ②</sys:String>
+    <sys:String x:Key="BtnFilterSettings">Filter settings…</sys:String>
+    <sys:String x:Key="HeaderLog">Log</sys:String>
+
+    <sys:String x:Key="ConfigDirNew">New directory: </sys:String>
+    <sys:String x:Key="ConfigDirIndex">Index file: </sys:String>
+
+    <sys:String x:Key="PreviewTitle">Sync plan</sys:String>
+    <sys:String x:Key="LblDirectionColumn">Direction</sys:String>
+    <sys:String x:Key="CtxCompare">Compare</sys:String>
+    <sys:String x:Key="BtnConfirm">Confirm</sys:String>
+    <sys:String x:Key="BtnCancel">Cancel</sys:String>
+    <sys:String x:Key="BtnOk">OK</sys:String>
+    <sys:String x:Key="BtnClose">Close</sys:String>
+    <sys:String x:Key="PreviewEmpty">Nothing to sync</sys:String>
+    <sys:String x:Key="PreviewSummaryCopies">Copy {0} files, delete {1}</sys:String>
+    <sys:String x:Key="PreviewSummaryConflicts">Copy {0} files, delete {1}, {2} conflicts (use right-click Compare first)</sys:String>
+    <sys:String x:Key="PreviewRefreshFailed">Failed to refresh the plan: </sys:String>
+    <sys:String x:Key="ArrowConflict">Conflict</sys:String>
+    <sys:String x:Key="ConflictTitle">Conflicts</sys:String>
+    <sys:String x:Key="ConflictMessage">{0} conflict files: both sides differ with close modified times, so the direction is unknown.{1}Right-click "Compare" in the list to resolve them before confirming.</sys:String>
+    <sys:String x:Key="PathNotFound">Path not found</sys:String>
+    <sys:String x:Key="OpenPathTitle">Open path</sys:String>
+
+    <sys:String x:Key="ProgressTitle">Sync progress</sys:String>
+    <sys:String x:Key="ProgressPreparing">Preparing to sync…</sys:String>
+    <sys:String x:Key="ProgressCounting">Counting files…</sys:String>
+    <sys:String x:Key="ProgressCount">Remaining {0} / total {1}</sys:String>
+
+    <sys:String x:Key="DiffTitle">Compare files</sys:String>
+    <sys:String x:Key="BtnSaveSide">Save</sys:String>
+    <sys:String x:Key="TipSaveLeft">Write the edits back to the file on side ①</sys:String>
+    <sys:String x:Key="TipSaveRight">Write the edits back to the file on side ②</sys:String>
+    <sys:String x:Key="DiffReading">Reading files…</sys:String>
+    <sys:String x:Key="DiffLineCount">{0} lines</sys:String>
+    <sys:String x:Key="DiffCannotCompare">Cannot compare the two sides; see each header for the reason</sys:String>
+    <sys:String x:Key="DiffNeitherLoaded">Neither side could be loaded</sys:String>
+    <sys:String x:Key="DiffIdentical">Both sides are identical</sys:String>
+    <sys:String x:Key="DiffChangedLines">{0} lines differ</sys:String>
+    <sys:String x:Key="SideMissing">File not found on this side</sys:String>
+    <sys:String x:Key="SideTooLarge">File exceeds 4 MB and cannot be loaded</sys:String>
+    <sys:String x:Key="SideNotText">Not a text file; cannot be loaded</sys:String>
+    <sys:String x:Key="SideUnknownEncoding">Unknown text encoding; cannot be loaded</sys:String>
+    <sys:String x:Key="SideReadFailed">Read failed: </sys:String>
+    <sys:String x:Key="SaveTitle">Save</sys:String>
+    <sys:String x:Key="SaveFailed">Save failed: </sys:String>
+    <sys:String x:Key="SavedAt">Saved {0}</sys:String>
+
+    <sys:String x:Key="FilterTitle">Filter rules</sys:String>
+    <sys:String x:Key="FilterHelp">One rule per line. Wildcards * and ? are supported, ** matches any depth; a trailing / means a folder; a regex: prefix means a regular expression. Matched files and folders are skipped during sync.</sys:String>
+    <sys:String x:Key="BtnAdd">Add</sys:String>
+    <sys:String x:Key="BtnRemoveSelected">Remove selected</sys:String>
+
+    <sys:String x:Key="RemoteBrowseTitle">Select remote folder</sys:String>
+    <sys:String x:Key="LblCurrentPath">Current path</sys:String>
+    <sys:String x:Key="BtnGo">Go</sys:String>
+    <sys:String x:Key="RemoteDirCount">{0} directories</sys:String>
+    <sys:String x:Key="RemoteReadFailed">Failed to read the directory: </sys:String>
+</ResourceDictionary>

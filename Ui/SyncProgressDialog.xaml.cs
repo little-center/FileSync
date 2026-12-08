@@ -18,13 +18,13 @@ public partial class SyncProgressDialog : Window
         if (progress.Total < 0)
         {
             Bar.IsIndeterminate = true;
-            TxtCount.Text = "正在统计文件…";
+            TxtCount.Text = L10n.Get("ProgressCounting");
             return;
         }
 
         Bar.IsIndeterminate = false;
         Bar.Maximum = Math.Max(progress.Total, 1);
         Bar.Value = Math.Min(progress.Completed, progress.Total);
-        TxtCount.Text = $"剩余 {progress.Total - progress.Completed} / 共 {progress.Total}";
+        TxtCount.Text = string.Format(L10n.Get("ProgressCount"), progress.Total - progress.Completed, progress.Total);
     }
 }

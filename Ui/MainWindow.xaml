@@ -1,43 +1,48 @@
 ﻿<Window x:Class="FileSync.Ui.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="FileSync 文件同步" Height="780" Width="1120" WindowStartupLocation="CenterScreen">
+        Title="{DynamicResource AppTitle}" Height="780" Width="1120" WindowStartupLocation="CenterScreen">
     <DockPanel>
         <Menu DockPanel.Dock="Top" Margin="0,0,0,3">
-            <MenuItem Header="文件(_F)">
-                <MenuItem Header="新建配置文件" Click="BtnNew_Click"/>
-                <MenuItem Header="加载配置文件…" Click="BtnAddFile_Click"/>
-                <MenuItem Header="从文件夹加载…" Click="BtnLoadFolder_Click"/>
+            <MenuItem Header="{DynamicResource MnuFile}">
+                <MenuItem Header="{DynamicResource MnuNewConfig}" Click="BtnNew_Click"/>
+                <MenuItem Header="{DynamicResource MnuLoadConfig}" Click="BtnAddFile_Click"/>
+                <MenuItem Header="{DynamicResource MnuLoadFolder}" Click="BtnLoadFolder_Click"/>
                 <Separator/>
-                <MenuItem Header="保存配置文件" Click="MenuSave_Click"/>
+                <MenuItem Header="{DynamicResource MnuSaveConfig}" Click="MenuSave_Click"/>
                 <Separator/>
-                <MenuItem Header="退出" Click="MenuExit_Click"/>
+                <MenuItem Header="{DynamicResource MnuExit}" Click="MenuExit_Click"/>
             </MenuItem>
-            <MenuItem Header="操作(_A)">
-                <MenuItem Header="开始扫描" Click="BtnScan_Click"/>
-                <MenuItem Header="立即同步" Click="BtnSync_Click"/>
+            <MenuItem Header="{DynamicResource MnuActions}">
+                <MenuItem Header="{DynamicResource ActionScan}" Click="BtnScan_Click"/>
+                <MenuItem Header="{DynamicResource ActionSyncNow}" Click="BtnSync_Click"/>
                 <Separator/>
-                <MenuItem x:Name="MenuBrowseLeft" Header="浏览①路径" Click="MenuBrowseLeft_Click"/>
-                <MenuItem x:Name="MenuBrowseRight" Header="浏览②路径" Click="MenuBrowseRight_Click"/>
+                <MenuItem x:Name="MenuBrowseLeft" Header="{DynamicResource MnuBrowseLeft}" Click="MenuBrowseLeft_Click"/>
+                <MenuItem x:Name="MenuBrowseRight" Header="{DynamicResource MnuBrowseRight}" Click="MenuBrowseRight_Click"/>
                 <Separator/>
-                <MenuItem Header="选择同步方式">
-                    <MenuItem x:Name="MenuDirTwoWay" Header="双向同步（按修改时间）" Tag="0"
+                <MenuItem Header="{DynamicResource MnuDirection}">
+                    <MenuItem x:Name="MenuDirTwoWay" Header="{DynamicResource DirTwoWay}" Tag="0"
                               IsCheckable="True" Click="MenuDirection_Click"/>
-                    <MenuItem x:Name="MenuDirLeftToRight" Header="① → ② 镜像" Tag="1"
+                    <MenuItem x:Name="MenuDirLeftToRight" Header="{DynamicResource DirLeftToRight}" Tag="1"
                               IsCheckable="True" Click="MenuDirection_Click"/>
-                    <MenuItem x:Name="MenuDirRightToLeft" Header="② → ① 镜像" Tag="2"
+                    <MenuItem x:Name="MenuDirRightToLeft" Header="{DynamicResource DirRightToLeft}" Tag="2"
                               IsCheckable="True" Click="MenuDirection_Click"/>
                 </MenuItem>
             </MenuItem>
-            <MenuItem Header="选项(_O)">
-                <MenuItem Header="切换语言" IsEnabled="False"/>
-                <MenuItem Header="切换主题" IsEnabled="False"/>
+            <MenuItem Header="{DynamicResource MnuOptions}">
+                <MenuItem Header="{DynamicResource MnuLanguage}">
+                    <MenuItem x:Name="MenuLangChinese" Header="中文" Tag="zh-CN" IsCheckable="True"
+                              Click="MenuLanguage_Click"/>
+                    <MenuItem x:Name="MenuLangEnglish" Header="English" Tag="en-US" IsCheckable="True"
+                              Click="MenuLanguage_Click"/>
+                </MenuItem>
+                <MenuItem Header="{DynamicResource MnuTheme}" IsEnabled="False"/>
                 <Separator/>
-                <MenuItem Header="打开数据目录" Click="MenuOpenDataDir_Click"/>
-                <MenuItem Header="打开日志目录" Click="MenuOpenLogDir_Click"/>
+                <MenuItem Header="{DynamicResource MnuOpenDataDir}" Click="MenuOpenDataDir_Click"/>
+                <MenuItem Header="{DynamicResource MnuOpenLogDir}" Click="MenuOpenLogDir_Click"/>
             </MenuItem>
-            <MenuItem Header="帮助(_H)">
-                <MenuItem Header="关于 FileSync" Click="MenuAbout_Click"/>
+            <MenuItem Header="{DynamicResource MnuHelp}">
+                <MenuItem Header="{DynamicResource MnuAbout}" Click="MenuAbout_Click"/>
             </MenuItem>
         </Menu>
     <Grid Margin="12,6,12,12">
@@ -49,10 +54,10 @@
 
         <DockPanel Grid.Column="0">
             <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                <Button Content="添加配置文件…" Click="BtnAddFile_Click" Padding="6,5" Margin="0,0,0,6"/>
-                <Button Content="从文件夹加载…" Click="BtnLoadFolder_Click" Padding="6,5" Margin="0,0,0,6"/>
-                <Button Content="新建配置" Click="BtnNew_Click" Padding="6,5" Margin="0,0,0,6"/>
-                <Button Content="移除配置" Click="BtnDelete_Click" Padding="6,5"/>
+                <Button Content="{DynamicResource BtnAddFile}" Click="BtnAddFile_Click" Padding="6,5" Margin="0,0,0,6"/>
+                <Button Content="{DynamicResource BtnLoadFolder}" Click="BtnLoadFolder_Click" Padding="6,5" Margin="0,0,0,6"/>
+                <Button Content="{DynamicResource BtnNewConfig}" Click="BtnNew_Click" Padding="6,5" Margin="0,0,0,6"/>
+                <Button Content="{DynamicResource BtnRemoveConfig}" Click="BtnDelete_Click" Padding="6,5"/>
                 <TextBlock x:Name="TxtConfigDir" Foreground="#666666" FontSize="11" Margin="0,8,0,0"
                            TextWrapping="Wrap"/>
             </StackPanel>
@@ -63,16 +68,16 @@
                          PreviewMouseRightButtonDown="LstConfigs_PreviewMouseRightButtonDown">
                     <ListBox.ContextMenu>
                         <ContextMenu Opened="ConfigMenu_Opened">
-                            <MenuItem Header="同步" Click="MenuSync_Click"/>
-                            <MenuItem Header="同步（试行）" Click="MenuSyncDryRun_Click"/>
+                            <MenuItem Header="{DynamicResource CtxSync}" Click="MenuSync_Click"/>
+                            <MenuItem Header="{DynamicResource CtxSyncDryRun}" Click="MenuSyncDryRun_Click"/>
                             <Separator/>
-                            <MenuItem Header="保存" Click="MenuSave_Click"/>
-                            <MenuItem Header="复制" Click="MenuDuplicate_Click"/>
+                            <MenuItem Header="{DynamicResource CtxSave}" Click="MenuSave_Click"/>
+                            <MenuItem Header="{DynamicResource CtxDuplicate}" Click="MenuDuplicate_Click"/>
                             <Separator x:Name="SepOpenPath"/>
-                            <MenuItem x:Name="MenuOpenLeft" Header="打开①路径" Click="MenuOpenLeft_Click"/>
-                            <MenuItem x:Name="MenuOpenRight" Header="打开②路径" Click="MenuOpenRight_Click"/>
+                            <MenuItem x:Name="MenuOpenLeft" Header="{DynamicResource CtxOpenLeft}" Click="MenuOpenLeft_Click"/>
+                            <MenuItem x:Name="MenuOpenRight" Header="{DynamicResource CtxOpenRight}" Click="MenuOpenRight_Click"/>
                             <Separator/>
-                            <MenuItem Header="属性" Click="MenuProperties_Click"/>
+                            <MenuItem Header="{DynamicResource CtxProperties}" Click="MenuProperties_Click"/>
                         </ContextMenu>
                     </ListBox.ContextMenu>
                     <ListBox.ItemTemplate>
@@ -100,9 +105,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="配置名称" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource LblConfigName}" VerticalAlignment="Center"/>
                     <TextBox Grid.Column="1" x:Name="TxtName" Padding="4" VerticalContentAlignment="Center"/>
-                    <Button Grid.Column="2" x:Name="BtnSave" Content="保存配置" Click="BtnSave_Click"
+                    <Button Grid.Column="2" x:Name="BtnSave" Content="{DynamicResource BtnSaveConfig}" Click="BtnSave_Click"
                             Padding="14,3" Margin="8,0,8,0"/>
                 </Grid>
 
@@ -111,7 +116,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <GroupBox Grid.Row="0" Header="① 端" Padding="8" Margin="0,0,0,6">
+                    <GroupBox Grid.Row="0" Header="{DynamicResource HeaderSide1}" Padding="8" Margin="0,0,0,6">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="76"/>
@@ -123,16 +128,16 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="类型" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource LblType}" VerticalAlignment="Center"/>
                         <ComboBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="CmbLeftType"
                                   SelectedIndex="0" Margin="0,2"
                                   SelectionChanged="CmbLeftType_SelectionChanged">
-                            <ComboBoxItem Content="本地文件夹"/>
-                            <ComboBoxItem Content="SFTP 远程"/>
+                            <ComboBoxItem Content="{DynamicResource TypeLocal}"/>
+                            <ComboBoxItem Content="{DynamicResource TypeSftp}"/>
                         </ComboBox>
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="根路径" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource LblRootPath}" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtLeftRoot" Margin="0,2"/>
-                        <Button Grid.Row="1" Grid.Column="2" x:Name="BtnLeftRootBrowse" Content="浏览…"
+                        <Button Grid.Row="1" Grid.Column="2" x:Name="BtnLeftRootBrowse" Content="{DynamicResource BtnBrowse}"
                                 Click="BtnBrowseLeftRoot_Click" Padding="10,3" Margin="6,2,0,2"/>
                         <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" x:Name="PnlLeftSftp"
                                     Visibility="Collapsed" Margin="0,4,0,0">
@@ -148,19 +153,19 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Text="主机" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="0" Text="{DynamicResource LblHost}" VerticalAlignment="Center"/>
                                 <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtLeftHost"
                                          Margin="0,2,0,2" TextChanged="LeftSftpField_Changed"/>
-                                <TextBlock Grid.Row="0" Grid.Column="3" Text="端口" VerticalAlignment="Center"
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="{DynamicResource LblPort}" VerticalAlignment="Center"
                                            HorizontalAlignment="Right" Margin="0,0,6,0"/>
                                 <TextBox Grid.Row="0" Grid.Column="4" x:Name="TxtLeftPort" Text="22" Margin="0,2,0,2"
                                          TextChanged="LeftSftpField_Changed"/>
-                                <TextBlock Grid.Row="1" Text="用户名" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="1" Text="{DynamicResource LblUser}" VerticalAlignment="Center"/>
                                 <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtLeftUser"
                                          Margin="0,2,0,2" TextChanged="LeftSftpField_Changed"/>
                                 <TextBlock Grid.Row="1" Grid.Column="4" x:Name="TxtLeftStatus"
                                            VerticalAlignment="Center" Margin="0,2,0,2" TextTrimming="CharacterEllipsis"
-                                           Foreground="#999999" Text="未连接"/>
+                                           Foreground="#999999" Text="{DynamicResource StatusDisconnected}"/>
                             </Grid>
                             <StackPanel x:Name="PnlLeftSftpDetail" Visibility="Collapsed">
                                 <Grid>
@@ -176,22 +181,22 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="密码" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="0" Text="{DynamicResource LblPassword}" VerticalAlignment="Center"/>
                                     <PasswordBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtLeftPass"
                                                  Margin="0,2,0,2" PasswordChanged="LeftPassword_Changed"
                                                  InputMethod.IsInputMethodEnabled="False"
                                                  PreviewTextInput="PasswordBox_PreviewTextInput"
                                                  PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
                                     <Button Grid.Row="0" Grid.Column="3" Grid.ColumnSpan="2" x:Name="BtnTestLeft"
-                                            Content="测试连接" Click="BtnTestLeft_Click" Padding="12,1"
+                                            Content="{DynamicResource BtnTestConnection}" Click="BtnTestLeft_Click" Padding="12,1"
                                             HorizontalAlignment="Stretch" Margin="8,2,0,2"/>
-                                    <TextBlock Grid.Row="1" Text="私钥文件" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="1" Text="{DynamicResource LblPrivateKey}" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtLeftKey"
                                              Margin="0,2,0,2" TextChanged="LeftSftpField_Changed"/>
-                                    <Button Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Content="浏览…"
+                                    <Button Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Content="{DynamicResource BtnBrowse}"
                                             Click="BtnBrowseLeftKey_Click" Padding="10,1"
                                             HorizontalAlignment="Stretch" Margin="8,2,0,2"/>
-                                    <TextBlock Grid.Row="2" Text="私钥密码" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="2" Text="{DynamicResource LblKeyPassphrase}" VerticalAlignment="Center"/>
                                     <PasswordBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" x:Name="TxtLeftKeyPass"
                                                  Margin="0,2,0,2" PasswordChanged="LeftPassword_Changed"
                                                  InputMethod.IsInputMethodEnabled="False"
@@ -199,14 +204,14 @@
                                                  PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
                                 </Grid>
                             </StackPanel>
-                            <Button x:Name="BtnLeftSftpToggle" Content="▾ 展开密码与私钥" Click="BtnLeftSftpToggle_Click"
+                            <Button x:Name="BtnLeftSftpToggle" Content="{DynamicResource SftpDetailExpand}" Click="BtnLeftSftpToggle_Click"
                                     HorizontalAlignment="Left" Padding="8,1" Margin="0,4,0,0" FontSize="11"
                                     Foreground="#555555" BorderThickness="0" Background="Transparent"/>
                         </StackPanel>
                     </Grid>
                     </GroupBox>
 
-                    <GroupBox Grid.Row="1" Header="② 端" Padding="8" Margin="0,6,0,0">
+                    <GroupBox Grid.Row="1" Header="{DynamicResource HeaderSide2}" Padding="8" Margin="0,6,0,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="76"/>
@@ -218,16 +223,16 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="类型" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{DynamicResource LblType}" VerticalAlignment="Center"/>
                         <ComboBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="CmbRightType"
                                   SelectedIndex="0" Margin="0,2"
                                   SelectionChanged="CmbRightType_SelectionChanged">
-                            <ComboBoxItem Content="本地文件夹"/>
-                            <ComboBoxItem Content="SFTP 远程"/>
+                            <ComboBoxItem Content="{DynamicResource TypeLocal}"/>
+                            <ComboBoxItem Content="{DynamicResource TypeSftp}"/>
                         </ComboBox>
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="根路径" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{DynamicResource LblRootPath}" VerticalAlignment="Center"/>
                         <TextBox Grid.Row="1" Grid.Column="1" x:Name="TxtRightRoot" Margin="0,2"/>
-                        <Button Grid.Row="1" Grid.Column="2" x:Name="BtnRightRootBrowse" Content="浏览…"
+                        <Button Grid.Row="1" Grid.Column="2" x:Name="BtnRightRootBrowse" Content="{DynamicResource BtnBrowse}"
                                 Click="BtnBrowseRightRoot_Click" Padding="10,3" Margin="6,2,0,2"/>
                         <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" x:Name="PnlRightSftp"
                                     Visibility="Collapsed" Margin="0,4,0,0">
@@ -243,19 +248,19 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Text="主机" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="0" Text="{DynamicResource LblHost}" VerticalAlignment="Center"/>
                                 <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtRightHost"
                                          Margin="0,2,0,2" TextChanged="RightSftpField_Changed"/>
-                                <TextBlock Grid.Row="0" Grid.Column="3" Text="端口" VerticalAlignment="Center"
+                                <TextBlock Grid.Row="0" Grid.Column="3" Text="{DynamicResource LblPort}" VerticalAlignment="Center"
                                            HorizontalAlignment="Right" Margin="0,0,6,0"/>
                                 <TextBox Grid.Row="0" Grid.Column="4" x:Name="TxtRightPort" Text="22" Margin="0,2,0,2"
                                          TextChanged="RightSftpField_Changed"/>
-                                <TextBlock Grid.Row="1" Text="用户名" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Row="1" Text="{DynamicResource LblUser}" VerticalAlignment="Center"/>
                                 <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtRightUser"
                                          Margin="0,2,0,2" TextChanged="RightSftpField_Changed"/>
                                 <TextBlock Grid.Row="1" Grid.Column="4" x:Name="TxtRightStatus"
                                            VerticalAlignment="Center" Margin="0,2,0,2" TextTrimming="CharacterEllipsis"
-                                           Foreground="#999999" Text="未连接"/>
+                                           Foreground="#999999" Text="{DynamicResource StatusDisconnected}"/>
                             </Grid>
                             <StackPanel x:Name="PnlRightSftpDetail" Visibility="Collapsed">
                                 <Grid>
@@ -271,22 +276,22 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Text="密码" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="0" Text="{DynamicResource LblPassword}" VerticalAlignment="Center"/>
                                     <PasswordBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtRightPass"
                                                  Margin="0,2,0,2" PasswordChanged="RightPassword_Changed"
                                                  InputMethod.IsInputMethodEnabled="False"
                                                  PreviewTextInput="PasswordBox_PreviewTextInput"
                                                  PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
                                     <Button Grid.Row="0" Grid.Column="3" Grid.ColumnSpan="2" x:Name="BtnTestRight"
-                                            Content="测试连接" Click="BtnTestRight_Click" Padding="12,1"
+                                            Content="{DynamicResource BtnTestConnection}" Click="BtnTestRight_Click" Padding="12,1"
                                             HorizontalAlignment="Stretch" Margin="8,2,0,2"/>
-                                    <TextBlock Grid.Row="1" Text="私钥文件" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="1" Text="{DynamicResource LblPrivateKey}" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Name="TxtRightKey"
                                              Margin="0,2,0,2" TextChanged="RightSftpField_Changed"/>
-                                    <Button Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Content="浏览…"
+                                    <Button Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Content="{DynamicResource BtnBrowse}"
                                             Click="BtnBrowseRightKey_Click" Padding="10,1"
                                             HorizontalAlignment="Stretch" Margin="8,2,0,2"/>
-                                    <TextBlock Grid.Row="2" Text="私钥密码" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="2" Text="{DynamicResource LblKeyPassphrase}" VerticalAlignment="Center"/>
                                     <PasswordBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" x:Name="TxtRightKeyPass"
                                                  Margin="0,2,0,2" PasswordChanged="RightPassword_Changed"
                                                  InputMethod.IsInputMethodEnabled="False"
@@ -294,7 +299,7 @@
                                                  PreviewKeyDown="PasswordBox_PreviewKeyDown"/>
                                 </Grid>
                             </StackPanel>
-                            <Button x:Name="BtnRightSftpToggle" Content="▾ 展开密码与私钥" Click="BtnRightSftpToggle_Click"
+                            <Button x:Name="BtnRightSftpToggle" Content="{DynamicResource SftpDetailExpand}" Click="BtnRightSftpToggle_Click"
                                     HorizontalAlignment="Left" Padding="8,1" Margin="0,4,0,0" FontSize="11"
                                     Foreground="#555555" BorderThickness="0" Background="Transparent"/>
                         </StackPanel>
@@ -302,7 +307,7 @@
                     </GroupBox>
                 </Grid>
 
-                <GroupBox Header="同步设置" Padding="8" Margin="0,0,0,10">
+                <GroupBox Header="{DynamicResource HeaderSyncSettings}" Padding="8" Margin="0,0,0,10">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -310,38 +315,38 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="同步方向" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource LblDirection}" VerticalAlignment="Center"/>
                             <ComboBox Grid.Column="1" x:Name="CmbDirection" SelectedIndex="0" Margin="0,2">
-                                <ComboBoxItem Content="双向同步（按修改时间）"/>
-                                <ComboBoxItem Content="① → ② 镜像"/>
-                                <ComboBoxItem Content="② → ① 镜像"/>
+                                <ComboBoxItem Content="{DynamicResource DirTwoWay}"/>
+                                <ComboBoxItem Content="{DynamicResource DirLeftToRight}"/>
+                                <ComboBoxItem Content="{DynamicResource DirRightToLeft}"/>
                             </ComboBox>
-                            <Button Grid.Column="2" Content="⇅ 交换 ① 与 ②" Click="BtnSwap_Click"
+                            <Button Grid.Column="2" Content="{DynamicResource BtnSwap}" Click="BtnSwap_Click"
                                     Padding="12,2" Margin="8,2,0,2"
-                                    ToolTip="交换 ① 与 ② 的路径、SFTP 参数与过滤规则"/>
+                                    ToolTip="{DynamicResource TipSwap}"/>
                         </Grid>
-                        <CheckBox x:Name="ChkDeleteExtraneous" Content="镜像时删除目标端多余的文件和目录"
+                        <CheckBox x:Name="ChkDeleteExtraneous" Content="{DynamicResource ChkDeleteExtraneous}"
                                   IsChecked="True" Margin="76,8,0,0"/>
                     </StackPanel>
                 </GroupBox>
 
-                <GroupBox Header="执行" Padding="8" Margin="0,0,0,10">
+                <GroupBox Header="{DynamicResource HeaderRun}" Padding="8" Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="功能" Width="76" VerticalAlignment="Center"/>
-                        <Button x:Name="BtnScan" Content="开始扫描" Click="BtnScan_Click" Padding="14,5"
+                        <TextBlock Text="{DynamicResource LblFunction}" Width="76" VerticalAlignment="Center"/>
+                        <Button x:Name="BtnScan" Content="{DynamicResource ActionScan}" Click="BtnScan_Click" Padding="14,5"
                                 Margin="0,0,8,0"
-                                ToolTip="扫描两端并显示同步计划，确认后只关闭窗口，不执行同步"/>
-                        <Button x:Name="BtnSync" Content="立即同步" Click="BtnSync_Click" Padding="14,5"
-                                ToolTip="先显示同步计划，确认后执行同步"/>
+                                ToolTip="{DynamicResource TipScan}"/>
+                        <Button x:Name="BtnSync" Content="{DynamicResource ActionSyncNow}" Click="BtnSync_Click" Padding="14,5"
+                                ToolTip="{DynamicResource TipSyncNow}"/>
                     </StackPanel>
                 </GroupBox>
 
-                <Button x:Name="BtnFilterToggle" Content="▸ 文件过滤" Click="BtnFilterToggle_Click"
+                <Button x:Name="BtnFilterToggle" Content="{DynamicResource FilterToggleExpand}" Click="BtnFilterToggle_Click"
                         HorizontalAlignment="Left" Padding="8,1" Margin="0,0,0,6" FontSize="12"
                         Foreground="#555555" BorderThickness="0" Background="Transparent"
-                        ToolTip="展开或收起过滤规则"/>
+                        ToolTip="{DynamicResource TipFilterToggle}"/>
 
-                <GroupBox x:Name="GrpFilter" Header="文件过滤（匹配的文件与目录不参与同步，① 与 ② 的规则合并生效）"
+                <GroupBox x:Name="GrpFilter" Header="{DynamicResource HeaderFilter}"
                           Padding="8" Margin="0,0,0,10" Visibility="Collapsed">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -350,25 +355,25 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="① 的过滤规则" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock Text="{DynamicResource LblExcludes1}" FontWeight="SemiBold" Margin="0,0,0,4"/>
                             <TextBox x:Name="TxtExcludes1" AcceptsReturn="True" Height="76" Padding="4"
                                      FontFamily="Consolas" VerticalScrollBarVisibility="Auto"
                                      HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
-                            <Button Content="过滤设置…" Click="BtnFilter1_Click" Padding="10,4"
+                            <Button Content="{DynamicResource BtnFilterSettings}" Click="BtnFilter1_Click" Padding="10,4"
                                     HorizontalAlignment="Left" Margin="0,6,0,0"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="② 的过滤规则" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <TextBlock Text="{DynamicResource LblExcludes2}" FontWeight="SemiBold" Margin="0,0,0,4"/>
                             <TextBox x:Name="TxtExcludes2" AcceptsReturn="True" Height="76" Padding="4"
                                      FontFamily="Consolas" VerticalScrollBarVisibility="Auto"
                                      HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap"/>
-                            <Button Content="过滤设置…" Click="BtnFilter2_Click" Padding="10,4"
+                            <Button Content="{DynamicResource BtnFilterSettings}" Click="BtnFilter2_Click" Padding="10,4"
                                     HorizontalAlignment="Left" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Grid>
                 </GroupBox>
 
-                <GroupBox Header="日志" Padding="8">
+                <GroupBox Header="{DynamicResource HeaderLog}" Padding="8">
                     <TextBox x:Name="TxtLog" Height="200" IsReadOnly="True" FontFamily="Consolas"
                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
                              TextWrapping="NoWrap"/>
