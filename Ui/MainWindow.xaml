@@ -41,6 +41,10 @@
                               Click="MenuLanguage_Click"/>
                     <MenuItem x:Name="MenuLangGerman" Header="Deutsch" Tag="de-DE" IsCheckable="True"
                               Click="MenuLanguage_Click"/>
+                    <MenuItem x:Name="MenuLangFrench" Header="Français" Tag="fr-FR" IsCheckable="True"
+                              Click="MenuLanguage_Click"/>
+                    <MenuItem x:Name="MenuLangArabic" Header="العربية" Tag="ar-SA" IsCheckable="True"
+                              Click="MenuLanguage_Click"/>
                 </MenuItem>
                 <MenuItem Header="{DynamicResource MnuTheme}" IsEnabled="False"/>
                 <Separator/>

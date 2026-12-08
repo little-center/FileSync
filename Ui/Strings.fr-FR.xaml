@@ -1,0 +1,203 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:String x:Key="AppTitle">FileSync Synchronisation</sys:String>
+
+    <sys:String x:Key="MnuFile">Fichier(_F)</sys:String>
+    <sys:String x:Key="MnuActions">Actions(_A)</sys:String>
+    <sys:String x:Key="MnuOptions">Options(_O)</sys:String>
+    <sys:String x:Key="MnuHelp">Aide(_H)</sys:String>
+    <sys:String x:Key="MnuNewConfig">Nouvelle configuration</sys:String>
+    <sys:String x:Key="MnuLoadConfig">Charger un fichier de configuration…</sys:String>
+    <sys:String x:Key="MnuLoadFolder">Charger depuis un dossier…</sys:String>
+    <sys:String x:Key="MnuSaveConfig">Enregistrer la configuration</sys:String>
+    <sys:String x:Key="MnuExit">Quitter</sys:String>
+    <sys:String x:Key="ActionScan">Analyser</sys:String>
+    <sys:String x:Key="ActionSyncNow">Synchroniser maintenant</sys:String>
+    <sys:String x:Key="MnuBrowseLeft">Parcourir le chemin ①</sys:String>
+    <sys:String x:Key="MnuBrowseRight">Parcourir le chemin ②</sys:String>
+    <sys:String x:Key="MnuDirection">Sens de synchronisation</sys:String>
+    <sys:String x:Key="DirTwoWay">Bidirectionnel (selon la date de modification)</sys:String>
+    <sys:String x:Key="DirLeftToRight">Miroir ① → ②</sys:String>
+    <sys:String x:Key="DirRightToLeft">Miroir ② → ①</sys:String>
+    <sys:String x:Key="MnuLanguage">Langue</sys:String>
+    <sys:String x:Key="MnuTheme">Thème</sys:String>
+    <sys:String x:Key="MnuOpenDataDir">Ouvrir le dossier de données</sys:String>
+    <sys:String x:Key="MnuOpenLogDir">Ouvrir le dossier des journaux</sys:String>
+    <sys:String x:Key="MnuAbout">À propos de FileSync</sys:String>
+
+    <sys:String x:Key="CtxSync">Synchroniser</sys:String>
+    <sys:String x:Key="CtxSyncDryRun">Synchroniser (simulation)</sys:String>
+    <sys:String x:Key="CtxSave">Enregistrer</sys:String>
+    <sys:String x:Key="CtxDuplicate">Dupliquer</sys:String>
+    <sys:String x:Key="CtxOpenLeft">Ouvrir le chemin ①</sys:String>
+    <sys:String x:Key="CtxOpenRight">Ouvrir le chemin ②</sys:String>
+    <sys:String x:Key="CtxProperties">Propriétés</sys:String>
+
+    <sys:String x:Key="BtnAddFile">Ajouter un fichier de configuration…</sys:String>
+    <sys:String x:Key="BtnLoadFolder">Charger depuis un dossier…</sys:String>
+    <sys:String x:Key="BtnNewConfig">Nouvelle configuration</sys:String>
+    <sys:String x:Key="BtnRemoveConfig">Retirer la configuration</sys:String>
+    <sys:String x:Key="LblConfigName">Nom de la configuration</sys:String>
+    <sys:String x:Key="BtnSaveConfig">Enregistrer la configuration</sys:String>
+
+    <sys:String x:Key="HeaderSide1">Côté ①</sys:String>
+    <sys:String x:Key="HeaderSide2">Côté ②</sys:String>
+    <sys:String x:Key="LblType">Type</sys:String>
+    <sys:String x:Key="TypeLocal">Dossier local</sys:String>
+    <sys:String x:Key="TypeSftp">SFTP distant</sys:String>
+    <sys:String x:Key="LblRootPath">Chemin racine</sys:String>
+    <sys:String x:Key="BtnBrowse">Parcourir…</sys:String>
+    <sys:String x:Key="LblHost">Hôte</sys:String>
+    <sys:String x:Key="LblPort">Port</sys:String>
+    <sys:String x:Key="LblUser">Nom d’utilisateur</sys:String>
+    <sys:String x:Key="StatusDisconnected">Non connecté</sys:String>
+    <sys:String x:Key="StatusConnecting">Connexion…</sys:String>
+    <sys:String x:Key="StatusConnected">Connecté</sys:String>
+    <sys:String x:Key="LblPassword">Mot de passe</sys:String>
+    <sys:String x:Key="BtnTestConnection">Tester</sys:String>
+    <sys:String x:Key="LblPrivateKey">Clé privée</sys:String>
+    <sys:String x:Key="LblKeyPassphrase">Phrase secrète de la clé</sys:String>
+    <sys:String x:Key="SftpDetailExpand">▾ Afficher mot de passe et clé</sys:String>
+    <sys:String x:Key="SftpDetailCollapse">▴ Masquer mot de passe et clé</sys:String>
+
+    <sys:String x:Key="HeaderSyncSettings">Paramètres de synchronisation</sys:String>
+    <sys:String x:Key="LblDirection">Sens</sys:String>
+    <sys:String x:Key="BtnSwap">⇅ Échanger ① et ②</sys:String>
+    <sys:String x:Key="TipSwap">Échanger les chemins, les paramètres SFTP et les filtres de ① et ②</sys:String>
+    <sys:String x:Key="ChkDeleteExtraneous">Supprimer les fichiers et dossiers superflus sur la cible lors de la mise en miroir</sys:String>
+
+    <sys:String x:Key="HeaderRun">Exécution</sys:String>
+    <sys:String x:Key="LblFunction">Action</sys:String>
+    <sys:String x:Key="TipScan">Analyse les deux côtés et affiche le plan ; confirmer ne fait que fermer la fenêtre</sys:String>
+    <sys:String x:Key="TipSyncNow">Afficher d’abord le plan, puis synchroniser après confirmation</sys:String>
+
+    <sys:String x:Key="FilterToggleExpand">▸ Filtres de fichiers</sys:String>
+    <sys:String x:Key="FilterToggleCollapse">▾ Filtres de fichiers</sys:String>
+    <sys:String x:Key="TipFilterToggle">Déplier ou replier les règles de filtrage</sys:String>
+    <sys:String x:Key="HeaderFilter">Filtres de fichiers (les fichiers et dossiers correspondants sont ignorés ; les règles de ① et ② sont combinées)</sys:String>
+    <sys:String x:Key="LblExcludes1">Filtres de ①</sys:String>
+    <sys:String x:Key="LblExcludes2">Filtres de ②</sys:String>
+    <sys:String x:Key="BtnFilterSettings">Paramètres des filtres…</sys:String>
+    <sys:String x:Key="HeaderLog">Journal</sys:String>
+
+    <sys:String x:Key="ConfigDirNew">Nouveau dossier : </sys:String>
+    <sys:String x:Key="ConfigDirIndex">Fichier d’index : </sys:String>
+
+    <sys:String x:Key="PreviewTitle">Plan de synchronisation</sys:String>
+    <sys:String x:Key="LblDirectionColumn">Sens</sys:String>
+    <sys:String x:Key="CtxCompare">Comparer</sys:String>
+    <sys:String x:Key="BtnConfirm">Confirmer</sys:String>
+    <sys:String x:Key="BtnCancel">Annuler</sys:String>
+    <sys:String x:Key="BtnOk">OK</sys:String>
+    <sys:String x:Key="BtnClose">Fermer</sys:String>
+    <sys:String x:Key="PreviewEmpty">Rien à synchroniser</sys:String>
+    <sys:String x:Key="PreviewSummaryCopies">Copier {0} fichiers, supprimer {1}</sys:String>
+    <sys:String x:Key="PreviewSummaryConflicts">Copier {0} fichiers, supprimer {1}, {2} conflits (utilisez d’abord Comparer par clic droit)</sys:String>
+    <sys:String x:Key="PreviewRefreshFailed">Échec de l’actualisation du plan : </sys:String>
+    <sys:String x:Key="ArrowConflict">Conflit</sys:String>
+    <sys:String x:Key="ConflictTitle">Conflits</sys:String>
+    <sys:String x:Key="ConflictMessage">{0} fichiers en conflit : les deux côtés diffèrent avec des dates de modification proches, le sens est donc inconnu.{1}Utilisez « Comparer » par clic droit dans la liste pour les résoudre avant de confirmer.</sys:String>
+    <sys:String x:Key="PathNotFound">Chemin introuvable</sys:String>
+    <sys:String x:Key="OpenPathTitle">Ouvrir le chemin</sys:String>
+
+    <sys:String x:Key="ProgressTitle">Progression de la synchronisation</sys:String>
+    <sys:String x:Key="ProgressPreparing">Préparation de la synchronisation…</sys:String>
+    <sys:String x:Key="ProgressCounting">Comptage des fichiers…</sys:String>
+    <sys:String x:Key="ProgressCount">Restant {0} / total {1}</sys:String>
+
+    <sys:String x:Key="DiffTitle">Comparer les fichiers</sys:String>
+    <sys:String x:Key="BtnSaveSide">Enregistrer</sys:String>
+    <sys:String x:Key="TipSaveLeft">Écrire les modifications dans le fichier du côté ①</sys:String>
+    <sys:String x:Key="TipSaveRight">Écrire les modifications dans le fichier du côté ②</sys:String>
+    <sys:String x:Key="DiffReading">Lecture des fichiers…</sys:String>
+    <sys:String x:Key="DiffLineCount">{0} lignes</sys:String>
+    <sys:String x:Key="DiffCannotCompare">Impossible de comparer les deux côtés ; voir la raison dans chaque en-tête</sys:String>
+    <sys:String x:Key="DiffNeitherLoaded">Aucun des deux côtés n’a pu être chargé</sys:String>
+    <sys:String x:Key="DiffIdentical">Les deux côtés sont identiques</sys:String>
+    <sys:String x:Key="DiffChangedLines">{0} lignes diffèrent</sys:String>
+    <sys:String x:Key="SideMissing">Fichier absent de ce côté</sys:String>
+    <sys:String x:Key="SideTooLarge">Le fichier dépasse 4 Mo et ne peut pas être chargé</sys:String>
+    <sys:String x:Key="SideNotText">Fichier non texte ; impossible à charger</sys:String>
+    <sys:String x:Key="SideUnknownEncoding">Encodage de texte inconnu ; impossible à charger</sys:String>
+    <sys:String x:Key="SideReadFailed">Échec de lecture : </sys:String>
+    <sys:String x:Key="SaveTitle">Enregistrer</sys:String>
+    <sys:String x:Key="SaveFailed">Échec de l’enregistrement : </sys:String>
+    <sys:String x:Key="SavedAt">Enregistré {0}</sys:String>
+
+    <sys:String x:Key="FilterTitle">Règles de filtrage</sys:String>
+    <sys:String x:Key="FilterHelp">Une règle par ligne. Les jokers * et ? sont pris en charge, ** correspond à n’importe quelle profondeur ; un / final désigne un dossier ; le préfixe regex: désigne une expression régulière. Les fichiers et dossiers correspondants sont ignorés lors de la synchronisation.</sys:String>
+    <sys:String x:Key="BtnAdd">Ajouter</sys:String>
+    <sys:String x:Key="BtnRemoveSelected">Retirer la sélection</sys:String>
+
+    <sys:String x:Key="RemoteBrowseTitle">Sélectionner un dossier distant</sys:String>
+    <sys:String x:Key="LblCurrentPath">Chemin actuel</sys:String>
+    <sys:String x:Key="BtnGo">Aller</sys:String>
+    <sys:String x:Key="RemoteDirCount">{0} dossiers</sys:String>
+    <sys:String x:Key="RemoteReadFailed">Échec de la lecture du dossier : </sys:String>
+
+    <sys:String x:Key="EndpointLocalPrefix">Local </sys:String>
+
+    <sys:String x:Key="NewConfigName">Nouvelle configuration</sys:String>
+    <sys:String x:Key="ConfirmSaveTitle">Enregistrer les modifications</sys:String>
+    <sys:String x:Key="ConfirmSaveMessage">La configuration « {0} » contient des modifications non enregistrées. Voulez-vous les enregistrer ?</sys:String>
+    <sys:String x:Key="HintTitle">Remarque</sys:String>
+    <sys:String x:Key="CannotSaveTitle">Enregistrement impossible</sys:String>
+    <sys:String x:Key="SaveFailedTitle">Échec de l’enregistrement</sys:String>
+    <sys:String x:Key="SelectConfigSaveLocation">Choisir l’emplacement du fichier de configuration</sys:String>
+    <sys:String x:Key="SelectConfigFileTitle">Sélectionner un fichier de configuration</sys:String>
+    <sys:String x:Key="ConfigFileFilter">Fichiers de configuration (*.json)|*.json|Tous les fichiers (*.*)|*.*</sys:String>
+    <sys:String x:Key="SelectConfigFolderTitle">Choisir le dossier contenant les fichiers de configuration</sys:String>
+    <sys:String x:Key="SelectFolderTitle">Sélectionner un dossier</sys:String>
+    <sys:String x:Key="SelectKeyFileTitle">Sélectionner le fichier de clé privée</sys:String>
+    <sys:String x:Key="AllFilesFilter">Tous les fichiers|*.*</sys:String>
+    <sys:String x:Key="AddFailedTitle">Échec de l’ajout</sys:String>
+    <sys:String x:Key="LoadFailedTitle">Échec du chargement</sys:String>
+    <sys:String x:Key="RemoveFailedTitle">Échec du retrait</sys:String>
+    <sys:String x:Key="DuplicateConfigTitle">Dupliquer la configuration</sys:String>
+    <sys:String x:Key="RemoveConfigTitle">Retirer la configuration</sys:String>
+    <sys:String x:Key="RemoveConfirmMessage">Retirer la configuration « {0} » de la liste ?{1}Le fichier de configuration lui-même n’est pas supprimé.</sys:String>
+    <sys:String x:Key="PropertiesTitle">Propriétés de la configuration</sys:String>
+    <sys:String x:Key="PropName">Nom de la configuration</sys:String>
+    <sys:String x:Key="PropPath">Chemin de stockage</sys:String>
+    <sys:String x:Key="PropCreated">Créé</sys:String>
+    <sys:String x:Key="PropModified">Modifié</sys:String>
+    <sys:String x:Key="AboutVersion">Version : {0}</sys:String>
+    <sys:String x:Key="AboutDataDir">Dossier de données : {0}</sys:String>
+    <sys:String x:Key="AboutLogDir">Dossier des journaux : {0}</sys:String>
+    <sys:String x:Key="ConnectFailedTitle">Échec de la connexion</sys:String>
+    <sys:String x:Key="ConnectFailedMessage">Échec de la connexion de {0} : {1}</sys:String>
+    <sys:String x:Key="TestLocalNotNeeded">{0} est un dossier local ; aucun test de connexion nécessaire</sys:String>
+    <sys:String x:Key="TestNeedHostUser">{0} nécessite un hôte et un nom d’utilisateur</sys:String>
+    <sys:String x:Key="TestNeedCredential">{0} nécessite un mot de passe ou un fichier de clé privée</sys:String>
+    <sys:String x:Key="RemoteConnectFailedMessage">Impossible de se connecter au serveur distant : {0}</sys:String>
+    <sys:String x:Key="ValidationNameEmpty">Le nom de la configuration ne peut pas être vide</sys:String>
+    <sys:String x:Key="ValidationLeftRootEmpty">Saisissez le chemin local du côté ①</sys:String>
+    <sys:String x:Key="ValidationRightRootEmpty">Saisissez le chemin local du côté ②</sys:String>
+    <sys:String x:Key="ValidationLeftSftpIncomplete">Le SFTP du côté ① nécessite un hôte et un nom d’utilisateur</sys:String>
+    <sys:String x:Key="ValidationRightSftpIncomplete">Le SFTP du côté ② nécessite un hôte et un nom d’utilisateur</sys:String>
+    <sys:String x:Key="SelectConfigFirstHint">Sélectionnez d’abord une configuration</sys:String>
+    <sys:String x:Key="LogWarningPrefix">Avertissement : </sys:String>
+    <sys:String x:Key="LogErrorPrefix">Erreur : </sys:String>
+    <sys:String x:Key="LogSaved">Enregistré : {0}</sys:String>
+    <sys:String x:Key="LogSelectConfigFirst">Sélectionnez ou créez d’abord une configuration</sys:String>
+    <sys:String x:Key="LogDuplicated">Dupliqué : {0} → {1}</sys:String>
+    <sys:String x:Key="LogAddedConfig">Configuration ajoutée : {0}</sys:String>
+    <sys:String x:Key="LogFolderLoaded">{0} configurations chargées depuis le dossier : {1}</sys:String>
+    <sys:String x:Key="LogNewDraft">Nouvelle ébauche créée ; saisissez les chemins puis cliquez sur « Enregistrer la configuration » pour choisir l’emplacement</sys:String>
+    <sys:String x:Key="LogDiscardedDraft">Nouvelle configuration non enregistrée abandonnée</sys:String>
+    <sys:String x:Key="LogRemoved">Retiré de la liste : {0} (le fichier de configuration reste à sa place)</sys:String>
+    <sys:String x:Key="LogConnecting">Connexion à {0} : {1}:{2}…</sys:String>
+    <sys:String x:Key="LogConnected">{0} connecté (dossier personnel : {1})</sys:String>
+    <sys:String x:Key="LogOpenRemoteFailed">Échec de l’ouverture du dossier distant : {0}</sys:String>
+    <sys:String x:Key="LogSwapped">Chemins, paramètres SFTP et règles de filtrage de ① et ② échangés</sys:String>
+    <sys:String x:Key="LogPreviewHeader">===== Aperçu du plan : {0} =====</sys:String>
+    <sys:String x:Key="LogPreviewConfirmed">Plan de synchronisation confirmé (aucune synchronisation effectuée)</sys:String>
+    <sys:String x:Key="LogPreviewCancelled">Synchronisation annulée</sys:String>
+    <sys:String x:Key="LogPreviewFailed">Échec de l’aperçu : {0}</sys:String>
+    <sys:String x:Key="LogSyncHeader">===== Synchronisation démarrée : {0} =====</sys:String>
+    <sys:String x:Key="LogSyncFailed">Échec de la synchronisation : {0}</sys:String>
+    <sys:String x:Key="LogLogSaveFailed">Échec de l’enregistrement du journal : {0}</sys:String>
+    <sys:String x:Key="PreviewFailedTitle">Échec de l’aperçu</sys:String>
+    <sys:String x:Key="SyncAbortedMessage">{0} fichiers en conflit ont été détectés ; les deux côtés diffèrent avec des dates de modification proches, cette synchronisation a donc été interrompue.{1}Cliquez sur « Analyser » pour voir le plan, utilisez « Comparer » par clic droit dans la fenêtre d’aperçu pour résoudre les conflits, puis synchronisez à nouveau.</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,203 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <sys:String x:Key="AppTitle">FileSync مزامنة الملفات</sys:String>
+
+    <sys:String x:Key="MnuFile">ملف(_F)</sys:String>
+    <sys:String x:Key="MnuActions">إجراءات(_A)</sys:String>
+    <sys:String x:Key="MnuOptions">خيارات(_O)</sys:String>
+    <sys:String x:Key="MnuHelp">مساعدة(_H)</sys:String>
+    <sys:String x:Key="MnuNewConfig">ملف تكوين جديد</sys:String>
+    <sys:String x:Key="MnuLoadConfig">تحميل ملف التكوين…</sys:String>
+    <sys:String x:Key="MnuLoadFolder">تحميل من مجلد…</sys:String>
+    <sys:String x:Key="MnuSaveConfig">حفظ ملف التكوين</sys:String>
+    <sys:String x:Key="MnuExit">خروج</sys:String>
+    <sys:String x:Key="ActionScan">فحص</sys:String>
+    <sys:String x:Key="ActionSyncNow">مزامنة الآن</sys:String>
+    <sys:String x:Key="MnuBrowseLeft">استعراض المسار ①</sys:String>
+    <sys:String x:Key="MnuBrowseRight">استعراض المسار ②</sys:String>
+    <sys:String x:Key="MnuDirection">اتجاه المزامنة</sys:String>
+    <sys:String x:Key="DirTwoWay">ثنائي الاتجاه (حسب وقت التعديل)</sys:String>
+    <sys:String x:Key="DirLeftToRight">نسخ مطابق ① → ②</sys:String>
+    <sys:String x:Key="DirRightToLeft">نسخ مطابق ② → ①</sys:String>
+    <sys:String x:Key="MnuLanguage">اللغة</sys:String>
+    <sys:String x:Key="MnuTheme">المظهر</sys:String>
+    <sys:String x:Key="MnuOpenDataDir">فتح مجلد البيانات</sys:String>
+    <sys:String x:Key="MnuOpenLogDir">فتح مجلد السجلات</sys:String>
+    <sys:String x:Key="MnuAbout">حول FileSync</sys:String>
+
+    <sys:String x:Key="CtxSync">مزامنة</sys:String>
+    <sys:String x:Key="CtxSyncDryRun">مزامنة (تجريبية)</sys:String>
+    <sys:String x:Key="CtxSave">حفظ</sys:String>
+    <sys:String x:Key="CtxDuplicate">تكرار</sys:String>
+    <sys:String x:Key="CtxOpenLeft">فتح المسار ①</sys:String>
+    <sys:String x:Key="CtxOpenRight">فتح المسار ②</sys:String>
+    <sys:String x:Key="CtxProperties">خصائص</sys:String>
+
+    <sys:String x:Key="BtnAddFile">إضافة ملف تكوين…</sys:String>
+    <sys:String x:Key="BtnLoadFolder">تحميل من مجلد…</sys:String>
+    <sys:String x:Key="BtnNewConfig">تكوين جديد</sys:String>
+    <sys:String x:Key="BtnRemoveConfig">إزالة التكوين</sys:String>
+    <sys:String x:Key="LblConfigName">اسم التكوين</sys:String>
+    <sys:String x:Key="BtnSaveConfig">حفظ التكوين</sys:String>
+
+    <sys:String x:Key="HeaderSide1">الطرف ①</sys:String>
+    <sys:String x:Key="HeaderSide2">الطرف ②</sys:String>
+    <sys:String x:Key="LblType">النوع</sys:String>
+    <sys:String x:Key="TypeLocal">مجلد محلي</sys:String>
+    <sys:String x:Key="TypeSftp">SFTP بعيد</sys:String>
+    <sys:String x:Key="LblRootPath">المسار الجذري</sys:String>
+    <sys:String x:Key="BtnBrowse">استعراض…</sys:String>
+    <sys:String x:Key="LblHost">المضيف</sys:String>
+    <sys:String x:Key="LblPort">المنفذ</sys:String>
+    <sys:String x:Key="LblUser">اسم المستخدم</sys:String>
+    <sys:String x:Key="StatusDisconnected">غير متصل</sys:String>
+    <sys:String x:Key="StatusConnecting">جارٍ الاتصال…</sys:String>
+    <sys:String x:Key="StatusConnected">متصل</sys:String>
+    <sys:String x:Key="LblPassword">كلمة المرور</sys:String>
+    <sys:String x:Key="BtnTestConnection">اختبار</sys:String>
+    <sys:String x:Key="LblPrivateKey">المفتاح الخاص</sys:String>
+    <sys:String x:Key="LblKeyPassphrase">عبارة مرور المفتاح</sys:String>
+    <sys:String x:Key="SftpDetailExpand">▾ إظهار كلمة المرور والمفتاح</sys:String>
+    <sys:String x:Key="SftpDetailCollapse">▴ إخفاء كلمة المرور والمفتاح</sys:String>
+
+    <sys:String x:Key="HeaderSyncSettings">إعدادات المزامنة</sys:String>
+    <sys:String x:Key="LblDirection">الاتجاه</sys:String>
+    <sys:String x:Key="BtnSwap">⇅ تبديل ① و ②</sys:String>
+    <sys:String x:Key="TipSwap">تبديل المسارات وإعدادات SFTP وقواعد التصفية بين ① و ②</sys:String>
+    <sys:String x:Key="ChkDeleteExtraneous">حذف الملفات والمجلدات الزائدة على الهدف عند النسخ المطابق</sys:String>
+
+    <sys:String x:Key="HeaderRun">التنفيذ</sys:String>
+    <sys:String x:Key="LblFunction">الإجراء</sys:String>
+    <sys:String x:Key="TipScan">فحص الطرفين وعرض الخطة؛ التأكيد يغلق النافذة فقط دون تنفيذ المزامنة</sys:String>
+    <sys:String x:Key="TipSyncNow">عرض الخطة أولاً ثم المزامنة بعد التأكيد</sys:String>
+
+    <sys:String x:Key="FilterToggleExpand">▸ تصفية الملفات</sys:String>
+    <sys:String x:Key="FilterToggleCollapse">▾ تصفية الملفات</sys:String>
+    <sys:String x:Key="TipFilterToggle">توسيع أو طي قواعد التصفية</sys:String>
+    <sys:String x:Key="HeaderFilter">تصفية الملفات (تُستثنى الملفات والمجلدات المطابقة؛ تُدمج قواعد ① و ②)</sys:String>
+    <sys:String x:Key="LblExcludes1">تصفية ①</sys:String>
+    <sys:String x:Key="LblExcludes2">تصفية ②</sys:String>
+    <sys:String x:Key="BtnFilterSettings">إعدادات التصفية…</sys:String>
+    <sys:String x:Key="HeaderLog">السجل</sys:String>
+
+    <sys:String x:Key="ConfigDirNew">الدليل الجديد: </sys:String>
+    <sys:String x:Key="ConfigDirIndex">ملف الفهرس: </sys:String>
+
+    <sys:String x:Key="PreviewTitle">خطة المزامنة</sys:String>
+    <sys:String x:Key="LblDirectionColumn">الاتجاه</sys:String>
+    <sys:String x:Key="CtxCompare">مقارنة</sys:String>
+    <sys:String x:Key="BtnConfirm">تأكيد</sys:String>
+    <sys:String x:Key="BtnCancel">إلغاء</sys:String>
+    <sys:String x:Key="BtnOk">موافق</sys:String>
+    <sys:String x:Key="BtnClose">إغلاق</sys:String>
+    <sys:String x:Key="PreviewEmpty">لا يوجد ما يجب مزامنته</sys:String>
+    <sys:String x:Key="PreviewSummaryCopies">نسخ {0} ملفًا، حذف {1}</sys:String>
+    <sys:String x:Key="PreviewSummaryConflicts">نسخ {0} ملفًا، حذف {1}، {2} تعارضات (استخدم «مقارنة» بالنقر بزر الماوس الأيمن أولاً)</sys:String>
+    <sys:String x:Key="PreviewRefreshFailed">فشل تحديث الخطة: </sys:String>
+    <sys:String x:Key="ArrowConflict">تعارض</sys:String>
+    <sys:String x:Key="ConflictTitle">تعارضات</sys:String>
+    <sys:String x:Key="ConflictMessage">يوجد {0} ملفات متعارضة: يختلف الطرفان مع أوقات تعديل متقاربة، لذا لا يمكن تحديد الاتجاه.{1}انقر بزر الماوس الأيمن على «مقارنة» في القائمة لحلها قبل التأكيد.</sys:String>
+    <sys:String x:Key="PathNotFound">المسار غير موجود</sys:String>
+    <sys:String x:Key="OpenPathTitle">فتح المسار</sys:String>
+
+    <sys:String x:Key="ProgressTitle">تقدم المزامنة</sys:String>
+    <sys:String x:Key="ProgressPreparing">جارٍ التحضير للمزامنة…</sys:String>
+    <sys:String x:Key="ProgressCounting">جارٍ عدّ الملفات…</sys:String>
+    <sys:String x:Key="ProgressCount">المتبقي {0} / الإجمالي {1}</sys:String>
+
+    <sys:String x:Key="DiffTitle">مقارنة الملفات</sys:String>
+    <sys:String x:Key="BtnSaveSide">حفظ</sys:String>
+    <sys:String x:Key="TipSaveLeft">كتابة التعديلات مرة أخرى إلى ملف الطرف ①</sys:String>
+    <sys:String x:Key="TipSaveRight">كتابة التعديلات مرة أخرى إلى ملف الطرف ②</sys:String>
+    <sys:String x:Key="DiffReading">جارٍ قراءة الملفات…</sys:String>
+    <sys:String x:Key="DiffLineCount">{0} سطرًا</sys:String>
+    <sys:String x:Key="DiffCannotCompare">تعذّرت مقارنة الطرفين؛ راجع سبب ذلك في كل رأس</sys:String>
+    <sys:String x:Key="DiffNeitherLoaded">تعذّر تحميل أي من الطرفين</sys:String>
+    <sys:String x:Key="DiffIdentical">الطرفان متطابقان</sys:String>
+    <sys:String x:Key="DiffChangedLines">{0} سطرًا مختلفًا</sys:String>
+    <sys:String x:Key="SideMissing">الملف غير موجود في هذا الطرف</sys:String>
+    <sys:String x:Key="SideTooLarge">يتجاوز الملف 4 ميغابايت ولا يمكن تحميله</sys:String>
+    <sys:String x:Key="SideNotText">ليس ملفًا نصيًا؛ لا يمكن تحميله</sys:String>
+    <sys:String x:Key="SideUnknownEncoding">ترميز النص غير معروف؛ لا يمكن تحميله</sys:String>
+    <sys:String x:Key="SideReadFailed">فشلت القراءة: </sys:String>
+    <sys:String x:Key="SaveTitle">حفظ</sys:String>
+    <sys:String x:Key="SaveFailed">فشل الحفظ: </sys:String>
+    <sys:String x:Key="SavedAt">تم الحفظ {0}</sys:String>
+
+    <sys:String x:Key="FilterTitle">قواعد تصفية الملفات</sys:String>
+    <sys:String x:Key="FilterHelp">قاعدة واحدة في كل سطر. تُدعم أحرف البدل * و ?، و ** تطابق أي عمق؛ الشرطة المائلة اللاحقة / تعني مجلدًا؛ البادئة regex: تعني تعبيرًا نمطيًا. تُستثنى الملفات والمجلدات المطابقة أثناء المزامنة.</sys:String>
+    <sys:String x:Key="BtnAdd">إضافة</sys:String>
+    <sys:String x:Key="BtnRemoveSelected">إزالة المحدد</sys:String>
+
+    <sys:String x:Key="RemoteBrowseTitle">اختيار مجلد بعيد</sys:String>
+    <sys:String x:Key="LblCurrentPath">المسار الحالي</sys:String>
+    <sys:String x:Key="BtnGo">انتقال</sys:String>
+    <sys:String x:Key="RemoteDirCount">{0} مجلدًا</sys:String>
+    <sys:String x:Key="RemoteReadFailed">تعذّرت قراءة المجلد: </sys:String>
+
+    <sys:String x:Key="EndpointLocalPrefix">محلي </sys:String>
+
+    <sys:String x:Key="NewConfigName">تكوين جديد</sys:String>
+    <sys:String x:Key="ConfirmSaveTitle">حفظ التغييرات</sys:String>
+    <sys:String x:Key="ConfirmSaveMessage">يحتوي التكوين «{0}» على تغييرات غير محفوظة. هل تريد حفظها؟</sys:String>
+    <sys:String x:Key="HintTitle">تنبيه</sys:String>
+    <sys:String x:Key="CannotSaveTitle">لا يمكن الحفظ</sys:String>
+    <sys:String x:Key="SaveFailedTitle">فشل الحفظ</sys:String>
+    <sys:String x:Key="SelectConfigSaveLocation">اختر مكان حفظ ملف التكوين</sys:String>
+    <sys:String x:Key="SelectConfigFileTitle">اختيار ملف التكوين</sys:String>
+    <sys:String x:Key="ConfigFileFilter">ملفات التكوين (*.json)|*.json|كل الملفات (*.*)|*.*</sys:String>
+    <sys:String x:Key="SelectConfigFolderTitle">اختر المجلد الذي يحتوي على ملفات التكوين</sys:String>
+    <sys:String x:Key="SelectFolderTitle">اختيار مجلد</sys:String>
+    <sys:String x:Key="SelectKeyFileTitle">اختيار ملف المفتاح الخاص</sys:String>
+    <sys:String x:Key="AllFilesFilter">كل الملفات|*.*</sys:String>
+    <sys:String x:Key="AddFailedTitle">فشلت الإضافة</sys:String>
+    <sys:String x:Key="LoadFailedTitle">فشل التحميل</sys:String>
+    <sys:String x:Key="RemoveFailedTitle">فشلت الإزالة</sys:String>
+    <sys:String x:Key="DuplicateConfigTitle">تكرار التكوين</sys:String>
+    <sys:String x:Key="RemoveConfigTitle">إزالة التكوين</sys:String>
+    <sys:String x:Key="RemoveConfirmMessage">هل تريد إزالة التكوين «{0}» من القائمة؟{1}لن يُحذف ملف التكوين نفسه.</sys:String>
+    <sys:String x:Key="PropertiesTitle">خصائص التكوين</sys:String>
+    <sys:String x:Key="PropName">اسم التكوين</sys:String>
+    <sys:String x:Key="PropPath">مسار التخزين</sys:String>
+    <sys:String x:Key="PropCreated">تاريخ الإنشاء</sys:String>
+    <sys:String x:Key="PropModified">تاريخ التعديل</sys:String>
+    <sys:String x:Key="AboutVersion">الإصدار: {0}</sys:String>
+    <sys:String x:Key="AboutDataDir">مجلد البيانات: {0}</sys:String>
+    <sys:String x:Key="AboutLogDir">مجلد السجلات: {0}</sys:String>
+    <sys:String x:Key="ConnectFailedTitle">فشل الاتصال</sys:String>
+    <sys:String x:Key="ConnectFailedMessage">فشل اتصال {0}: {1}</sys:String>
+    <sys:String x:Key="TestLocalNotNeeded">{0} مجلد محلي؛ لا حاجة لاختبار الاتصال</sys:String>
+    <sys:String x:Key="TestNeedHostUser">يتطلب {0} اسم مضيف واسم مستخدم</sys:String>
+    <sys:String x:Key="TestNeedCredential">يتطلب {0} كلمة مرور أو ملف مفتاح خاص</sys:String>
+    <sys:String x:Key="RemoteConnectFailedMessage">تعذّر الاتصال بالخادم البعيد: {0}</sys:String>
+    <sys:String x:Key="ValidationNameEmpty">لا يمكن أن يكون اسم التكوين فارغًا</sys:String>
+    <sys:String x:Key="ValidationLeftRootEmpty">أدخل المسار المحلي للطرف ①</sys:String>
+    <sys:String x:Key="ValidationRightRootEmpty">أدخل المسار المحلي للطرف ②</sys:String>
+    <sys:String x:Key="ValidationLeftSftpIncomplete">يتطلب SFTP في الطرف ① اسم مضيف واسم مستخدم</sys:String>
+    <sys:String x:Key="ValidationRightSftpIncomplete">يتطلب SFTP في الطرف ② اسم مضيف واسم مستخدم</sys:String>
+    <sys:String x:Key="SelectConfigFirstHint">اختر تكوينًا أولاً</sys:String>
+    <sys:String x:Key="LogWarningPrefix">تحذير: </sys:String>
+    <sys:String x:Key="LogErrorPrefix">خطأ: </sys:String>
+    <sys:String x:Key="LogSaved">تم الحفظ: {0}</sys:String>
+    <sys:String x:Key="LogSelectConfigFirst">اختر تكوينًا أو أنشئ واحدًا أولاً</sys:String>
+    <sys:String x:Key="LogDuplicated">تم التكرار: {0} → {1}</sys:String>
+    <sys:String x:Key="LogAddedConfig">تمت إضافة التكوين: {0}</sys:String>
+    <sys:String x:Key="LogFolderLoaded">تم تحميل {0} تكوينًا من المجلد: {1}</sys:String>
+    <sys:String x:Key="LogNewDraft">تم إنشاء مسودة جديدة؛ أدخل المسارات ثم انقر على «حفظ التكوين» لاختيار مكان الحفظ</sys:String>
+    <sys:String x:Key="LogDiscardedDraft">تم التخلي عن التكوين الجديد غير المحفوظ</sys:String>
+    <sys:String x:Key="LogRemoved">تمت الإزالة من القائمة: {0} (يبقى ملف التكوين في مكانه)</sys:String>
+    <sys:String x:Key="LogConnecting">جارٍ الاتصال بـ {0}: {1}:{2}…</sys:String>
+    <sys:String x:Key="LogConnected">تم اتصال {0} (المجلد الرئيسي: {1})</sys:String>
+    <sys:String x:Key="LogOpenRemoteFailed">فشل فتح المجلد البعيد: {0}</sys:String>
+    <sys:String x:Key="LogSwapped">تم تبديل المسارات وإعدادات SFTP وقواعد التصفية بين ① و ②</sys:String>
+    <sys:String x:Key="LogPreviewHeader">===== معاينة الخطة: {0} =====</sys:String>
+    <sys:String x:Key="LogPreviewConfirmed">تم تأكيد خطة المزامنة (لم تُنفَّذ أي مزامنة)</sys:String>
+    <sys:String x:Key="LogPreviewCancelled">تم إلغاء المزامنة</sys:String>
+    <sys:String x:Key="LogPreviewFailed">فشلت المعاينة: {0}</sys:String>
+    <sys:String x:Key="LogSyncHeader">===== بدأت المزامنة: {0} =====</sys:String>
+    <sys:String x:Key="LogSyncFailed">فشلت المزامنة: {0}</sys:String>
+    <sys:String x:Key="LogLogSaveFailed">فشل حفظ السجل: {0}</sys:String>
+    <sys:String x:Key="PreviewFailedTitle">فشلت المعاينة</sys:String>
+    <sys:String x:Key="SyncAbortedMessage">تم العثور على {0} ملفات متعارضة؛ يختلف الطرفان مع أوقات تعديل متقاربة، لذلك تم إيقاف هذه المزامنة.{1}انقر على «فحص» لعرض الخطة، واستخدم «مقارنة» بالنقر بزر الماوس الأيمن في نافذة المعاينة لحل التعارضات، ثم أعد المزامنة.</sys:String>
+</ResourceDictionary>

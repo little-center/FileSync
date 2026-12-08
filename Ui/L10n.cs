@@ -20,10 +20,14 @@ internal static class L10n
 
     public const string German = "de-DE";
 
+    public const string French = "fr-FR";
+
+    public const string Arabic = "ar-SA";
+
     /// <summary>支持的语言，顺序决定语言菜单中的排列。</summary>
     public static readonly string[] SupportedLanguages =
     {
-        Chinese, English, Japanese, Korean, German
+        Chinese, English, Japanese, Korean, German, French, Arabic
     };
 
     private const string ResourcePrefix = "Strings.";
