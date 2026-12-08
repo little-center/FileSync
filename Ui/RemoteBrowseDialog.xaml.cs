@@ -14,6 +14,7 @@ public partial class RemoteBrowseDialog : Window
     public RemoteBrowseDialog(SftpClient client, string initialPath)
     {
         InitializeComponent();
+        FlowDirection = L10n.LayoutDirection;
         _client = client;
         _currentPath = SftpFileProvider.NormalizeRoot(initialPath);
         TxtPath.Text = _currentPath;

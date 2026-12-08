@@ -15,6 +15,7 @@ public partial class SyncPreviewDialog : Window
     public SyncPreviewDialog(SyncConfig config, IReadOnlyList<SyncPreviewItem> items)
     {
         InitializeComponent();
+        FlowDirection = L10n.LayoutDirection;
 
         _config = config;
         TxtHeader.Text = config.Name;
@@ -103,6 +104,11 @@ public partial class SyncPreviewDialog : Window
         public bool IsConflict { get; init; }
     }
 
+    /// <summary>①、② 两列在从右往左排版时会左右互换，箭头方向也要跟着反向。</summary>
+    private static string ArrowToRight => L10n.LayoutDirection == FlowDirection.RightToLeft ? "←" : "→";
+
+    private static string ArrowToLeft => L10n.LayoutDirection == FlowDirection.RightToLeft ? "→" : "←";
+
     private static SyncPreviewRow BuildRow(SyncPreviewItem item, SyncConfig config) => item.Kind switch
     {
         SyncActionKind.CopyLeftToRight => new SyncPreviewRow
@@ -110,7 +116,7 @@ public partial class SyncPreviewDialog : Window
             Left = item.RelativePath,
             LeftFullPath = FullPath(config.Left, item.RelativePath),
             LeftExists = true,
-            Arrow = "→",
+            Arrow = ArrowToRight,
             RelativePath = item.RelativePath,
             Right = item.TargetExists ? item.RelativePath : string.Empty,
             RightFullPath = item.TargetExists ? FullPath(config.Right, item.RelativePath) : string.Empty,
@@ -122,7 +128,7 @@ public partial class SyncPreviewDialog : Window
             Right = item.RelativePath,
             RightFullPath = FullPath(config.Right, item.RelativePath),
             RightExists = true,
-            Arrow = "←",
+            Arrow = ArrowToLeft,
             RelativePath = item.RelativePath,
             Left = item.TargetExists ? item.RelativePath : string.Empty,
             LeftFullPath = item.TargetExists ? FullPath(config.Left, item.RelativePath) : string.Empty,

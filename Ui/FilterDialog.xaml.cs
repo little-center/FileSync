@@ -10,6 +10,7 @@ public partial class FilterDialog : Window
     public FilterDialog(IEnumerable<string> patterns)
     {
         InitializeComponent();
+        FlowDirection = L10n.LayoutDirection;
         _patterns = new ObservableCollection<string>(patterns.Where(p => !string.IsNullOrWhiteSpace(p)));
         LstPatterns.ItemsSource = _patterns;
     }

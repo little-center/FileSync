@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         Closing += OnWindowClosing;
         _store.Load();
         L10n.Apply(_store.Settings.Language);
+        FlowDirection = L10n.LayoutDirection;
         ApplySavedWindowSize();
         UpdateEndpointLabelWidth();
         ReloadList(_store.Settings.LastConfigName);

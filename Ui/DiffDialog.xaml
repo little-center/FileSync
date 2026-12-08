@@ -31,7 +31,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Border Grid.Column="0" BorderBrush="#DDDDDD" BorderThickness="0,0,1,1" Padding="8,4">
-                        <DockPanel>
+                        <DockPanel FlowDirection="LeftToRight">
                             <Button x:Name="BtnSaveLeft" DockPanel.Dock="Right" Content="{DynamicResource BtnSaveSide}" Margin="8,0,0,0"
                                     Padding="10,1" Visibility="Collapsed" Click="BtnSaveLeft_Click"
                                     ToolTip="{DynamicResource TipSaveLeft}"/>
@@ -43,7 +43,7 @@
                     </Border>
                     <Border Grid.Column="1" BorderBrush="#DDDDDD" BorderThickness="0,0,1,1"/>
                     <Border Grid.Column="2" BorderBrush="#DDDDDD" BorderThickness="0,0,0,1" Padding="8,4">
-                        <DockPanel>
+                        <DockPanel FlowDirection="LeftToRight">
                             <Button x:Name="BtnSaveRight" DockPanel.Dock="Right" Content="{DynamicResource BtnSaveSide}" Margin="8,0,0,0"
                                     Padding="10,1" Visibility="Collapsed" Click="BtnSaveRight_Click"
                                     ToolTip="{DynamicResource TipSaveRight}"/>
@@ -94,7 +94,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <Grid Height="20">
+                                        <Grid Height="20" FlowDirection="LeftToRight">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="44"/>
                                                 <ColumnDefinition Width="*"/>
@@ -112,9 +112,11 @@
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
                                                     Visibility="{Binding ShowArrows, Converter={StaticResource BoolToVis}}">
-                                            <Button Content="→" Width="24" Height="18" Padding="0" FontSize="11"
+                                            <Button Content="{Binding OverwriteRightGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    Width="24" Height="18" Padding="0" FontSize="11"
                                                     ToolTip="用左侧内容覆盖右侧" Click="OverwriteRight_Click"/>
-                                            <Button Content="←" Width="24" Height="18" Padding="0" FontSize="11"
+                                            <Button Content="{Binding OverwriteLeftGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    Width="24" Height="18" Padding="0" FontSize="11"
                                                     Margin="2,0,0,0" ToolTip="用右侧内容覆盖左侧"
                                                     Click="OverwriteLeft_Click"/>
                                         </StackPanel>
@@ -131,7 +133,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <Grid Height="20">
+                                        <Grid Height="20" FlowDirection="LeftToRight">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="44"/>
                                                 <ColumnDefinition Width="*"/>

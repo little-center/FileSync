@@ -39,9 +39,16 @@ public partial class DiffDialog : Window
     /// <summary>是否已把编辑结果写回文件；关闭后调用方据此决定是否刷新同步计划。</summary>
     public bool ContentChanged { get; private set; }
 
+    /// <summary>「用 ① 覆盖 ②」的箭头；从右往左排版时 ①② 两列左右互换，箭头方向也要反向。</summary>
+    public string OverwriteRightGlyph => L10n.LayoutDirection == FlowDirection.RightToLeft ? "←" : "→";
+
+    /// <summary>「用 ② 覆盖 ①」的箭头。</summary>
+    public string OverwriteLeftGlyph => L10n.LayoutDirection == FlowDirection.RightToLeft ? "→" : "←";
+
     public DiffDialog(SyncConfig config, string relativePath, bool leftExists, bool rightExists)
     {
         InitializeComponent();
+        FlowDirection = L10n.LayoutDirection;
 
         _config = config;
         _relativePath = relativePath;

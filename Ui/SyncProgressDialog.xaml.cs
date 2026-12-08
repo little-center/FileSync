@@ -9,6 +9,7 @@ public partial class SyncProgressDialog : Window
     public SyncProgressDialog()
     {
         InitializeComponent();
+        FlowDirection = L10n.LayoutDirection;
     }
 
     public void UpdateProgress(SyncProgress progress)

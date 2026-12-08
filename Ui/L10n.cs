@@ -35,6 +35,12 @@ internal static class L10n
     /// <summary>当前语言代码。</summary>
     public static string Current { get; private set; } = Chinese;
 
+    /// <summary>当前语言对应的排版方向；阿拉伯语等从右往左排，其余从左往右。</summary>
+    public static FlowDirection LayoutDirection =>
+        string.Equals(Current, Arabic, StringComparison.OrdinalIgnoreCase)
+            ? FlowDirection.RightToLeft
+            : FlowDirection.LeftToRight;
+
     /// <summary>切换语言；传入无法识别的值时回退为中文。</summary>
     public static void Apply(string? language)
     {
@@ -48,8 +54,9 @@ internal static class L10n
             }
         }
 
-        var resources = Application.Current?.Resources;
-        if (resources is null)
+        var app = Application.Current;
+        var resources = app?.Resources;
+        if (app is null || resources is null)
         {
             return;
         }
@@ -67,6 +74,13 @@ internal static class L10n
         {
             Source = new Uri($"/FileSync;component/Ui/Strings.{Current}.xaml", UriKind.Relative)
         });
+
+        // 切换语言时已经打开的窗口也要跟着切换排版方向。
+        var direction = LayoutDirection;
+        foreach (Window window in app.Windows)
+        {
+            window.FlowDirection = direction;
+        }
     }
 
     /// <summary>读取当前语言的字符串。</summary>
