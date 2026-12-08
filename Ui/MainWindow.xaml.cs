@@ -41,10 +41,12 @@ public partial class MainWindow : Window
         DataObject.AddPastingHandler(TxtRightPass, OnPasswordPasting);
         DataObject.AddPastingHandler(TxtRightKeyPass, OnPasswordPasting);
         HookDirtyTracking();
+        CmbDirection.SelectionChanged += (_, _) => UpdateDirectionChecks();
         Closing += OnWindowClosing;
         _store.Load();
         ApplySavedWindowSize();
         ReloadList(_store.Settings.LastConfigName);
+        UpdateDirectionChecks();
 
         var timer = new DispatcherTimer { Interval = LogFlushInterval };
         timer.Tick += (_, _) => FlushLog();
@@ -577,6 +579,36 @@ public partial class MainWindow : Window
 
     private void MenuExit_Click(object sender, RoutedEventArgs e) => Close();
 
+    private void MenuBrowseLeft_Click(object sender, RoutedEventArgs e) => BrowseRoot(true);
+
+    private void MenuBrowseRight_Click(object sender, RoutedEventArgs e) => BrowseRoot(false);
+
+    /// <summary>由菜单选择同步方式，与「同步方向」下拉框保持一致。</summary>
+    private void MenuDirection_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: string tag } || !int.TryParse(tag, out var index))
+        {
+            return;
+        }
+
+        CmbDirection.SelectedIndex = index;
+        UpdateDirectionChecks();
+    }
+
+    /// <summary>让菜单中的勾选状态与当前同步方向一致。</summary>
+    private void UpdateDirectionChecks()
+    {
+        if (MenuDirTwoWay is null)
+        {
+            return;
+        }
+
+        var index = CmbDirection.SelectedIndex;
+        MenuDirTwoWay.IsChecked = index == 0;
+        MenuDirLeftToRight.IsChecked = index == 1;
+        MenuDirRightToLeft.IsChecked = index == 2;
+    }
+
     private void MenuOpenDataDir_Click(object sender, RoutedEventArgs e)
     {
         Directory.CreateDirectory(ConfigStore.AppDirectory);
@@ -784,8 +816,17 @@ public partial class MainWindow : Window
         }
 
         // 远程类型且尚未连接时，浏览按钮不可用
-        BtnLeftRootBrowse.IsEnabled = CmbLeftType.SelectedIndex == 0 || _verifiedLeft is not null;
-        BtnRightRootBrowse.IsEnabled = CmbRightType.SelectedIndex == 0 || _verifiedRight is not null;
+        var leftEnabled = CmbLeftType.SelectedIndex == 0 || _verifiedLeft is not null;
+        var rightEnabled = CmbRightType.SelectedIndex == 0 || _verifiedRight is not null;
+        BtnLeftRootBrowse.IsEnabled = leftEnabled;
+        BtnRightRootBrowse.IsEnabled = rightEnabled;
+
+        // 菜单中的「浏览①/②路径」与对应按钮保持同样的可用状态
+        if (MenuBrowseLeft is not null && MenuBrowseRight is not null)
+        {
+            MenuBrowseLeft.IsEnabled = leftEnabled;
+            MenuBrowseRight.IsEnabled = rightEnabled;
+        }
     }
 
     private void LeftSftpField_Changed(object sender, TextChangedEventArgs e) => InvalidateLeftConnection();

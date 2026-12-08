@@ -11,9 +11,25 @@
                 <Separator/>
                 <MenuItem Header="退出" Click="MenuExit_Click"/>
             </MenuItem>
-            <MenuItem Header="选项(_O)">
+            <MenuItem Header="操作(_A)">
                 <MenuItem Header="开始扫描" Click="BtnScan_Click"/>
                 <MenuItem Header="立即同步" Click="BtnSync_Click"/>
+                <Separator/>
+                <MenuItem x:Name="MenuBrowseLeft" Header="浏览①路径" Click="MenuBrowseLeft_Click"/>
+                <MenuItem x:Name="MenuBrowseRight" Header="浏览②路径" Click="MenuBrowseRight_Click"/>
+                <Separator/>
+                <MenuItem Header="选择同步方式">
+                    <MenuItem x:Name="MenuDirTwoWay" Header="双向同步（按修改时间）" Tag="0"
+                              IsCheckable="True" Click="MenuDirection_Click"/>
+                    <MenuItem x:Name="MenuDirLeftToRight" Header="① → ② 镜像" Tag="1"
+                              IsCheckable="True" Click="MenuDirection_Click"/>
+                    <MenuItem x:Name="MenuDirRightToLeft" Header="② → ① 镜像" Tag="2"
+                              IsCheckable="True" Click="MenuDirection_Click"/>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="选项(_O)">
+                <MenuItem Header="切换语言" IsEnabled="False"/>
+                <MenuItem Header="切换主题" IsEnabled="False"/>
                 <Separator/>
                 <MenuItem Header="打开数据目录" Click="MenuOpenDataDir_Click"/>
                 <MenuItem Header="打开日志目录" Click="MenuOpenLogDir_Click"/>
