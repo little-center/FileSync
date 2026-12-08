@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using FileSync.Core;
 
 namespace FileSync.Ui;
@@ -201,7 +202,61 @@ public partial class DiffDialog : Window
             TxtSummary.Text = L10n.Get("DiffNeitherLoaded");
         }
 
-        LstRows.ItemsSource = _rows;
+        LstLeft.ItemsSource = _rows;
+        LstMid.ItemsSource = _rows;
+        LstRight.ItemsSource = _rows;
+    }
+
+    /// <summary>滚动事件在三个列表之间同步垂直位置，避免互相触发的循环。</summary>
+    private bool _syncingScroll;
+
+    private void Pane_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (_syncingScroll || sender is not ListBox source || e.VerticalChange == 0)
+        {
+            return;
+        }
+
+        _syncingScroll = true;
+        try
+        {
+            foreach (var pane in new[] { LstLeft, LstMid, LstRight })
+            {
+                if (ReferenceEquals(pane, source))
+                {
+                    continue;
+                }
+
+                var viewer = FindScrollViewer(pane);
+                if (viewer is not null && Math.Abs(viewer.VerticalOffset - e.VerticalOffset) > 0.001)
+                {
+                    viewer.ScrollToVerticalOffset(e.VerticalOffset);
+                }
+            }
+        }
+        finally
+        {
+            _syncingScroll = false;
+        }
+    }
+
+    private static ScrollViewer? FindScrollViewer(DependencyObject element)
+    {
+        if (element is ScrollViewer viewer)
+        {
+            return viewer;
+        }
+
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(element); i++)
+        {
+            var found = FindScrollViewer(VisualTreeHelper.GetChild(element, i));
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     private void ApplySide(bool left, bool loaded, string? error)

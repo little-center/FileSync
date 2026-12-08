@@ -55,10 +55,19 @@
                     </Border>
                 </Grid>
 
-                <!-- 行内容 -->
+                <!-- 行内容：左右两栏各自独立滚动，中间一栏只放差异块的覆盖箭头 -->
                 <Grid>
-                    <ListBox x:Name="LstRows" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- ① 端，内容过长时单独横向滚动 -->
+                    <ListBox x:Name="LstLeft" Grid.Column="0" BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                             ScrollViewer.ScrollChanged="Pane_ScrollChanged"
                              FontFamily="Consolas" FontSize="12">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
@@ -76,96 +85,129 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="64"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- ① 端一行 -->
-                                    <Border Grid.Column="0" BorderBrush="#EEEEEE" BorderThickness="0,0,1,0">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding LeftChanged}" Value="True">
-                                                        <Setter Property="Background" Value="#FFE0E0"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <Grid Height="20" FlowDirection="LeftToRight">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="44"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding LeftNumber}" Foreground="#999999"
-                                                       TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" Text="{Binding LeftLine, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent" Padding="0"
-                                                     VerticalContentAlignment="Center"/>
-                                        </Grid>
-                                    </Border>
-
-                                    <!-- 中间：每块差异的首行显示一对覆盖箭头 -->
-                                    <Grid Grid.Column="1">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    Visibility="{Binding ShowArrows, Converter={StaticResource BoolToVis}}">
-                                            <Button Content="{Binding OverwriteRightGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    Width="24" Height="18" Padding="0" FontSize="11"
-                                                    ToolTip="用左侧内容覆盖右侧" Click="OverwriteRight_Click"/>
-                                            <Button Content="{Binding OverwriteLeftGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    Width="24" Height="18" Padding="0" FontSize="11"
-                                                    Margin="2,0,0,0" ToolTip="用右侧内容覆盖左侧"
-                                                    Click="OverwriteLeft_Click"/>
-                                        </StackPanel>
+                                <Border BorderBrush="#EEEEEE" BorderThickness="0,0,1,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding LeftChanged}" Value="True">
+                                                    <Setter Property="Background" Value="#FFE0E0"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid Height="20" FlowDirection="LeftToRight">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding LeftNumber}" Foreground="#999999"
+                                                   TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Text="{Binding LeftLine, UpdateSourceTrigger=PropertyChanged}"
+                                                 BorderThickness="0" Background="Transparent" Padding="0"
+                                                 VerticalContentAlignment="Center"/>
                                     </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
-                                    <!-- ② 端一行 -->
-                                    <Border Grid.Column="2">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding RightChanged}" Value="True">
-                                                        <Setter Property="Background" Value="#FFE0E0"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <Grid Height="20" FlowDirection="LeftToRight">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="44"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding RightNumber}" Foreground="#999999"
-                                                       TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                            <TextBox Grid.Column="1" Text="{Binding RightLine, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent" Padding="0"
-                                                     VerticalContentAlignment="Center"/>
-                                        </Grid>
-                                    </Border>
+                    <!-- 中间：每块差异的首行显示一对覆盖箭头，垂直位置跟随左右两栏 -->
+                    <ListBox x:Name="LstMid" Grid.Column="1" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                             ScrollViewer.ScrollChanged="Pane_ScrollChanged"
+                             HorizontalContentAlignment="Center" FontFamily="Consolas" FontSize="12">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="20" Width="64" FlowDirection="LeftToRight">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Visibility="{Binding ShowArrows, Converter={StaticResource BoolToVis}}">
+                                        <Button Content="{Binding OverwriteRightGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                Width="24" Height="18" Padding="0" FontSize="11"
+                                                ToolTip="用左侧内容覆盖右侧" Click="OverwriteRight_Click"/>
+                                        <Button Content="{Binding OverwriteLeftGlyph, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                Width="24" Height="18" Padding="0" FontSize="11"
+                                                Margin="2,0,0,0" ToolTip="用右侧内容覆盖左侧"
+                                                Click="OverwriteLeft_Click"/>
+                                    </StackPanel>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
+                    <!-- ② 端，内容过长时单独横向滚动 -->
+                    <ListBox x:Name="LstRight" Grid.Column="2" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                             ScrollViewer.ScrollChanged="Pane_ScrollChanged"
+                             FontFamily="Consolas" FontSize="12">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <ContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border>
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding RightChanged}" Value="True">
+                                                    <Setter Property="Background" Value="#FFE0E0"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid Height="20" FlowDirection="LeftToRight">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding RightNumber}" Foreground="#999999"
+                                                   TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Text="{Binding RightLine, UpdateSourceTrigger=PropertyChanged}"
+                                                 BorderThickness="0" Background="Transparent" Padding="0"
+                                                 VerticalContentAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
                     <!-- 该端无法加载时盖住这一侧，只显示原因 -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="64"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border x:Name="LeftErrorHost" Grid.Column="0" Background="White" Visibility="Collapsed">
-                            <TextBlock x:Name="TxtLeftError" Foreground="#B00020" TextWrapping="Wrap"
-                                       Margin="12" VerticalAlignment="Top"/>
-                        </Border>
-                        <Border x:Name="RightErrorHost" Grid.Column="2" Background="White" Visibility="Collapsed">
-                            <TextBlock x:Name="TxtRightError" Foreground="#B00020" TextWrapping="Wrap"
-                                       Margin="12" VerticalAlignment="Top"/>
-                        </Border>
-                    </Grid>
+                    <Border x:Name="LeftErrorHost" Grid.Column="0" Background="White" Visibility="Collapsed">
+                        <TextBlock x:Name="TxtLeftError" Foreground="#B00020" TextWrapping="Wrap"
+                                   Margin="12" VerticalAlignment="Top"/>
+                    </Border>
+                    <Border x:Name="RightErrorHost" Grid.Column="2" Background="White" Visibility="Collapsed">
+                        <TextBlock x:Name="TxtRightError" Foreground="#B00020" TextWrapping="Wrap"
+                                   Margin="12" VerticalAlignment="Top"/>
+                    </Border>
                 </Grid>
             </DockPanel>
         </Border>
