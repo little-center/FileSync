@@ -89,6 +89,7 @@
 
     <sys:String x:Key="PreviewTitle">Sync plan</sys:String>
     <sys:String x:Key="LblDirectionColumn">Direction</sys:String>
+    <sys:String x:Key="CtxCompareChanges">Compare (differences)</sys:String>
     <sys:String x:Key="CtxCompare">Compare</sys:String>
     <sys:String x:Key="BtnConfirm">Confirm</sys:String>
     <sys:String x:Key="BtnCancel">Cancel</sys:String>

@@ -57,7 +57,8 @@ public partial class DiffDialog : Window
     /// <summary>「用 ② 覆盖 ①」的箭头。</summary>
     public string OverwriteLeftGlyph => L10n.LayoutDirection == FlowDirection.RightToLeft ? "→" : "←";
 
-    public DiffDialog(SyncConfig config, string relativePath, bool leftExists, bool rightExists)
+    public DiffDialog(SyncConfig config, string relativePath, bool leftExists, bool rightExists,
+        bool onlyChanges = false)
     {
         InitializeComponent();
         FlowDirection = L10n.LayoutDirection;
@@ -66,6 +67,8 @@ public partial class DiffDialog : Window
         _relativePath = relativePath;
         _leftExists = leftExists;
         _rightExists = rightExists;
+        _showOnlyChanges = onlyChanges;
+        BtnToggleChanges.Content = L10n.Get(_showOnlyChanges ? "DiffShowAll" : "DiffOnlyChanges");
 
         TxtTitle.Text = relativePath;
         TxtLeftTitle.Text = "① " + L10n.DescribeEndpoint(config.Left);
@@ -95,6 +98,9 @@ public partial class DiffDialog : Window
         public string LeftNumber { get; init; } = string.Empty;
 
         public string RightNumber { get; init; } = string.Empty;
+
+        /// <summary>「仅显示差异」时插在两个差异块之间的一行分隔线，不参与编辑与保存。</summary>
+        public bool IsSeparator { get; init; }
 
         public DiffBlock? Block { get; init; }
 
@@ -216,16 +222,31 @@ public partial class DiffDialog : Window
         ApplyFilter();
     }
 
-    /// <summary>按「仅显示差异」开关重建三个列表的数据源；差异块的首行仍然显示覆盖箭头。</summary>
+    /// <summary>
+    /// 按「仅显示差异」开关重建三个列表的数据源；块首行仍然显示覆盖箭头，
+    /// 仅显示差异时在相邻差异块之间补一行分隔线。
+    /// </summary>
     private void ApplyFilter()
     {
         _rows.Clear();
+        DiffBlock? previousBlock = null;
+        var hasShown = false;
         foreach (var row in _allRows)
         {
-            if (!_showOnlyChanges || row.LeftChanged || row.RightChanged)
+            if (_showOnlyChanges && !row.LeftChanged && !row.RightChanged)
             {
-                _rows.Add(row);
+                continue;
             }
+
+            // 差异块之间空开一行，避免相邻块糊成一片
+            if (_showOnlyChanges && hasShown && !ReferenceEquals(previousBlock, row.Block))
+            {
+                _rows.Add(new DiffRow { IsSeparator = true });
+            }
+
+            _rows.Add(row);
+            previousBlock = row.Block;
+            hasShown = true;
         }
 
         _currentBlockIndex = -1;

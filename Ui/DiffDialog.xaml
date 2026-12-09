@@ -114,15 +114,39 @@
                                         </Style>
                                     </Border.Style>
                                     <Grid Height="20" FlowDirection="LeftToRight">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="44"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding LeftNumber}" Foreground="#999999"
-                                                   TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" Text="{Binding LeftLine, UpdateSourceTrigger=PropertyChanged}"
-                                                 BorderThickness="0" Background="Transparent" Padding="0"
-                                                 VerticalContentAlignment="Center"/>
+                                        <!-- 仅显示差异时，差异块之间的一行分隔线 -->
+                                        <Border Height="2" VerticalAlignment="Center" Background="#C0C0C0" Margin="4,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                        <Grid>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding LeftNumber}" Foreground="#999999"
+                                                       TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1" Text="{Binding LeftLine, UpdateSourceTrigger=PropertyChanged}"
+                                                     BorderThickness="0" Background="Transparent" Padding="0"
+                                                     VerticalContentAlignment="Center"/>
+                                        </Grid>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -153,6 +177,19 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid Height="20" Width="64" FlowDirection="LeftToRight">
+                                    <!-- 仅显示差异时，让差异块之间的分隔线横贯中间一栏 -->
+                                    <Border Height="2" VerticalAlignment="Center" Background="#C0C0C0">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                    </Border>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 Visibility="{Binding ShowArrows, Converter={StaticResource BoolToVis}}">
@@ -202,15 +239,39 @@
                                         </Style>
                                     </Border.Style>
                                     <Grid Height="20" FlowDirection="LeftToRight">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="44"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding RightNumber}" Foreground="#999999"
-                                                   TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                        <TextBox Grid.Column="1" Text="{Binding RightLine, UpdateSourceTrigger=PropertyChanged}"
-                                                 BorderThickness="0" Background="Transparent" Padding="0"
-                                                 VerticalContentAlignment="Center"/>
+                                        <!-- 仅显示差异时，差异块之间的一行分隔线 -->
+                                        <Border Height="2" VerticalAlignment="Center" Background="#C0C0C0" Margin="4,0">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                        </Border>
+                                        <Grid>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="44"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding RightNumber}" Foreground="#999999"
+                                                       TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                            <TextBox Grid.Column="1" Text="{Binding RightLine, UpdateSourceTrigger=PropertyChanged}"
+                                                     BorderThickness="0" Background="Transparent" Padding="0"
+                                                     VerticalContentAlignment="Center"/>
+                                        </Grid>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

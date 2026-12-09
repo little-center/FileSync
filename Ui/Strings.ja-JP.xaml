@@ -89,6 +89,7 @@
 
     <sys:String x:Key="PreviewTitle">同期計画</sys:String>
     <sys:String x:Key="LblDirectionColumn">方向</sys:String>
+    <sys:String x:Key="CtxCompareChanges">比較（差分）</sys:String>
     <sys:String x:Key="CtxCompare">比較</sys:String>
     <sys:String x:Key="BtnConfirm">確認</sys:String>
     <sys:String x:Key="BtnCancel">キャンセル</sys:String>

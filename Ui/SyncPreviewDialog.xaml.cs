@@ -218,6 +218,16 @@ public partial class SyncPreviewDialog : Window
         await CompareRowAsync(row);
     }
 
+    private async void MenuCompareChanges_Click(object sender, RoutedEventArgs e)
+    {
+        if (LstRows.SelectedItem is not SyncPreviewRow row)
+        {
+            return;
+        }
+
+        await CompareRowAsync(row, true);
+    }
+
     private void MenuOpenLeft_Click(object sender, RoutedEventArgs e) => OpenFile(SelectedRow?.LeftFullPath);
 
     private void MenuOpenRight_Click(object sender, RoutedEventArgs e) => OpenFile(SelectedRow?.RightFullPath);
@@ -237,9 +247,12 @@ public partial class SyncPreviewDialog : Window
     }
 
     /// <summary>在独立窗口中对比该行 ①、② 两端的文件内容；保存过内容则刷新计划。</summary>
-    private async Task CompareRowAsync(SyncPreviewRow row)
+    private async Task CompareRowAsync(SyncPreviewRow row, bool onlyChanges = false)
     {
-        var dialog = new DiffDialog(_config, row.RelativePath, row.LeftExists, row.RightExists) { Owner = this };
+        var dialog = new DiffDialog(_config, row.RelativePath, row.LeftExists, row.RightExists, onlyChanges)
+        {
+            Owner = this
+        };
         dialog.ShowDialog();
 
         // 对比窗口里保存过文件时，两端内容已变化，重新扫描一次

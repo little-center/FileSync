@@ -89,6 +89,7 @@
 
     <sys:String x:Key="PreviewTitle">Plan de synchronisation</sys:String>
     <sys:String x:Key="LblDirectionColumn">Sens</sys:String>
+    <sys:String x:Key="CtxCompareChanges">Comparer (différences)</sys:String>
     <sys:String x:Key="CtxCompare">Comparer</sys:String>
     <sys:String x:Key="BtnConfirm">Confirmer</sys:String>
     <sys:String x:Key="BtnCancel">Annuler</sys:String>

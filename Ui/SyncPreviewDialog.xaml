@@ -39,6 +39,7 @@
                      PreviewMouseRightButtonDown="LstRows_PreviewMouseRightButtonDown">
                 <ListBox.ContextMenu>
                     <ContextMenu Opened="RowMenu_Opened">
+                        <MenuItem Header="{DynamicResource CtxCompareChanges}" Click="MenuCompareChanges_Click"/>
                         <MenuItem Header="{DynamicResource CtxCompare}" Click="MenuCompare_Click"/>
                         <Separator x:Name="SepOpen"/>
                         <MenuItem x:Name="MenuOpenLeft" Header="{DynamicResource CtxOpenLeft}" Click="MenuOpenLeft_Click"/>

@@ -89,6 +89,7 @@
 
     <sys:String x:Key="PreviewTitle">خطة المزامنة</sys:String>
     <sys:String x:Key="LblDirectionColumn">الاتجاه</sys:String>
+    <sys:String x:Key="CtxCompareChanges">مقارنة (الاختلافات)</sys:String>
     <sys:String x:Key="CtxCompare">مقارنة</sys:String>
     <sys:String x:Key="BtnConfirm">تأكيد</sys:String>
     <sys:String x:Key="BtnCancel">إلغاء</sys:String>

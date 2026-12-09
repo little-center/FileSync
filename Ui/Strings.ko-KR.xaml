@@ -89,6 +89,7 @@
 
     <sys:String x:Key="PreviewTitle">동기화 계획</sys:String>
     <sys:String x:Key="LblDirectionColumn">방향</sys:String>
+    <sys:String x:Key="CtxCompareChanges">비교 (차이점)</sys:String>
     <sys:String x:Key="CtxCompare">비교</sys:String>
     <sys:String x:Key="BtnConfirm">확인</sys:String>
     <sys:String x:Key="BtnCancel">취소</sys:String>
